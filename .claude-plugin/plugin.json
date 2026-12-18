@@ -1,6 +1,6 @@
 {
   "name": "lean-planes",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Three-plane token budget: Sonnet writes, Opus advises at 3 checkpoints, Haiku explores read-only. Guards, context warning, evidence gate, usage log and phase report.",
   "license": "Apache-2.0",
   "keywords": [
@@ -49,6 +49,12 @@
       "title": "Big read (bytes)",
       "description": "A whole-file Read larger than this is redirected to Grep or a ranged Read.",
       "default": 120000
+    },
+    "openPaneOnStart": {
+      "type": "boolean",
+      "title": "Open dashboard at start",
+      "description": "Open the lean-planes dashboard pane when an interactive session starts.",
+      "default": true
     }
   },
   "author": {

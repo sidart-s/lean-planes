@@ -52,6 +52,7 @@ type Options = {
   advisorSilentSteps: number
   mergeBase: string
   bigReadBytes: number
+  openPaneOnStart: boolean
 }
 
 function readOptions(o: Record<string, unknown> | undefined): Options {
@@ -63,6 +64,7 @@ function readOptions(o: Record<string, unknown> | undefined): Options {
     advisorSilentSteps: num(o?.advisorSilentSteps, 20),
     mergeBase: typeof o?.mergeBase === 'string' && o.mergeBase ? o.mergeBase : 'origin/main',
     bigReadBytes: num(o?.bigReadBytes, 120_000),
+    openPaneOnStart: typeof o?.openPaneOnStart === 'boolean' ? o.openPaneOnStart : true,
   }
 }
 
@@ -229,6 +231,8 @@ export const register: Register = (on, options) => {
         description: 'lean-planes: status | pane | report | phase <P1..P4> | export | reset',
       })
       const run = await startRun($, e.cwd)
+      // The dashboard opens by itself, so it never depends on typing /lean pane.
+      if (opt.openPaneOnStart && e.isInteractive) void $.ui.open({ id: PANE, title: 'lean-planes' }).catch(() => undefined)
       if (phaseNo(run.phase) >= 2 && !run.advisorConfigured) {
         $.ui.toast(`${PLUGIN}: ${run.phase} expects an advisor and none is on. Run /advisor opus; until then the opus-reviewer agent stands in.`)
       }

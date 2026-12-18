@@ -41,7 +41,7 @@ Answer `y` to add the marketplace, then pick the **user** scope so it loads in e
 | Read-before-act | Denies test/build/push while git-changed files haven't been read since they last changed (`git diff` counts as reading them) |
 | Loop detection | Blocks a command after it fails 3 times in a row and points at the advisor or a handoff |
 | Decision layer | Settles routine calls in code, at no token cost: *which file* (read-before-act), *which tool* (a whole-file Read over 120 KB is redirected to Grep or a ranged Read), *retry or stop* (the loop block). Each is tallied as acted in code or left to Sonnet |
-| Dashboard | `/lean pane` opens a pane inside Claude Code: the Opus advisor (calls, approximate tokens read), the Sonnet lead, the decision-layer bars, the Haiku workers with running/done status, and a timestamped session log |
+| Dashboard | Opens by itself when a session starts (setting `openPaneOnStart`); `/lean pane` reopens it. A pane inside Claude Code: the Opus advisor (calls, approximate tokens read), the Sonnet lead, the decision-layer bars, the Haiku workers with running/done status, and a timestamped session log |
 | Context guard | Status line shows the context %; at 45% of a 200k budget it asks for a STATE.md handoff, then `/clear` |
 | Evidence gate | Explorer findings without `path:line`, a URL or `NOT FOUND` are dropped; a report with none is rejected |
 | Usage log | Per session: tokens by model, advisor calls (main vs subagents), repeat failures, peak context, Haiku >100k requests, engine cost estimate |
@@ -59,7 +59,7 @@ Answer `y` to add the marketplace, then pick the **user** scope so it loads in e
 - `/lean export`: write all runs and grades to `~/.claude/lean-planes/runs.json`.
 - `/lean reset`: delete the recorded runs, for example after trying the plugin out. Grades are kept.
 
-Settings (config menu, or `pluginConfigs.lean-planes` in settings): `contextBudgetTokens` (200000), `warnPercent` (45), `loopLimit` (3), `advisorSilentSteps` (20), `mergeBase` (origin/main), `bigReadBytes` (120000).
+Settings (config menu, or `pluginConfigs.lean-planes` in settings): `contextBudgetTokens` (200000), `warnPercent` (45), `loopLimit` (3), `advisorSilentSteps` (20), `mergeBase` (origin/main), `bigReadBytes` (120000), `openPaneOnStart` (true).
 
 ## Rollout: one phase at a time
 
