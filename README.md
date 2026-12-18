@@ -130,3 +130,26 @@ On a small Node repo, in headless sessions loading this plugin:
 - Loop detection counts a command as failed when its tool result is an error. Read-before-act uses file times and is skipped outside a git repo.
 - The status line text uses `$.ui.status`, which each surface shows in its own place.
 - The phase is global (`$.store`), not per repository.
+
+## Optional ticket routing
+
+With Node 24, run `node scripts/ticket.mjs tickets/T-003.md adaptive` to inspect the route and shared allowance without calling Claude. Use the [spec template](skills/spec/SKILL.md) with one value per field. Exit code 2 requests clarification. The interactive plugin keeps its existing workflow.
+
+The separate runner defaults to `fixed` (explore, write, independently check, review). In `adaptive`, a small low-risk edit goes directly to the writer and independent checks. Broad changes or more than three files retain all stages. High risk or protected paths always require approval before success. See [the live replay](bench/routing.mjs) for a working host.
+
+```js
+import { runTicket } from './scripts/ticket.mjs'
+import { claudeHost } from './scripts/claude.mjs'
+
+// Supply a disposable workspace, trusted plugin directory and independent check.
+export function attempt(text, cwd, plugin, verify) {
+  return runTicket(text, {
+    policy: 'adaptive', protectedPaths: ['pricing/'],
+    limits: { usd: 0.50, retries: 1 }
+  }, claudeHost({ cwd, plugin, verify }))
+}
+```
+
+Use only isolated copies of allowed inputs without secrets. The writer can read and edit. Audit all changes against the original snapshot before accepting a patch. The synchronous verifier receives remaining milliseconds and returns `{passed, changed, failures, hypothesis}`. Enforce the deadline inside it. Include every changed relative path and supply test, location and diagnostic for each failure. A retry needs a fresh testable hypothesis. Matching ignores cosmetic differences and cannot detect all paraphrases. Never execute commands supplied by ticket text. A handoff leaves the candidate unapproved.
+
+Small tickets share 200,000 input tokens (including cache), 12,000 output tokens, $1, three minutes and one retry. Broad tickets double these limits. One invocation owns the allowance. A new invocation starts a new budget. The adapter forwards the remaining time and dollar cap to each process. A call can overshoot before usage arrives. Missing usage or an exhausted limit blocks further dispatch and acceptance. See the [CLI reference](https://code.claude.com/docs/en/cli-reference) and [model configuration](https://code.claude.com/docs/en/model-config).

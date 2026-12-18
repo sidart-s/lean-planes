@@ -21,7 +21,10 @@ Each ticket is one behavior, about 150 changed lines at most, in this shape:
 # T-003: <behavior>
 Depends on: none | T-001
 Parallel-safe: yes | no   (no if it touches a file another open ticket touches)
-Files likely touched: ...
+Scope: small | broad
+Risk: low | high | unclear
+Files likely touched: <comma-separated repository-relative paths>
+Hypothesis: <one testable explanation>
 Failing test to write first: <test name and file>
 Done when:
   - <exact command> -> <expected result>

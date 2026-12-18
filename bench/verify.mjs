@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { cases } from './cases.mjs'
+import { holdouts } from './holdouts.mjs'
 import { feature } from './prompts.mjs'
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
@@ -43,7 +44,8 @@ export function verify(c, text) {
 }
 
 if (process.argv[2] === 'check') {
-  const c = [...cases,feature].find(x=>x.id===process.argv[3])
+  const id = process.argv[3]
+  const c = id.startsWith('holdout-') ? {check:holdouts[id.slice(8)]} : [...cases,feature].find(x=>x.id===id)
   try {
     const raw = readFileSync(0,'utf8')
     const js = stripTypeScriptTypes(raw).replace(/^export /gm,'')

@@ -1,8 +1,8 @@
 # Lean Planes | Implementation plan
 
-**Current milestone · M5 — Adaptive routing and retries**<br>
-**Next ticket · M5.1 — Routing by scope and risk**<br>
-**Progress · 4 of 8 milestones verified · 15 of 30 tickets completed**<br>
+**Current milestone · M6 — Executable tickets and verification**<br>
+**Next ticket · M6.1 — Executable ticket specifications**<br>
+**Progress · 5 of 8 milestones verified · 19 of 30 tickets completed**<br>
 **Baseline reviewed · 3f65d41**
 
 Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
@@ -73,8 +73,8 @@ M1–M8 track development. The existing `/lean phase P1` through `P4` commands s
 | M2 | Verified | Replay benchmark | What costs the most? |
 | M3 | Verified | Prompt and context controls | What can we omit? |
 | M4 | Verified | Lean Codec experiment | When does TOON pay off? |
-| M5 | Current · ready to start | Adaptive routing and retries | When is extra reasoning worth it? |
-| M6 | Planned | Executable tickets and verification | Can we trust a passing result? |
+| M5 | Verified | Adaptive routing and retries | When is extra reasoning worth it? |
+| M6 | Current · ready to start | Executable tickets and verification | Can we trust a passing result? |
 | M7 | Planned | Code graph and project memory | Can we reuse evidence safely? |
 | M8 | Planned | Supervised software factory | What can run unattended? |
 
@@ -122,13 +122,13 @@ The repository already has a single writer, reviewer and explorer roles, evidenc
 
 ## M5 — Routing and failure-aware loops
 
-- [ ] **M5.1** Compare direct execution for small changes with conditional exploration and advisory review. Preserve mandatory review for configured high-risk changes. Log the routing reason.
-- [ ] **M5.2** Group repeated failures by diagnostic, location and failing test. Distinguish progress from equivalent retries. Require a changed hypothesis before another attempt.
-- [ ] **M5.3** Apply per-ticket limits for retries, spend and time. Stop with evidence and an actionable handoff when limits are reached. Keep the current fixed policy selectable.
+- [x] **M5.1** Compare direct execution for small changes with conditional exploration and advisory review. Preserve mandatory review for configured high-risk changes. Log the routing reason.
+- [x] **M5.2** Group repeated failures by diagnostic, location and failing test. Distinguish progress from equivalent retries. Require a changed hypothesis before another attempt.
+- [x] **M5.3** Apply per-ticket limits for retries, spend and time. Stop with evidence and an actionable handoff when limits are reached. Keep the current fixed policy selectable.
 
-- [ ] **M5.4** Classify scope and risk from ticket fields before spending model tokens. Set a shared input, output and cost allowance for all agents and retries. Test a small edit, an ambiguous task and an exhausted budget. Fall back to human review when risk is unclear.
+- [x] **M5.4** Classify scope and risk from ticket fields before spending model tokens. Set a shared input, output and cost allowance for all agents and retries. Test a small edit, an ambiguous task and an exhausted budget. Fall back to human review when risk is unclear.
 
-**Exit check** — Simulated loops terminate, changing errors can progress and high-risk gates remain intact. Compare first-pass success, total cost and missed defects against the fixed policy.
+**Exit check passed** — Simulated loops terminate, changing errors can progress and high-risk gates remain intact. Compare first-pass success, total cost and missed defects against the fixed policy.
 
 ## M6 — Executable specs and independent checks
 
@@ -186,6 +186,11 @@ Compare one change at a time. Promote only when cost per verified success falls,
 | M4.3 | 2026-12-18 | [Output trials](evidence/m4-outbound.md) | Two order-balanced pairs passed strict decoding, exact schema and semantic checks. TOON 114 vs JSON 222 output tokens, 52–53 additional prompt tokens. No invalid reports or repairs. | Keep output TOON as a report-specific experiment. Retain JSON defaults for general output. |
 | M4.4 | 2026-12-18 | [MCP controls](evidence/m4-transport.md) | All ten controls passed. Tool enablement added about 496–497 tokens. Each retrieval took one extra turn. Uniform local/MCP 2,421/5,719 total input tokens. Small 2,223/5,516. | Drop MCP from production. Keep only the two-fixture adapter and commands in the optional benchmark package. |
 | M4 exit | 2026-12-18 | [Tests](evidence/m4-tests.txt), [M2 control](evidence/m4-replay.md) and [protocol](bench/codec/README.md) | 21 Node tests and 24 plugin tests passed. 32 live M2 control runs, including four repeats and eight phase probes. Stock verified 10/10 at $0.0614 each vs pinned P1 9/10 at $0.0764. P1 failed repos twice and recovered retry on repeat. | Codec experiments used 32 separate live sessions. No broad savings claim, production dependency, plugin protocol change or release. Start M5.1. |
+| M5.1 | 2026-12-18 | scripts/routing.ts | Three routing tests passed across direct, broad, high-risk and ambiguous paths. | Routes include reasons. Mandatory review overrides a low label and protected path configuration is additive. Compare live execution after budget integration. |
+| M5.2 | 2026-12-18 | scripts/failures.ts | Six routing and diagnostic tests passed. A→B→A and cosmetic hypothesis repeats stopped in loop tests. | Hash normalized test, location and diagnostic. A strict subset means progress. Substituting a new error is only a change. A new normalized hypothesis is required on every retry. |
+| M5.3 | 2026-12-18 | scripts/loop.ts | Ten tests passed, including changing diagnostics, retry cap, clock, spend, missing telemetry, out-of-scope changes and reviewer rejection. | A single host owns the loop and hands off with reason and hashed evidence. Fixed schedule and adaptive schedule share enforcement. Existing interactive safeguards remain unchanged. |
+| M5.4 | 2026-12-18 | scripts/ticket.mjs and scripts/claude.mjs | 18 routing tests passed including ambiguous tickets, cache accounting, exhausted review allowance and four red/green holdout checks. | Fixed by default. Only trusted callers set limits, protected paths and verification. Usage is cumulative per invocation and enforced between model calls. |
+| M5 exit | 2026-12-18 | [Tests](evidence/m5-tests.txt), [M2 replay](evidence/m5-replay.md), [paired pilot](evidence/m5-routing.md) | 39 Node and 24 plugin tests passed. All ten M2 red/green controls passed. 32 live control runs. Stock 10/10 at $0.0620 per verified case including repeats, original P1 9/10 at $0.0784. Both M5 policies verified 3/4 first pass with zero accepted holdout failures. Fixed $0.45450 total ($0.15150 per verified), adaptive $0.38487 ($0.12829). | Keep adaptive opt-in. Both handed off repos. Fixed exhausted retries. Adaptive passed primary checks but lacked approval and failed the holdout. Pricing retained review under both policies. Four pairs cannot establish general savings. Prioritize independent verification in M6. |
 
 ## Design references
 
