@@ -1,0 +1,120 @@
+import { expect, test } from 'claude-code/testing'
+
+import {
+  ACTS, DISCARD, FORCE_PUSH, bigRead, bucketCost, bucketKey, meter, deleteTargets, emptyBucket, emptyRun, gateFindings,
+  emptyDash, finishSwarm, namesSecret, phaseNo, porcelainPaths, reportText, rulesText,
+} from '../hooks/lib'
+
+test('secrets are recognized, examples are not', async () => {
+  expect(namesSecret('cat .env')).toBe(true)
+  expect(namesSecret('C:\\repo\\.env.local')).toBe(true)
+  expect(namesSecret('/home/me/.ssh/id_ed25519')).toBe(true)
+  expect(namesSecret('config/secrets.yaml')).toBe(true)
+  expect(namesSecret('cp .env.example .env.sample')).toBe(false)
+  expect(namesSecret('src/environment.ts')).toBe(false)
+})
+
+test('destructive git and deletes are spotted', async () => {
+  expect(FORCE_PUSH.test('git push --force origin main')).toBe(true)
+  expect(FORCE_PUSH.test('git push -f')).toBe(true)
+  expect(FORCE_PUSH.test('git push origin main')).toBe(false)
+  expect(DISCARD.test('git reset --hard HEAD~1')).toBe(true)
+  expect(DISCARD.test('git clean -fd')).toBe(true)
+  expect(DISCARD.test('git reset HEAD file.ts')).toBe(false)
+  expect(deleteTargets('rm -rf build notes.txt')).toEqual(['build', 'notes.txt'])
+  expect(deleteTargets('Remove-Item -Recurse -Force dist')).toEqual(['dist'])
+  expect(deleteTargets('ls -la')).toBe(undefined)
+})
+
+test('test, build and push commands need fresh reads', async () => {
+  expect(ACTS.test('npm test')).toBe(true)
+  expect(ACTS.test('pnpm run build')).toBe(true)
+  expect(ACTS.test('pytest -q tests/x.py')).toBe(true)
+  expect(ACTS.test('go test ./...')).toBe(true)
+  expect(ACTS.test('git push origin t-003')).toBe(true)
+  expect(ACTS.test('git status')).toBe(false)
+  expect(ACTS.test('cat test_utils.py')).toBe(false)
+})
+
+test('git status paths: renames give the new path, deletions are skipped', async () => {
+  expect(porcelainPaths(' M src/a.ts\n D gone.ts\nR  old.ts -> new.ts\n?? notes.md\n')).toEqual(['src/a.ts', 'new.ts', 'notes.md'])
+})
+
+test('explorer findings without evidence are dropped or rejected', async () => {
+  const mixed = '- src/a.ts:12 - parse() - `function parse()`\n- it is probably in utils somewhere'
+  const g = gateFindings(mixed)
+  expect(g.dropped).toBe(1)
+  expect(g.text.includes('src/a.ts:12')).toBe(true)
+  expect(g.text.includes('probably')).toBe(false)
+  expect(gateFindings('- maybe here\n- or there').text.startsWith('[lean-planes] Report rejected')).toBe(true)
+  expect(gateFindings('NOT FOUND. Searched parse(, Parser.').dropped).toBe(0)
+})
+
+test('Haiku 5.5 over 100k is priced at 5x', async () => {
+  expect(bucketKey('claude-haiku-5-5', 120_000)).toBe('claude-haiku-5-5>100k')
+  expect(bucketKey('claude-haiku-5-5', 90_000)).toBe('claude-haiku-5-5')
+  expect(bucketKey('claude-sonnet-5-5', 300_000)).toBe('claude-sonnet-5-5')
+  const b = { ...emptyBucket(), input: 1_000_000 }
+  expect(bucketCost('claude-haiku-5-5>100k', b)).toBe(5 * bucketCost('claude-haiku-5-5', b))
+  expect(bucketCost('claude-opus-5-5', b)).toBe(2 * bucketCost('claude-sonnet-5-5', b))
+})
+
+test('the rules grow with the phase', async () => {
+  expect(phaseNo('P3')).toBe(3)
+  expect(phaseNo('P2-advisor')).toBe(2)
+  expect(phaseNo('nonsense')).toBe(1)
+  expect(rulesText(1, true).includes('Advisor')).toBe(false)
+  expect(rulesText(2, true).includes('exactly three points')).toBe(true)
+  expect(rulesText(2, false).includes('opus-reviewer')).toBe(true)
+  expect(rulesText(3, true).includes('haiku-search')).toBe(true)
+})
+
+test('the report prices a phase per passed task', async () => {
+  const run = { ...emptyRun(), id: 'a', phase: 'P1-baseline', branch: 't-001', steps: 1, models: { 'claude-sonnet-5-5': { ...emptyBucket(), input: 1_000_000 } } }
+  const text = reportText([run], [{ branch: 't-001', pass: true }], new Set(['t-001']))
+  expect(text.includes('| P1-baseline | 1 | 1 | 1 | 1 | $2.00 |')).toBe(true)
+})
+
+test('a force-push is put to the person even when the engine allows it', async ($, on) => {
+  on('tool.check', () => ({ decision: 'allow' as const }))
+  const verdict = await $.tool.check({ tool: 'Bash', input: { command: 'git push --force origin main' } })
+  expect(verdict.decision).toBe('ask')
+})
+
+test('an ordinary command keeps the engine verdict', async ($, on) => {
+  on('tool.check', () => ({ decision: 'allow' as const }))
+  const verdict = await $.tool.check({ tool: 'Bash', input: { command: 'git status' } })
+  expect(verdict.decision).toBe('allow')
+})
+
+test('decision layer helpers', async () => {
+  expect(bigRead(200_000, 120_000)).toBe(true)
+  expect(bigRead(50_000, 120_000)).toBe(false)
+  expect(meter(3, 4, 8)).toBe('██████░░')
+  expect(meter(0, 0, 4)).toBe('░░░░')
+})
+
+const PANE = { plugin: 'lean-planes', component: 'Pane', requestId: 'lean-dashboard', props: { title: 'lean-planes', isFocused: false, bodyColumns: 80, placement: 'dock', scroll: { offset: 0, bodyRows: 30 }, view: {} } } as const
+
+test('the dashboard draws its four planes on every surface', async $ => {
+  for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect(await ui.find({ type: 'Text', text: /OPUS · advisor/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /RULES · decision layer/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /delegate to subagents/ })).toBeDefined()
+    await ui.unmount()
+  }
+})
+
+test('a subagent is done when its report arrives, oldest first', async () => {
+  const swarm = {
+    a: { type: 'Explore', description: 'one', status: 'running' as const, at: 2 },
+    b: { type: 'Explore', description: 'two', status: 'running' as const, at: 1 },
+    c: { type: 'haiku-grep', description: 'three', status: 'done' as const, at: 0 },
+  }
+  const fin = finishSwarm(swarm, 'Explore', 'completed', 9)
+  expect(fin?.id).toBe('b')
+  expect(fin?.agent.status).toBe('done')
+  expect(finishSwarm(swarm, 'Explore', 'stopped', 9)?.agent.status).toBe('failed')
+  expect(finishSwarm(swarm, 'haiku-grep', 'completed', 9)).toBe(undefined)
+})

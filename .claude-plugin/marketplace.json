@@ -1,0 +1,13 @@
+{
+  "name": "lean-planes",
+  "owner": {
+    "name": "sidart-s"
+  },
+  "plugins": [
+    {
+      "name": "lean-planes",
+      "source": "./",
+      "description": "Three-plane token budget for Claude Code: Sonnet writes, Opus advises at 3 checkpoints, Haiku explores read-only. Guards, decision layer, dashboard and phase report."
+    }
+  ]
+}

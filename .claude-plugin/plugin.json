@@ -1,0 +1,58 @@
+{
+  "name": "lean-planes",
+  "version": "0.4.0",
+  "description": "Three-plane token budget: Sonnet writes, Opus advises at 3 checkpoints, Haiku explores read-only. Guards, context warning, evidence gate, usage log and phase report.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "tokens",
+    "cost",
+    "advisor",
+    "haiku",
+    "subagents",
+    "guards",
+    "dashboard"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "contextBudgetTokens": {
+      "type": "number",
+      "title": "Context budget (tokens)",
+      "description": "Tokens the context % is measured against. 45% of 200000 warns at about 90k.",
+      "default": 200000
+    },
+    "warnPercent": {
+      "type": "number",
+      "title": "Context warning (%)",
+      "description": "Warn and ask for a STATE.md handoff at this share of the budget.",
+      "default": 45
+    },
+    "loopLimit": {
+      "type": "number",
+      "title": "Loop limit",
+      "description": "Block a command after it has failed this many times in a row.",
+      "default": 3
+    },
+    "advisorSilentSteps": {
+      "type": "number",
+      "title": "Silent-advisor alert (steps)",
+      "description": "Alert when the advisor is configured but has not fired after this many main-loop model requests.",
+      "default": 20
+    },
+    "mergeBase": {
+      "type": "string",
+      "title": "Merge base",
+      "description": "Branch that /lean report checks merged task branches against.",
+      "default": "origin/main"
+    },
+    "bigReadBytes": {
+      "type": "number",
+      "title": "Big read (bytes)",
+      "description": "A whole-file Read larger than this is redirected to Grep or a ranged Read.",
+      "default": 120000
+    }
+  },
+  "author": {
+    "name": "sidart-s"
+  },
+  "repository": "https://github.com/sidart-s/lean-planes"
+}

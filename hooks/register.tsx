@@ -1,0 +1,613 @@
+import { atom, read, update } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
+
+import type { Dash, GuardState, RunRecord, SwarmAgent } from '../types'
+import {
+  ACTS, DISCARD, FORCE_PUSH, PHASES, PLUGIN, bigRead, clock, emptyDash, kTokens, meter, pushLog, runCost, bucketKey, deleteTargets, emptyBucket, emptyGuard, emptyRun,
+  gateFindings, joinPath, finishSwarm, namesSecret, normCommand, normPath, phaseNo, porcelainPaths, reportText, rulesText,
+} from './lib'
+import type { Grade } from './lib'
+
+// Both atoms outlive a reload of this module but not the session.
+const runAtom = atom({ plugin: 'lean-planes', key: 'run' } as const, emptyRun(), { shape: 'run-1' })
+const guardAtom = atom({ plugin: 'lean-planes', key: 'guard' } as const, emptyGuard(), { shape: 'guard-1' })
+const dashAtom = atom({ plugin: 'lean-planes', key: 'dash' } as const, emptyDash(), { shape: 'dash-2' })
+
+const PANE = 'lean-dashboard'
+const C = { sonnet: '#E8915B', haiku: '#7FB3F5', rules: '#6FCF8E', opus: '#B39DDB' } as const
+type Lane = 'file' | 'tool' | 'retry'
+
+/** Counts one decision: settled by a rule in code, or left to the model. */
+async function tally($: EngineInterface, lane: Lane, by: 'code' | 'model', note?: string): Promise<void> {
+  await update($, dashAtom, d => ({
+    ...d,
+    [lane]: { ...d[lane], [by]: d[lane][by] + 1 },
+    log: note ? pushLog(d.log, { at: Date.now(), lane: 'rules', text: note }) : d.log,
+  }))
+}
+
+async function logDash($: EngineInterface, lane: 'rules' | 'advisor' | 'swarm' | 'guard', text: string): Promise<void> {
+  await update($, dashAtom, d => ({ ...d, log: pushLog(d.log, { at: Date.now(), lane, text }) }))
+}
+
+async function setAgent($: EngineInterface, id: string, agent: SwarmAgent, note: string): Promise<void> {
+  await update($, dashAtom, d => {
+    const swarm = { ...d.swarm, [id]: agent }
+    const ids = Object.keys(swarm)
+    if (ids.length > 12) for (const old of ids.slice(0, ids.length - 12)) delete swarm[old]
+    return { ...d, swarm, log: pushLog(d.log, { at: Date.now(), lane: 'swarm', text: note }) }
+  })
+}
+
+const shortType = (t: string) => t.replace(/^lean-planes:/, '')
+
+const SECTION = `${PLUGIN}:rules`
+const EXPLORER = /^lean-planes:haiku-/
+const SHELL = /^(Bash|PowerShell)$/
+
+type Options = {
+  contextBudgetTokens: number
+  warnPercent: number
+  loopLimit: number
+  advisorSilentSteps: number
+  mergeBase: string
+  bigReadBytes: number
+}
+
+function readOptions(o: Record<string, unknown> | undefined): Options {
+  const num = (v: unknown, d: number) => (typeof v === 'number' && v > 0 ? v : d)
+  return {
+    contextBudgetTokens: num(o?.contextBudgetTokens, 200_000),
+    warnPercent: num(o?.warnPercent, 45),
+    loopLimit: num(o?.loopLimit, 3),
+    advisorSilentSteps: num(o?.advisorSilentSteps, 20),
+    mergeBase: typeof o?.mergeBase === 'string' && o.mergeBase ? o.mergeBase : 'origin/main',
+    bigReadBytes: num(o?.bigReadBytes, 120_000),
+  }
+}
+
+const newId = () =>
+  typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+
+async function git($: EngineInterface, args: string[], cwd: string): Promise<string> {
+  const r = await $.process.run(['git', ...args], { cwd, timeoutMs: 10_000 })
+  return r.exitCode === 0 ? r.stdout.replace(/\s+$/, '') : ''
+}
+
+async function advisorModel($: EngineInterface): Promise<string> {
+  if (await $.env.get('CLAUDE_CODE_DISABLE_ADVISOR_TOOL')) return ''
+  const v = await $.settings.read({ key: 'advisorModel' })
+  return typeof v === 'string' ? v : ''
+}
+
+/** Opens a run for this session, or keeps the one a reload found. */
+async function startRun($: EngineInterface, cwd: string): Promise<RunRecord> {
+  const cur = await read($, runAtom)
+  if (cur.id) return cur
+  const stored = await $.store.get('phase')
+  const phase = typeof stored === 'string' && (PHASES as readonly string[]).includes(stored) ? stored : PHASES[0]
+  const run: RunRecord = {
+    ...emptyRun(),
+    id: newId(),
+    startedAt: Date.now(),
+    phase,
+    cwd,
+    branch: await git($, ['branch', '--show-current'], cwd).catch(() => ''),
+    advisorConfigured: (await advisorModel($)) !== '',
+  }
+  await update($, runAtom, () => run)
+  return run
+}
+
+async function flush($: EngineInterface): Promise<RunRecord> {
+  const run = await read($, runAtom)
+  if (!run.id) return run
+  const usage = await $.session.usage().catch(() => undefined)
+  const engineCostUsd = usage?.cost?.usd ?? run.engineCostUsd
+  const next = await update($, runAtom, r => ({ ...r, engineCostUsd }))
+  await $.store.set(`run:${run.id}`, next)
+  return next
+}
+
+async function contextPercent($: EngineInterface, opt: Options): Promise<number> {
+  const u = await $.session.usage()
+  return Math.round((100 * (u.context.tokens ?? 0)) / opt.contextBudgetTokens)
+}
+
+async function showStatus($: EngineInterface, opt: Options): Promise<void> {
+  const run = await read($, runAtom)
+  const pct = await contextPercent($, opt).catch(() => 0)
+  const adv = phaseNo(run.phase) >= 2 ? ` · adv ${run.advisorCalls}${run.advisorConfigured ? '' : ' (off)'}` : ''
+  const warn = pct >= opt.warnPercent ? ' · HANDOFF: STATE.md, then /clear' : ''
+  $.ui.status(`${run.phase} · ctx ${pct}%${adv} · loops ${run.loopsBlocked}${warn}`)
+}
+
+async function alertOnce($: EngineInterface, key: string, text: string): Promise<void> {
+  const run = await read($, runAtom)
+  if (run.alerts.includes(key)) return
+  await update($, runAtom, r => ({ ...r, alerts: [...r.alerts, key] }))
+  $.ui.toast(`${PLUGIN}: ${text}`)
+}
+
+async function markSeen($: EngineInterface, path: string): Promise<void> {
+  const key = normPath(path)
+  await update($, guardAtom, g => {
+    const seen = { ...g.seen, [key]: Date.now() }
+    const keys = Object.keys(seen)
+    if (keys.length > 2000) for (const old of keys.slice(0, keys.length - 2000)) delete seen[old]
+    return { ...g, seen }
+  })
+}
+
+/** Files git reports changed whose latest version this session hasn't read. */
+async function staleFiles($: EngineInterface, cwd: string): Promise<{ list: string[]; more: number }> {
+  const root = await git($, ['rev-parse', '--show-toplevel'], cwd)
+  if (!root) return { list: [], more: 0 }
+  const paths = porcelainPaths(await git($, ['status', '--porcelain', '--untracked-files=normal'], root))
+  const guard = await read($, guardAtom)
+  const stale: string[] = []
+  for (const rel of paths) {
+    const full = joinPath(root, rel)
+    const stat = await $.fs.stat(full, { resolve: true }).catch(() => undefined)
+    if (!stat || stat.kind !== 'file') continue
+    const seenAt = guard.seen[normPath(full)]
+    if (seenAt === undefined || stat.mtimeMs > seenAt + 2000) stale.push(rel)
+  }
+  return { list: stale.slice(0, 10), more: Math.max(0, stale.length - 10) }
+}
+
+/** Our own verdict on a call, or undefined to leave it to the engine. */
+async function judge($: EngineInterface, tool: string, input: Record<string, unknown>, opt: Options) {
+  const run = await read($, runAtom)
+  const path = String(input.file_path ?? input.path ?? input.notebook_path ?? '')
+  const cmd = SHELL.test(tool) ? String(input.command ?? '') : ''
+  const pattern = String(input.pattern ?? input.glob ?? '')
+
+  if (namesSecret(path) || namesSecret(cmd) || (tool === 'Glob' && namesSecret(pattern))) {
+    return { decision: 'ask' as const, reason: `${PLUGIN}: this looks like a secrets file. Allow only if it's needed; its values must not be printed or logged.` }
+  }
+  if (tool === 'Read' && path && input.limit === undefined && input.offset === undefined) {
+    const stat = await $.fs.stat(path, { resolve: true }).catch(() => undefined)
+    if (stat && stat.kind === 'file' && bigRead(stat.size, opt.bigReadBytes)) {
+      const kb = Math.round(stat.size / 1024)
+      await tally($, 'tool', 'code', `which tool → Grep or ranged Read (${kb} KB file)`)
+      const explorer = phaseNo(run.phase) >= 3 ? `, or ask ${PLUGIN}:haiku-search` : ''
+      return { decision: 'deny' as const, reason: `${PLUGIN}: this file is ${kb} KB (about ${Math.round(stat.size / 4000)}k tokens). Grep for what you need, or Read it with offset and limit (400 lines at most)${explorer}.` }
+    }
+    await tally($, 'tool', 'model')
+  }
+  if (!cmd) return undefined
+  if (FORCE_PUSH.test(cmd)) return { decision: 'ask' as const, reason: `${PLUGIN}: force-push rewrites remote history.` }
+  if (DISCARD.test(cmd)) return { decision: 'ask' as const, reason: `${PLUGIN}: this discards uncommitted work.` }
+
+  const targets = deleteTargets(cmd)
+  if (targets) {
+    const guard = await read($, guardAtom)
+    const existing: string[] = []
+    for (const t of targets) {
+      const full = joinPath(run.cwd, t)
+      if (await $.fs.exists(full).catch(() => false)) existing.push(full)
+    }
+    const preExisting = existing.filter(f => !guard.created.includes(normPath(f)))
+    if (existing.length === 0 || preExisting.length > 0) {
+      return { decision: 'ask' as const, reason: `${PLUGIN}: this deletes files that existed before this session${preExisting.length ? `: ${preExisting.slice(0, 5).join(', ')}` : ' (or targets it could not resolve)'}.` }
+    }
+  }
+
+  const guard = await read($, guardAtom)
+  const fails = guard.fails[normCommand(cmd)] ?? 0
+  if (fails >= 1 && fails < opt.loopLimit) await tally($, 'retry', 'model')
+  if (fails >= opt.loopLimit) {
+    await update($, runAtom, r => ({ ...r, loopsBlocked: r.loopsBlocked + 1 }))
+    await tally($, 'retry', 'code', `retry or stop → stop (failed ${fails}x): ${normCommand(cmd).slice(0, 40)}`)
+    const hint = phaseNo(run.phase) >= 2 ? 'consult the advisor' : `run the ${PLUGIN}:handoff skill and tell the user`
+    return { decision: 'deny' as const, reason: `${PLUGIN}: this exact command has failed ${fails} times in a row. Don't retry it: ${hint}, or change approach.` }
+  }
+
+  if (ACTS.test(cmd)) {
+    const { list, more } = await staleFiles($, run.cwd)
+    if (list.length === 0) await tally($, 'file', 'model')
+    if (list.length > 0) {
+      await update($, runAtom, r => ({ ...r, readDenials: r.readDenials + 1 }))
+      await tally($, 'file', 'code', `which file → read first: ${list.slice(0, 3).join(', ')}`)
+      return {
+        decision: 'deny' as const,
+        reason: `${PLUGIN}: these changed since you last read them: ${list.join(', ')}${more ? ` and ${more} more` : ''}. Read them (or run git diff) before you test, build or push.`,
+      }
+    }
+  }
+  return undefined
+}
+
+export const register: Register = (on, options) => {
+  const opt = readOptions(options as Record<string, unknown> | undefined)
+
+  on('session.start', async ($, e, next) => {
+    try {
+      await $.command.register({
+        name: 'lean',
+        description: 'lean-planes: status | pane | report | phase <P1..P4> | export | reset',
+      })
+      const run = await startRun($, e.cwd)
+      if (phaseNo(run.phase) >= 2 && !run.advisorConfigured) {
+        $.ui.toast(`${PLUGIN}: ${run.phase} expects an advisor and none is on. Run /advisor opus; until then the opus-reviewer agent stands in.`)
+      }
+      await showStatus($, opt)
+    } catch {
+      // Measuring must never stop a session.
+    }
+    return next(e)
+  })
+
+  // The working rules, written for the phase this session started in.
+  on('prompt.compose', async ($, e, next) => {
+    const composed = await next(e)
+    const run = await read($, runAtom)
+    const section = { id: SECTION, text: rulesText(phaseNo(run.phase), run.advisorConfigured, `${$.plugin.root}/scripts/grade.ps1`), scope: 'session' as const }
+    return { sections: [...composed.sections.filter(s => s.id !== SECTION), section] }
+  })
+
+  // Guards. Fail open: a hook that throws is skipped and the engine's own verdict stands.
+  on('tool.check', async ($, e, next) => {
+    const verdict = await next(e)
+    if (verdict.decision === 'deny') return verdict
+    const ours = await judge($, e.tool, (e.input ?? {}) as Record<string, unknown>, opt)
+    if (ours) {
+      if (ours.decision === 'ask') await update($, runAtom, r => ({ ...r, guardAsks: r.guardAsks + 1 }))
+      await logDash($, 'guard', `${ours.decision}: ${ours.reason.replace(`${PLUGIN}: `, '').slice(0, 60)}`)
+    }
+    return ours ?? verdict
+  })
+
+  // What ran: reads and writes, new files, and runs of failures per command.
+  on('tool.call', async ($, e, next) => {
+    const input = e as unknown as Record<string, unknown>
+    const tool = String(e.tool)
+    if (tool === 'Agent') {
+      const id = String(input.tool_use_id ?? Date.now())
+      const type = shortType(String(input.subagent_type ?? 'general-purpose'))
+      const description = String(input.description ?? '').slice(0, 40)
+      await setAgent($, id, { type, description, status: 'running', at: Date.now() }, `${type} started: ${description}`).catch(() => undefined)
+      const ran = await next(e)
+      // Done is marked by agent.report: a backgrounded agent is still running here.
+      if (ran.deny !== undefined || ran.isError === true) {
+        await setAgent($, id, { type, description, status: 'failed', at: Date.now() }, `${type} failed`).catch(() => undefined)
+      }
+      return ran
+    }
+    const path = typeof input.file_path === 'string' ? input.file_path : typeof input.notebook_path === 'string' ? input.notebook_path : ''
+    const isNew = tool === 'Write' && path !== '' && !(await $.fs.exists(path).catch(() => true))
+
+    const ran = await next(e)
+    try {
+      if (ran.deny !== undefined) return ran
+      const failed = ran.isError === true
+      if (path && !failed && /^(Read|Edit|MultiEdit|Write|NotebookEdit|NotebookRead)$/.test(tool)) {
+        await markSeen($, path)
+        if (isNew) await update($, guardAtom, g => ({ ...g, created: [...g.created, normPath(path)].slice(-500) }))
+      }
+      if (SHELL.test(tool) && typeof input.command === 'string') {
+        if (!failed && /\bgit\s+diff\b/.test(input.command)) {
+          const run = await read($, runAtom)
+          const root = await git($, ['rev-parse', '--show-toplevel'], run.cwd)
+          if (root) for (const rel of porcelainPaths(await git($, ['status', '--porcelain'], root))) await markSeen($, joinPath(root, rel))
+        }
+      }
+    } catch {
+      // Observation only.
+    }
+    return ran
+  })
+
+  // Failures in a row per command, counted only for commands that really ran
+  // (tool.run fires after every permission check, so a refusal never counts).
+  on('tool.run', async ($, e, next) => {
+    const ran = await next(e)
+    try {
+      const command = (e as unknown as Record<string, unknown>).command
+      if (SHELL.test(String(e.tool)) && typeof command === 'string' && ran.deny === undefined) {
+        const failed = ran.isError === true
+        const key = normCommand(command)
+        const prev = (await read($, guardAtom)).fails[key] ?? 0
+        await update($, guardAtom, g => ({ ...g, fails: { ...g.fails, [key]: failed ? prev + 1 : 0 } }))
+        if (failed && prev >= 1) await update($, runAtom, r => ({ ...r, repeatFailures: r.repeatFailures + 1 }))
+      }
+    } catch {
+      // Observation only.
+    }
+    return ran
+  })
+
+  // Every model request: tokens by model, advisor calls, the 100k Haiku cliff.
+  on('turn.step', async function* ($, e, next) {
+    const result = yield* next(e)
+    try {
+      const usage = result.usage
+      const advisor = (result.serverToolUses ?? []).filter(u => u.name === 'advisor').length
+      const isMain = e.agentId === undefined
+      const prompt = usage ? usage.input_tokens + usage.cache_read_input_tokens + usage.cache_creation_input_tokens : 0
+      const key = usage ? bucketKey(usage.model || e.model, prompt) : ''
+      await update($, runAtom, r => {
+        const models = { ...r.models }
+        if (usage) {
+          const b = { ...(models[key] ?? emptyBucket()) }
+          const w1h = usage.ephemeral_1h_input_tokens ?? 0
+          b.requests += 1
+          b.input += usage.input_tokens
+          b.output += usage.output_tokens
+          b.cacheRead += usage.cache_read_input_tokens
+          b.cacheWrite1h += w1h
+          b.cacheWrite5m += usage.cache_creation_input_tokens - w1h
+          models[key] = b
+        }
+        return {
+          ...r,
+          models,
+          steps: r.steps + 1,
+          mainSteps: r.mainSteps + (isMain ? 1 : 0),
+          advisorCalls: r.advisorCalls + (isMain ? advisor : 0),
+          agentAdvisorCalls: r.agentAdvisorCalls + (isMain ? 0 : advisor),
+          peakContext: isMain ? Math.max(r.peakContext, prompt) : r.peakContext,
+          haikuOver100k: r.haikuOver100k + (key.endsWith('>100k') ? 1 : 0),
+        }
+      })
+      if (key.endsWith('>100k')) await alertOnce($, 'haiku100k', 'a Haiku request went over 100k tokens and was billed at 5x. Keep explorer questions narrower.')
+      if (!isMain && advisor > 0) await alertOnce($, 'agentAdvisor', 'a subagent consulted the advisor at Opus rates. Explorers are told not to; check which one in /lean status.')
+      if (isMain) {
+        const lead = { model: usage?.model || e.model, effort: e.effort === undefined ? '' : String(e.effort) }
+        const cur = (await read($, dashAtom)).lead
+        if (cur.model !== lead.model || cur.effort !== lead.effort) await update($, dashAtom, d => ({ ...d, lead }))
+      }
+      if (isMain && advisor > 0) {
+        await update($, dashAtom, d => ({
+          ...d,
+          advisorRead: d.advisorRead + prompt * advisor,
+          lastAdvisorAt: Date.now(),
+          log: pushLog(d.log, { at: Date.now(), lane: 'advisor', text: `consulted · read ≈${kTokens(prompt)} tokens of transcript` }),
+        }))
+      }
+      if (isMain) await showStatus($, opt)
+    } catch {
+      // Observation only.
+    }
+    return result
+  })
+
+  // At a high context share, ask for a handoff before more work piles on.
+  on('prompt.submit', async ($, e, next) => {
+    const pct = await contextPercent($, opt)
+    const run = await read($, runAtom)
+    if (pct < opt.warnPercent) {
+      if (run.lastWarnPercent) await update($, runAtom, r => ({ ...r, lastWarnPercent: 0 }))
+      return next(e)
+    }
+    if (run.lastWarnPercent && pct < run.lastWarnPercent + 10) return next(e)
+    await update($, runAtom, r => ({ ...r, lastWarnPercent: pct }))
+    const note = `${PLUGIN}: context is at ${pct}% of the ${Math.round(opt.contextBudgetTokens / 1000)}k budget. Before new work, run the ${PLUGIN}:handoff skill to write STATE.md, then ask the user to /clear and continue from STATE.md.`
+    return next({ ...e, context: [...(e.context ?? []), note] })
+  })
+
+  // End of each main turn: save the record, and notice a silent advisor.
+  on('turn.complete', async ($, e, next) => {
+    const result = await next(e)
+    try {
+      if (e.agentId !== undefined) return result
+      const run = await flush($)
+      if (phaseNo(run.phase) >= 2 && run.advisorConfigured && run.advisorCalls === 0 && run.mainSteps >= opt.advisorSilentSteps) {
+        await alertOnce($, 'silentAdvisor', `the advisor is configured but hasn't fired in ${run.mainSteps} requests. The pairing may have been dropped silently: run /advisor to check.`)
+      }
+    } catch {
+      // Observation only.
+    }
+    return result
+  })
+
+  on('session.end', async ($, e, next) => {
+    try {
+      await flush($)
+      if (e.reason === 'clear') {
+        // /clear starts a new task: a fresh record, and the guards forget.
+        const old = await read($, runAtom)
+        await update($, guardAtom, () => emptyGuard())
+        await update($, dashAtom, () => emptyDash())
+        await update($, runAtom, () => ({ ...emptyRun(), id: newId(), startedAt: Date.now(), phase: old.phase, cwd: old.cwd, branch: old.branch, advisorConfigured: old.advisorConfigured }))
+      }
+    } catch {
+      // Observation only.
+    }
+    return next(e)
+  })
+
+  // Explorer findings must carry evidence.
+  on('agent.report', async ($, e, next) => {
+    const report = await next(e)
+    try {
+      const type = shortType(e.subagentType)
+      const fin = finishSwarm((await read($, dashAtom)).swarm, type, e.status, Date.now())
+      if (fin) await setAgent($, fin.id, fin.agent, `${type} ${fin.agent.status}`)
+    } catch {
+      // Observation only.
+    }
+    if (report.consumed !== undefined || !EXPLORER.test(e.subagentType) || e.status !== 'completed') return report
+    const gated = gateFindings(report.text)
+    if (gated.dropped === 0) return report
+    await update($, runAtom, r => ({ ...r, rejectedFindings: r.rejectedFindings + gated.dropped }))
+    return { ...report, text: gated.text }
+  })
+
+  // Offer each agent only in the phase that uses it.
+  on('agent.offer', async ($, e, next) => {
+    if (!e.agent.startsWith(`${PLUGIN}:`)) return next(e)
+    const run = await read($, runAtom)
+    const phase = phaseNo(run.phase)
+    if (EXPLORER.test(e.agent) && phase < 3) return { isOffered: false }
+    if (e.agent === `${PLUGIN}:opus-reviewer` && (phase < 2 || run.advisorConfigured)) return { isOffered: false }
+    return next(e)
+  })
+
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
+    const { Box, Text, Progress } = $.ui.resolve(e)
+    const run = await read($, runAtom)
+    const dash: Dash = await read($, dashAtom)
+    const pct = await contextPercent($, opt).catch(() => 0)
+    const wide = (e.viewport?.columns ?? 100) >= 90
+    const logRows = Math.max(3, Math.min(8, (e.viewport?.rows ?? 40) - 30))
+    const lanes: [string, Lane][] = [['which file', 'file'], ['which tool', 'tool'], ['retry or stop', 'retry']]
+    const acted = dash.file.code + dash.tool.code + dash.retry.code
+    const cards = Object.entries(dash.swarm).slice(-3)
+    const running = Object.values(dash.swarm).filter(a => a.status === 'running').length
+    const laneColor = { rules: C.rules, advisor: C.opus, swarm: C.haiku, guard: C.sonnet } as const
+    const lead = dash.lead.model ? dash.lead.model.replace(/^claude-/, '').replace(/-(\d+)-(\d+)$/, ' $1.$2') : 'sonnet'
+    const advising = run.advisorConfigured && Date.now() - dash.lastAdvisorAt < 60_000
+
+    return (
+      <Box flexDirection="column" gap={1}>
+        <Text bold>{`CLAUDE CODE · ${lead.toUpperCase()} BUILDS · HAIKU SWARMS`}</Text>
+        <Box flexDirection="row" gap={2} flexWrap="wrap">
+          <Text color={C.sonnet}>■ sonnet · lead</Text>
+          <Text color={C.haiku}>■ haiku · swarm</Text>
+          <Text color={C.rules}>■ rules · in code</Text>
+          <Text color={C.opus}>■ opus · advisor</Text>
+        </Box>
+        <Text dimColor>{`${run.phase} · context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · est ${runCost(run).toFixed(2)} (engine ${run.engineCostUsd.toFixed(2)})`}</Text>
+        <Box flexDirection={wide ? 'row' : 'column'} gap={2}>
+          <Box borderStyle="round" borderColor={C.opus} flexDirection="column" paddingX={1} width={wide ? '34%' : undefined}>
+            <Text color={C.opus} bold>OPUS · advisor</Text>
+            <Text color={C.opus}>{run.advisorConfigured ? (advising ? 'advising now' : 'on call') : 'off · run /advisor opus'}</Text>
+            <Text>◇ before a plan</Text>
+            <Text dimColor>reads the whole session, every tool call and every result</Text>
+            <Text>{`calls ${run.advisorCalls}`}</Text>
+            <Text>{`tokens read ≈${kTokens(dash.advisorRead)}`}</Text>
+            <Text dimColor>{dash.lastAdvisorAt ? `last advice ${clock(dash.lastAdvisorAt)}` : 'silent on every routine turn'}</Text>
+            <Text>◇ same error x2</Text>
+            <Text dimColor>never writes code itself. Sonnet applies the advice.</Text>
+            <Text bold>◆ before done</Text>
+          </Box>
+          <Box flexDirection="column" gap={1} flexGrow={1}>
+            <Box borderStyle="round" borderColor={C.sonnet} flexDirection="column" paddingX={1}>
+              <Text color={C.sonnet} bold>{`${lead} · main session`}</Text>
+              <Text>edits + runs tests</Text>
+              <Text dimColor>{`effort ${dash.lead.effort || 'default'} · requests ${run.mainSteps} · peak ${kTokens(run.peakContext)}`}</Text>
+            </Box>
+            <Box borderStyle="round" borderColor={C.rules} flexDirection="column" paddingX={1}>
+              <Text color={C.rules} bold>{`RULES · decision layer · ${acted} acted in code`}</Text>
+              {lanes.map(([label, lane]) => (
+                <Progress label={label} value={dash[lane].code} max={Math.max(1, dash[lane].code + dash[lane].model)} valueText={`${dash[lane].code}/${dash[lane].code + dash[lane].model}`} color={C.rules} />
+              ))}
+              <Text dimColor>acted → handled in code · passed → left to Sonnet</Text>
+            </Box>
+            <Text color={C.haiku}>{`delegate to subagents · haiku · ${running} running`}</Text>
+            <Box flexDirection={wide ? 'row' : 'column'} gap={1}>
+              {cards.length === 0 && <Text dimColor>no subagents yet</Text>}
+              {cards.map(([id, a]) => (
+                <Box key={id} borderStyle="round" borderColor={C.haiku} flexDirection="column" paddingX={1} flexGrow={1}>
+                  <Text bold>{a.type}</Text>
+                  <Text color={C.haiku}>{a.type.startsWith('haiku-') ? 'Haiku 5.5' : 'subagent'}</Text>
+                  {a.status === 'running'
+                    ? <Progress label="working" color={C.haiku} />
+                    : <Progress label={a.status} value={1} color={a.status === 'done' ? C.haiku : C.sonnet} />}
+                  <Text dimColor wrap="truncate">{a.description || ' '}</Text>
+                  <Text>{a.status === 'running' ? '◐ running' : a.status === 'done' ? '✓ done' : '✗ failed'}</Text>
+                </Box>
+              ))}
+            </Box>
+            <Box borderStyle="round" borderColor={C.sonnet} flexDirection="column" paddingX={1}>
+              <Text color={C.sonnet} bold>{`back to ${lead} · lead`}</Text>
+              <Text>review + verify</Text>
+            </Box>
+          </Box>
+        </Box>
+        <Box borderStyle="round" flexDirection="column" paddingX={1}>
+          <Text bold>session log</Text>
+          {dash.log.length === 0 && <Text dimColor>nothing yet</Text>}
+          {dash.log.slice(-logRows).map(entry => (
+            <Text>
+              <Text dimColor>{`${clock(entry.at)}  `}</Text>
+              <Text color={laneColor[entry.lane]}>{entry.lane.padEnd(9)}</Text>
+              {entry.text}
+            </Text>
+          ))}
+        </Box>
+      </Box>
+    )
+  })
+
+  // The status row above the prompt, like the reference's bottom line.
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const run = await read($, runAtom)
+    if (e.props.hasSurvey || run.mainSteps === 0) return next(e)
+    const dash: Dash = await read($, dashAtom)
+    const { Box, Text } = $.ui.resolve(e)
+    const agents = Object.values(dash.swarm)
+    const running = agents.filter(a => a.status === 'running').length
+    const acted = dash.file.code + dash.tool.code + dash.retry.code
+    const opus = !run.advisorConfigured ? 'off' : Date.now() - dash.lastAdvisorAt < 60_000 ? 'advising' : 'on call'
+    return (
+      <Box gap="sm" flexWrap="wrap">
+        <Text color={C.haiku}>{`haiku [${running ? 'swarming' : 'idle'}]`}</Text>
+        <Text dimColor>{`subagents [${running}/${agents.length}]`}</Text>
+        <Text color={C.opus}>{`opus [${opus}]`}</Text>
+        <Text color={C.rules}>{`rules [${acted} acted]`}</Text>
+        <Text dimColor>/lean pane</Text>
+      </Box>
+    )
+  })
+
+  on('command.run', { command: 'lean' }, async ($, e) => {
+    const [verb = 'status', arg = ''] = e.args.trim().split(/\s+/)
+    if (verb === 'phase') {
+      const n = phaseNo(arg)
+      if (!arg || !/^P?[1-4]/i.test(arg)) return { text: `Phases: ${PHASES.join(', ')}. Usage: /lean phase P2` }
+      await $.store.set('phase', PHASES[n - 1])
+      return { text: `Phase set to ${PHASES[n - 1]}. It applies from the next session, so this one's prompt cache stays intact.` }
+    }
+    if (verb === 'pane') {
+      const { isPlaced } = await $.ui.open({ id: PANE, title: 'lean-planes' })
+      return { text: isPlaced ? 'Dashboard opened.' : 'This surface has no room for a pane right now: try a wider window.' }
+    }
+    if (verb === 'reset') {
+      const keys = (await $.store.keys()).filter(key => key.startsWith('run:'))
+      for (const key of keys) await $.store.delete(key)
+      await update($, runAtom, () => emptyRun())
+      await startRun($, (await read($, runAtom)).cwd)
+      return { text: `Deleted ${keys.length} recorded runs. Grades in ~/.claude/lean-planes/grades.jsonl are kept.` }
+    }
+    if (verb === 'report' || verb === 'export') {
+      await flush($)
+      const keys = (await $.store.keys()).filter(key => key.startsWith('run:'))
+      const runs = (await Promise.all(keys.map(key => $.store.get(key)))).filter(Boolean) as RunRecord[]
+      const home = (await $.env.get('USERPROFILE')) || (await $.env.get('HOME')) || ''
+      const gradesPath = `${home}/.claude/lean-planes/grades.jsonl`
+      const grades: Grade[] = []
+      const raw = await $.fs.read(gradesPath).catch(() => '')
+      for (const line of (typeof raw === 'string' ? raw : '').split('\n')) {
+        try {
+          const clean = line.replace(/^\uFEFF/, '').trim()
+          if (clean) grades.push(JSON.parse(clean) as Grade)
+        } catch {
+          // skip a bad line
+        }
+      }
+      if (verb === 'export') {
+        const path = `${home}/.claude/lean-planes/runs.json`
+        await $.fs.write(path, JSON.stringify({ runs, grades }, null, 2))
+        return { text: `Wrote ${runs.length} runs and ${grades.length} grades to ${path}.` }
+      }
+      const run = await read($, runAtom)
+      const merged = new Set((await git($, ['branch', '--merged', opt.mergeBase, '--format=%(refname:short)'], run.cwd).catch(() => '')).split('\n').filter(Boolean))
+      return { text: reportText(runs, grades, merged), isTextDisplayOnly: true }
+    }
+    const run = await flush($)
+    const pct = await contextPercent($, opt).catch(() => 0)
+    const lines = [
+      `${PLUGIN} · ${run.phase} · branch ${run.branch || '(none)'} · advisor ${run.advisorConfigured ? 'on' : 'off'}`,
+      `context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · peak ${Math.round(run.peakContext / 1000)}k`,
+      `requests ${run.steps} (main ${run.mainSteps}) · advisor calls ${run.advisorCalls} (subagents ${run.agentAdvisorCalls})`,
+      `repeat failures ${run.repeatFailures} · loops blocked ${run.loopsBlocked} · read-before-act denials ${run.readDenials} · guard asks ${run.guardAsks}`,
+      `explorer findings dropped ${run.rejectedFindings} · Haiku >100k requests ${run.haikuOver100k}`,
+      `engine cost estimate $${run.engineCostUsd.toFixed(2)}`,
+      ...Object.entries(run.models).map(([m, b]) => `  ${m}: ${b.requests} req · in ${b.input} · out ${b.output} · cache read ${b.cacheRead} · cache write ${b.cacheWrite5m + b.cacheWrite1h}`),
+    ]
+    return { text: lines.join('\n'), isTextDisplayOnly: true }
+  })
+}

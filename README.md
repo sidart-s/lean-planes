@@ -1,0 +1,114 @@
+# lean-planes
+
+A Claude Code mod that cuts token spend while keeping quality on routine engineering work. It splits the work across three planes:
+
+| Plane | Model | Role |
+|---|---|---|
+| Execution | Sonnet 5.5 (your session) | The only writer |
+| Judgment | Opus 5.5 as advisor | Consulted at exactly 3 checkpoints, read-only by design |
+| Exploration | Haiku 5.5 subagents | Read-only search, sweeps and docs; findings must carry evidence |
+
+It also measures every phase, so you keep only what lowers **cost per passed (or merged) task** without lowering the pass rate.
+
+## Install
+
+At the prompt of a Claude Code terminal session:
+
+`/plugin install lean-planes --marketplace sidart-s/lean-planes`
+
+From a shell:
+
+`claude plugin install lean-planes --marketplace sidart-s/lean-planes`
+
+In the desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `sidart-s/lean-planes`, then Add plugin.
+
+Answer `y` to add the marketplace, then pick the **user** scope so it loads in every session. Check it with `/lean status`.
+
+**Find it by searching.** After `/plugin marketplace add sidart-s/lean-planes`, the plugin shows up when you search for "lean" in `/plugin`. An organization admin can add this repository as a known marketplace in managed settings, so it is searchable for everyone in the organization without that step.
+
+**Updating.** `claude plugin update lean-planes`, then `/reload-plugins`.
+
+**Removing.** `claude plugin uninstall lean-planes`.
+
+**Requirements.** Claude Code 2.1.293 or later (tested on 2.1.352). The advisor plane needs the Anthropic API, Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed). The grader script needs Windows PowerShell 5.1 or PowerShell 7.
+
+## What it does
+
+| Piece | How |
+|---|---|
+| Working rules | Added to the system prompt per phase (`prompt.compose`), so your CLAUDE.md stays short |
+| Guards (fail open) | Asks before secrets files, force-push, `reset --hard`/`clean -f`, deleting files that existed before the session |
+| Read-before-act | Denies test/build/push while git-changed files haven't been read since they last changed (`git diff` counts as reading them) |
+| Loop detection | Blocks a command after it fails 3 times in a row and points at the advisor or a handoff |
+| Decision layer | Settles routine calls in code, at no token cost: *which file* (read-before-act), *which tool* (a whole-file Read over 120 KB is redirected to Grep or a ranged Read), *retry or stop* (the loop block). Each is tallied as acted in code or left to Sonnet |
+| Dashboard | `/lean pane` opens a pane inside Claude Code: the Opus advisor (calls, approximate tokens read), the Sonnet lead, the decision-layer bars, the Haiku workers with running/done status, and a timestamped session log |
+| Context guard | Status line shows the context %; at 45% of a 200k budget it asks for a STATE.md handoff, then `/clear` |
+| Evidence gate | Explorer findings without `path:line`, a URL or `NOT FOUND` are dropped; a report with none is rejected |
+| Usage log | Per session: tokens by model, advisor calls (main vs subagents), repeat failures, peak context, Haiku >100k requests, engine cost estimate |
+| Alerts | Advisor configured but silent after 20 requests; a subagent calling the advisor; a Haiku request over 100k tokens (5x price) |
+| Phase gating | Explorers are offered from P3; an `opus-reviewer` agent stands in when P2+ has no advisor |
+| Spec flow | Skills `spec` (grill, SPEC.md, tickets), `ticket` (one ticket per fresh session, test first), `handoff` (STATE.md) |
+| Grader | `scripts/grade.ps1`: reproducer passes, suite passes, lint, a test was touched, no new skips, no deleted tests, diff size; `-ProveRed` also checks the test fails on the base |
+
+## Commands
+
+- `/lean` or `/lean status`: this session's numbers.
+- `/lean report`: one row per phase: tasks, passed, merged, est. cost, cost per passed/merged task, advisor calls and retries per task, p90 peak context.
+- `/lean phase P2`: set the phase. It applies from the next session, so the current prompt cache stays intact.
+- `/lean pane`: open the dashboard pane.
+- `/lean export`: write all runs and grades to `~/.claude/lean-planes/runs.json`.
+- `/lean reset`: delete the recorded runs, for example after trying the plugin out. Grades are kept.
+
+Settings (config menu, or `pluginConfigs.lean-planes` in settings): `contextBudgetTokens` (200000), `warnPercent` (45), `loopLimit` (3), `advisorSilentSteps` (20), `mergeBase` (origin/main), `bigReadBytes` (120000).
+
+## Rollout: one phase at a time
+
+Work the same kind of task in every phase: a bug fix with a reproducer test, one branch per task. Best of all is a replay set: take 10 past merged bug-fix PRs, branch from each fix's parent, add only its test, and ask Claude to make it pass. The same 10 tasks then run in every phase.
+
+1. **P1-baseline**: `/lean phase P1`, no advisor (`/advisor off`). Work 10+ tasks. Grade each one on its branch.
+2. **P2-advisor**: `/advisor opus`, `/lean phase P2`. Same tasks. Expect 1 to 3 advisor calls per task.
+3. **P3-explorers**: `/lean phase P3`. Watch the explorers' share of tokens and the main session's peak context.
+4. **P4-executors**: `/lean phase P4`. For tickets marked `parallel-safe: yes`, one worktree and one Haiku session each:
+
+```powershell
+git worktree add ..\t-003 -b t-003
+```
+```powershell
+claude --model haiku --autocompact 100000 "Use the lean-planes:ticket skill on tickets/T-003.md"
+```
+
+To compare Haiku executors without the advisor, run the same with `$env:CLAUDE_CODE_DISABLE_ADVISOR_TOOL='1'` set first.
+
+Keep a phase only if `/lean report` shows cost per passed task down by 10% or more and no fewer passes than the previous phase on the same tasks. With 10 to 20 tasks a one-task swing is noise: rerun any task the two phases disagree on.
+
+## Grading a task
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "<this folder>\scripts\grade.ps1" -Target "pytest tests/test_x.py::test_bug" -Suite "pytest -q" -Lint "ruff check ." -Base origin/main
+```
+
+## Facts this rests on (checked in Anthropic docs, 2026-12-18)
+
+- The advisor needs the Anthropic API, Claude Platform on AWS, or Claude Models on Google Cloud (Anthropic managed). It is not available on Bedrock, Google Cloud's Agent Platform or Foundry. It also needs feature-flag fetching (so no `DISABLE_TELEMETRY`), and no `availableModels` allowlist that excludes Opus.
+- Sonnet 5.5 can take Opus 5 or later as its advisor. Haiku 5.5 can take Opus 4.7 or later, so **Haiku subagents inherit the advisor**. There is no per-agent switch: this mod tells explorers not to call it and alerts if one does.
+- A pairing the API refuses is dropped silently. Each advisor call rereads the whole transcript uncached. Toggling `/advisor` keeps the prompt cache; switching models does not.
+- Prices per million input/output tokens: Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 up to a 100k-token prompt and $0.50/$2.50 above it (the 100k counts cache reads).
+
+## Tested live (Claude Code 2.1.352, 2026-12-18)
+
+On a small Node repo, in headless sessions loading this plugin:
+- Refused or asked: force-push, `cat .env`, deleting a pre-existing file, and `npm test` with a changed file not yet read. `git diff` cleared the last one.
+- The 4th run of a command that had really failed 3 times was blocked. Permission refusals don't count as failures.
+- A bug-fix task finished with evidence. `grade.ps1 -ProveRed` passed all 8 checks. `/lean report` priced the phase.
+- P3: `haiku-grep` ran on claude-haiku-5-5 and returned path:line findings.
+- P2: one advisor consultation was counted. Engine cost rose about $0.24 for it, which the estimate column leaves out.
+
+## Known limits
+- Advisor detection reads the `advisorModel` setting, which `/advisor opus` saves. A session started with only the `--advisor` flag is treated as having no advisor.
+- Each session starts with its tool definitions in context (about 54k tokens in the test setup, mostly MCP servers). Fewer connected MCP servers lower every request.
+- The grader diffs the working tree against the merge base. Untracked new files aren't size-checked until they are added.
+
+- The cost figures are estimates. Advisor tokens are reported apart from a request's usage, so "Est. cost" leaves them out. Claude Code's own "Engine cost" estimate is shown beside it. The Opus/Sonnet cache-read price is assumed to be 0.1x input.
+- Loop detection counts a command as failed when its tool result is an error. Read-before-act uses file times and is skipped outside a git repo.
+- The status line text uses `$.ui.status`, which each surface shows in its own place.
+- The phase is global (`$.store`), not per repository.

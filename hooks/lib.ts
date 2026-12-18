@@ -1,0 +1,275 @@
+// Pure helpers: no `$` here, so tests can check them directly.
+import type { Bucket, Dash, DashEntry, GuardState, RunRecord, SwarmAgent } from '../types'
+
+export const PLUGIN = 'lean-planes'
+
+export const PHASES = ['P1-baseline', 'P2-advisor', 'P3-explorers', 'P4-executors'] as const
+
+/** 1..4 from a phase name or number; anything else is phase 1. */
+export function phaseNo(phase: string): number {
+  const i = PHASES.findIndex(p => p === phase || p.startsWith(`${phase}-`) || p.startsWith(`P${phase}-`))
+  return i < 0 ? 1 : i + 1
+}
+
+export function emptyRun(): RunRecord {
+  return {
+    id: '', startedAt: 0, phase: PHASES[0], cwd: '', branch: '', steps: 0, mainSteps: 0, models: {},
+    advisorConfigured: false, advisorCalls: 0, agentAdvisorCalls: 0, peakContext: 0, repeatFailures: 0,
+    loopsBlocked: 0, readDenials: 0, guardAsks: 0, rejectedFindings: 0, haikuOver100k: 0, engineCostUsd: 0,
+    alerts: [], lastWarnPercent: 0,
+  }
+}
+
+export function emptyGuard(): GuardState {
+  return { seen: {}, created: [], fails: {} }
+}
+
+// ---------- pricing ----------
+
+/**
+ * $ per million tokens: input, output, 5-minute cache write, 1-hour cache write, cache read.
+ * Claude API list prices from platform.claude.com/docs/en/about-claude/pricing, read 2026-12-18.
+ * The Opus and Sonnet cache-read cells were blank in the copy read: 0.1x input is ASSUMED there.
+ * The figure is an estimate for comparing phases, never a bill.
+ */
+const PRICES: Record<string, readonly [number, number, number, number, number]> = {
+  opus: [4, 20, 5, 8, 0.4],
+  sonnet: [2, 10, 2.5, 4, 0.2],
+  haiku: [0.1, 0.5, 0.125, 0.2, 0.01],
+  'haiku>100k': [0.5, 2.5, 0.625, 1, 0.05],
+}
+
+export function family(modelKey: string): string {
+  const m = modelKey.toLowerCase()
+  if (m.includes('haiku')) return m.endsWith('>100k') ? 'haiku>100k' : 'haiku'
+  if (m.includes('sonnet')) return 'sonnet'
+  if (m.includes('opus')) return 'opus'
+  return 'other'
+}
+
+export function bucketCost(modelKey: string, b: Bucket): number {
+  const p = PRICES[family(modelKey)]
+  if (!p) return 0
+  return (b.input * p[0] + b.output * p[1] + b.cacheWrite5m * p[2] + b.cacheWrite1h * p[3] + b.cacheRead * p[4]) / 1e6
+}
+
+export function runCost(run: RunRecord): number {
+  return Object.entries(run.models).reduce((sum, [k, b]) => sum + bucketCost(k, b), 0)
+}
+
+/** Haiku 5.5 bills a request whose prompt is over 100,000 tokens at 5x. */
+export function bucketKey(model: string, promptTokens: number): string {
+  return /haiku-5-5/i.test(model) && promptTokens > 100_000 ? `${model}>100k` : model
+}
+
+export function emptyBucket(): Bucket {
+  return { requests: 0, input: 0, output: 0, cacheRead: 0, cacheWrite5m: 0, cacheWrite1h: 0 }
+}
+
+// ---------- guards ----------
+
+const SECRET = /(^|[\\/\s"'=:])(\.env(\.[\w.-]+)?|[\w.-]+\.(pem|key|pfx|p12)|id_(rsa|ed25519|ecdsa|dsa)|\.npmrc|\.pypirc|\.netrc|\.git-credentials|credentials(\.json)?|secrets?\.(json|ya?ml|toml))(?=$|[\s"';|&)<>])/gi
+const NOT_SECRET = /\.(example|sample|template|dist)$/i
+
+/** True when the text names a secrets file (`.env.example` and the like excepted). */
+export function namesSecret(text: string): boolean {
+  for (const m of text.matchAll(SECRET)) if (!NOT_SECRET.test(m[2] ?? '')) return true
+  return false
+}
+
+export const FORCE_PUSH = /\bgit\s+push\b[^\n;|&]*\s(--force(-with-lease)?|-f)(\s|$)/i
+export const DISCARD = /\bgit\s+(reset\b[^\n;|&]*--hard|clean\s+-\w*f\w*|checkout\s+--\s+\.|restore\s+(--\S+\s+)*\.)(\s|$)/i
+const DELETE_VERB = /(^|[;&|(]\s*|&&\s*|\s)(rm|del|erase|rmdir|rd|Remove-Item|ri|unlink|git\s+rm)(\s+)/i
+/** Commands that test, build or publish: these first need fresh reads of changed files. */
+export const ACTS = /(^|[\s;&|(/])(test|tests|pytest|jest|vitest|mocha|tsc|cargo|mvn|gradle|gradlew|dotnet|make|ctest|ninja|go\s+(test|build|vet)|(npm|pnpm|yarn|bun)\s+(run\s+)?(test|build)|node\s+--test|git\s+push)(\s|$|;)/i
+
+export function normCommand(cmd: string): string {
+  return cmd.replace(/\s+/g, ' ').trim()
+}
+
+/** Path tokens after the first delete verb, quotes stripped, flags dropped. */
+export function deleteTargets(cmd: string): string[] | undefined {
+  const m = DELETE_VERB.exec(cmd)
+  if (!m) return undefined
+  const rest = cmd.slice(m.index + m[0].length).split(/[;&|]/)[0] ?? ''
+  return rest
+    .split(/\s+/)
+    .map(t => t.replace(/^['"]|['"]$/g, ''))
+    .filter(t => t && !t.startsWith('-') && !/^-(Recurse|Force|Path|LiteralPath)$/i.test(t))
+}
+
+/** One spelling per file: forward slashes, lower case (Windows paths are case-blind). */
+export function normPath(p: string): string {
+  return p.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
+}
+
+export function joinPath(root: string, rel: string): string {
+  if (/^([a-z]:[\\/]|[\\/])/i.test(rel)) return rel
+  return `${root.replace(/[\\/]+$/, '')}/${rel}`
+}
+
+/** Paths from `git status --porcelain` (renames give their new path; deletions skipped). */
+export function porcelainPaths(out: string): string[] {
+  return out
+    .split('\n')
+    .filter(l => l.length > 3 && !/^ ?D/.test(l.slice(0, 2)))
+    .map(l => l.slice(3).split(' -> ').pop()!.replace(/^"|"$/g, '').trim())
+}
+
+// ---------- evidence gate for explorer reports ----------
+
+/** path:line, a URL, or an explicit NOT FOUND. */
+const EVIDENCE = /([\w.@~-]+[\\/])*[\w.@-]+\.[A-Za-z0-9]{1,8}:\d+|https?:\/\/\S+|\bNOT FOUND\b/
+const FINDING = /^\s*([-*•]|\d+[.)])\s+/
+
+/** Drops finding lines that carry no evidence; rejects the report if none is left. */
+export function gateFindings(text: string): { text: string; dropped: number } {
+  const lines = text.split('\n')
+  const findings = lines.filter(l => FINDING.test(l))
+  const bad = findings.filter(l => !EVIDENCE.test(l))
+  if (findings.length === 0) {
+    return EVIDENCE.test(text)
+      ? { text, dropped: 0 }
+      : { text: `[${PLUGIN}] Report rejected: it gives no path:line, URL or NOT FOUND. Ask again, narrower.`, dropped: 1 }
+  }
+  if (bad.length === 0) return { text, dropped: 0 }
+  if (bad.length === findings.length) {
+    return { text: `[${PLUGIN}] Report rejected: none of its ${bad.length} findings carries evidence (path:line, URL or NOT FOUND). Ask again, narrower.`, dropped: bad.length }
+  }
+  const kept = lines.filter(l => !(FINDING.test(l) && !EVIDENCE.test(l)))
+  return { text: `${kept.join('\n')}\n[${PLUGIN}] Dropped ${bad.length} finding(s) with no evidence.`, dropped: bad.length }
+}
+
+// ---------- the rules the model reads ----------
+
+export function rulesText(phase: number, advisorOn: boolean, grader = ""): string {
+  const r = [
+    `# ${PLUGIN} working rules (phase ${PHASES[phase - 1]})`,
+    'Lean explorer subagents: ignore this section; follow your own instructions.',
+    '- You are the only writer of code and files in this session. One task per session.',
+    "- Don't switch models mid-session (it drops the prompt cache): ask the user to start a new session instead.",
+    "- Done needs evidence: the commands you ran and their results, plus the task's own check (the ticket's Acceptance, or the grader). Green tests alone are not done. Say plainly what you could not verify.",
+    '- If the same command fails twice, change approach before trying it a third time.',
+    `- When told context is high, run the ${PLUGIN}:handoff skill (it writes STATE.md), then ask the user to /clear.`,
+    '- Re-read a file before acting on it if it may have changed since you last read it.',
+    "- Never print, copy or log a secret's value.",
+  ]
+  if (grader) r.push(`- Grader for bug-fix tasks (run on the task branch): powershell -NoProfile -ExecutionPolicy Bypass -File "${grader}" -Target "<reproducer test command>" -Suite "<suite command>" [-Lint "<lint command>"]`)
+  if (phase >= 2 && advisorOn) {
+    r.push(
+      '- Advisor: consult it at exactly three points, and not otherwise: (1) before locking the plan for a non-trivial change, (2) after the same error has appeared twice, (3) before declaring done.',
+      '- The advisor rereads the whole transcript uncached, so keep logs out of the chat: summarize them before you consult. The advisor only advises; you make every change.',
+    )
+  }
+  if (phase >= 2 && !advisorOn) {
+    r.push(`- No advisor is configured: at the same three checkpoints, ask the ${PLUGIN}:opus-reviewer agent for a short review instead.`)
+  }
+  if (phase >= 3) {
+    r.push(
+      `- Exploration: for any search that would read more than ~3 files, delegate to ${PLUGIN}:haiku-search (where/what is X), ${PLUGIN}:haiku-grep (every occurrence of X) or ${PLUGIN}:haiku-docs (external docs). Give each one narrow question.`,
+      '- Trust only findings that carry path:line, a URL, or NOT FOUND. Verify any finding you build on before you edit.',
+    )
+  }
+  if (phase >= 4) {
+    r.push('- Tickets marked "parallel-safe: yes" may be run by the user as separate Haiku sessions. Do not start them yourself.')
+  }
+  return r.join('\n')
+}
+
+// ---------- report ----------
+
+export type Grade = { branch: string; pass: boolean; repo?: string; ts?: string }
+
+export function p90(xs: number[]): number {
+  if (xs.length === 0) return 0
+  const s = [...xs].sort((a, b) => a - b)
+  return s[Math.min(s.length - 1, Math.floor(0.9 * (s.length - 1)))] ?? 0
+}
+
+const usd = (n: number) => `$${n.toFixed(2)}`
+const k = (n: number) => `${Math.round(n / 1000)}k`
+
+export function reportText(runs: RunRecord[], grades: Grade[], merged: Set<string>): string {
+  // A session that only ran a command made no model request: leave it out.
+  runs = runs.filter(r => r.steps > 0)
+  if (runs.length === 0) return 'No sessions recorded yet. Work a task, then run /lean report again.'
+  const lastGrade = new Map<string, Grade>()
+  for (const g of grades) lastGrade.set(g.branch, g)
+  const byPhase = new Map<string, RunRecord[]>()
+  for (const r of runs) byPhase.set(r.phase, [...(byPhase.get(r.phase) ?? []), r])
+
+  const out = [
+    '| Phase | Sessions | Tasks | Passed | Merged | Est. cost | Engine cost | Cost/passed | Cost/merged | Advisor/task | Retries/task | p90 peak ctx | Haiku >100k |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+  ]
+  const splits: string[] = []
+  const known: readonly string[] = PHASES
+  const order = [...known.filter(p => byPhase.has(p)), ...[...byPhase.keys()].filter(p => !known.includes(p))]
+  for (const phase of order) {
+    const rs = byPhase.get(phase)!
+    const tasks = [...new Set(rs.map(r => r.branch).filter(Boolean))]
+    const passed = tasks.filter(t => lastGrade.get(t)?.pass).length
+    const mergedN = tasks.filter(t => merged.has(t)).length
+    const cost = rs.reduce((s, r) => s + runCost(r), 0)
+    const engine = rs.reduce((s, r) => s + (r.engineCostUsd || 0), 0)
+    const per = (n: number) => (n ? usd(cost / n) : 'n/a')
+    const t = Math.max(1, tasks.length)
+    out.push(
+      `| ${phase} | ${rs.length} | ${tasks.length} | ${passed} | ${mergedN} | ${usd(cost)} | ${usd(engine)} | ${per(passed)} | ${per(mergedN)} | ${(rs.reduce((s, r) => s + r.advisorCalls, 0) / t).toFixed(1)} | ${(rs.reduce((s, r) => s + r.repeatFailures, 0) / t).toFixed(1)} | ${k(p90(rs.map(r => r.peakContext)))} | ${rs.reduce((s, r) => s + r.haikuOver100k, 0)} |`,
+    )
+    const fam: Record<string, number> = {}
+    for (const r of rs) for (const [m, b] of Object.entries(r.models)) fam[family(m)] = (fam[family(m)] ?? 0) + bucketCost(m, b)
+    splits.push(`${phase}: ${Object.entries(fam).map(([f, c]) => `${f} ${cost ? Math.round((100 * c) / cost) : 0}%`).join(', ')}`)
+  }
+  return [
+    ...out,
+    '',
+    'Cost split by model family:',
+    ...splits.map(s => `- ${s}`),
+    '',
+    'Est. cost is priced from logged tokens and leaves out advisor tokens (a request reports them apart). Engine cost is Claude Code\'s own estimate and may include them. Both are estimates, not bills.',
+    'Tasks are branches. Passed comes from scripts/grade.ps1. Merged checks the merge base in this repo.',
+  ].join('\n')
+}
+
+// ---------- dashboard ----------
+
+export function emptyDash(): Dash {
+  const t = () => ({ code: 0, model: 0 })
+  return { log: [], swarm: {}, file: t(), tool: t(), retry: t(), advisorRead: 0, lastAdvisorAt: 0, lead: { model: '', effort: '' } }
+}
+
+export function pushLog(log: DashEntry[], entry: DashEntry): DashEntry[] {
+  return [...log, entry].slice(-40)
+}
+
+/** A text bar: filled share of width, as block characters. */
+export function meter(part: number, whole: number, width: number): string {
+  const n = whole > 0 ? Math.round((width * part) / whole) : 0
+  return '█'.repeat(n) + '░'.repeat(Math.max(0, width - n))
+}
+
+export function clock(ms: number): string {
+  const d = new Date(ms)
+  return [d.getHours(), d.getMinutes(), d.getSeconds()].map(n => String(n).padStart(2, '0')).join(':')
+}
+
+export const kTokens = (n: number) => (n >= 10_000 ? `${Math.round(n / 1000)}k` : String(n))
+
+/** A whole-file Read this large is redirected to Grep or a ranged Read. */
+export function bigRead(sizeBytes: number, threshold: number): boolean {
+  return sizeBytes > threshold
+}
+
+/**
+ * Marks the oldest running agent of this type finished, when its report comes in.
+ * The Agent tool can return before a backgrounded agent ends, so the report,
+ * not the tool's return, is what says it is done. Undefined when none is running.
+ */
+export function finishSwarm(swarm: Record<string, SwarmAgent>, type: string, ended: 'completed' | 'failed' | 'stopped', now: number): { id: string; agent: SwarmAgent } | undefined {
+  const running = Object.entries(swarm).filter(([, a]) => a.type === type && a.status === 'running').sort((a, b) => a[1].at - b[1].at)
+  const first = running[0]
+  if (!first) return undefined
+  const [id, agent] = first
+  return { id, agent: { ...agent, status: ended === 'completed' ? 'done' : 'failed', at: now } }
+}
