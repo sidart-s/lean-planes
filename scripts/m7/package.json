@@ -1,0 +1,9 @@
+{
+  "name": "lean-planes-local-index",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "acorn": "8.15.0",
+    "js-tiktoken": "1.0.21"
+  }
+}

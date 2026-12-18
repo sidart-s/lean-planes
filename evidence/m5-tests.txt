@@ -1,0 +1,76 @@
+✔ passing Claude Code output has counts and log pointer (95.4698ms)
+✔ deduplicate failures without dropping evidence or changing exit status (89.187ms)
+✔ truncated, contradictory and unknown output never become a verified pass (535.0569ms)
+✔ details expand bounded output while full logs retain late failures and redact secrets (186.8561ms)
+✔ stderr failures remain visible and missing executables fail closed (139.0919ms)
+✔ a TAP failure after a passing count overrides the summary (89.284ms)
+✔ MCP and local expose identical controlled summaries (5.1012ms)
+✔ all lossless fixtures round-trip, uncertain costs stay JSON (0.9215ms)
+✔ project before pricing and bind the decision to exact data and model (2.9441ms)
+✔ preserve code and patches byte for byte and reject lossy input (1.3541ms)
+✔ do not interpret ambiguous cells or Unicode as syntax (0.3796ms)
+✔ uniform benchmark projection excludes local paths, commands, and logs (0.14ms)
+✔ accept exact semantics and reject truncated or malformed reports (4.7874ms)
+✔ policy and task acceptance survive every template (0.8935ms)
+✔ feature acceptance distinguishes a missing helper, a broken boundary and a valid implementation (292.7389ms)
+✔ review needs the actual line, failure reason and correction (33.4147ms)
+✔ repeat criteria are symmetric and include boundary values (0.5865ms)
+✔ all attempts contribute cost, only distinct verified tasks count (0.5208ms)
+✔ invalid code, hangs and attempts at host access never pass (1258.8429ms)
+✔ adaptive skips optional work only for small low-risk changes (1.0579ms)
+✔ mandatory review overrides a low label before and after edits (0.1915ms)
+✔ unknown scope, risk and unsafe paths go to a person (0.1823ms)
+✔ diagnostic identity ignores timing and separators but respects test, line and values (0.6364ms)
+✔ reordering, duplicates, net progress, regressions and diagnostic changes differ (0.1267ms)
+✔ an empty or cosmetically changed hypothesis cannot unlock another attempt (0.431ms)
+✔ an equivalent retry needs a new hypothesis and cannot cycle (0.6548ms)
+✔ new diagnostics can progress but cannot defeat the retry limit (0.2258ms)
+✔ fixed stages share the same clock and cost, unknown cost stops dispatch (0.3113ms)
+✔ required review must approve and failures cannot be declared done (0.2143ms)
+✔ ticket preflight assigns a single envelope and defaults to a fixed schedule (1.0359ms)
+✔ ambiguous or unsafe tickets consume no model calls (0.281ms)
+✔ token allowance spans every role and retry, including cached inputs (0.3169ms)
+✔ missing cost or missing cache coverage is never counted as free (0.1361ms)
+✔ each hidden acceptance probe catches its defect and accepts the reference (977.3393ms)
+✔ progress still consumes a retry and review runs only on the final candidate (0.2971ms)
+✔ review cannot be skipped when the writer consumes the remaining allowance (0.1554ms)
+✔ missing evidence, malformed checks, exceptions and duplicate paths stop safely (0.2159ms)
+✔ warning only anticipates rapid growth and never delays the fixed threshold (0.7165ms)
+✔ sum turns once per assistant message and retain unknown cache coverage (0.2844ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1362.5301
+tests\lean.test.ts:
+(pass) secrets are recognized, examples are not [1.44ms]
+(pass) destructive git and deletes are spotted [0.88ms]
+(pass) test, build and push commands need fresh reads [0.41ms]
+(pass) git status paths: renames give the new path, deletions are skipped [0.21ms]
+(pass) explorer findings without evidence are dropped or rejected [0.40ms]
+(pass) Haiku 5.5 over 100k is priced at 5x [0.39ms]
+(pass) the rules grow with the phase [0.43ms]
+(pass) the report prices a phase per passed task [0.67ms]
+(pass) fix-login grades stay in their experiment in either order [0.34ms]
+(pass) fix-login grades stay in their repository in either order [0.29ms]
+(pass) retries retain previous results and conflicting grades are unknown [0.30ms]
+(pass) legacy grades must identify a single historical run [0.24ms]
+(pass) five token categories reconcile independently with engine cost [0.39ms]
+(pass) missing usage is distinct from observed zero and never supplemented by engine totals [0.32ms]
+(pass) export and report include failed retries, ungraded work and only local merges [0.53ms]
+(pass) zero passes and incomplete coverage have separate displays and null export costs [0.36ms]
+(pass) a force-push is put to the person even when the engine allows it [47.30ms]
+(pass) an ordinary command keeps the engine verdict [27.36ms]
+(pass) decision layer helpers [0.32ms]
+(pass) the dashboard draws its four planes on every surface [48.67ms]
+(pass) a subagent is done when its report arrives, oldest first [0.35ms]
+(pass) linked worktrees and renamed branches keep an explicit task identity [0.34ms]
+(pass) a new run leaves a unique historical outcome intact [0.18ms]
+(pass) compact policy is stable and retains safety, acceptance and phase rules [0.41ms]
+
+ 24 pass
+ 0 fail
+Ran 24 tests across 1 file. [1.42s]

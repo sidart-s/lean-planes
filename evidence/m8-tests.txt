@@ -1,0 +1,24 @@
+Node 24.24.0 on Windows, 2026-12-19
+node --test bench/*.test.mjs bench/codec/*.test.mjs
+Selected output and suite totals
+﹣ a term cannot be read from a symlink or a directory junction (266.9883ms) # Host disallows directory links
+✔ all replay cases keep red and green controls and never self-promote (4043.7246ms)
+✔ one slice, exact review, and dependency blocked until approved commit is integrated (8714.4395ms)
+✔ held-out failure never advances, cost rolls forward, retries are capped (9471.454ms)
+✔ budget exhaustion, malformed usage and out-of-scope edits stop before verification (2760.1229ms)
+✔ lost verifier recovers at a clean checkpoint without a second writer charge (4899.7085ms)
+✔ writer interruption fails closed with unknown cost (1270.467ms)
+✔ CLI persists a job across invocations, rejects in-tree settings and cannot merge (6391.6937ms)
+ℹ tests 116
+ℹ pass 115
+ℹ fail 0
+ℹ skipped 1
+
+Separate rerun with directory link permission
+node --test --test-name-pattern junction bench/m7.test.mjs
+1 passed, 0 failed, 0 skipped
+
+claude plugin test .  24 passed, 0 failed
+claude plugin validate .  Passed with warnings
+node bench/verify.mjs selftest  10/10 red and green pairs
+node bench/m8-trial.mjs --save  21/21 expected in both arms, human review required

@@ -1,0 +1,149 @@
+{
+  "base": "6eb951c519c26fa11b66bac2517de88bf8391334",
+  "tokenizer": "cl100k_base",
+  "retrieval": [
+    {
+      "method": "word search",
+      "buildMs": 102,
+      "rows": [
+        {
+          "symbol": "lintSpec",
+          "mode": "search",
+          "queryMs": 105.624,
+          "matched": 4,
+          "missed": [
+            "bench/m6-review2.test.mjs"
+          ],
+          "extra": [],
+          "tokens": 411,
+          "truncated": false
+        },
+        {
+          "symbol": "parseTicket",
+          "mode": "search",
+          "queryMs": 101.664,
+          "matched": 3,
+          "missed": [
+            "bench/m6-gaps.test.mjs",
+            "bench/m6.mjs"
+          ],
+          "extra": [],
+          "tokens": 256,
+          "truncated": false
+        },
+        {
+          "symbol": "grade",
+          "mode": "search",
+          "queryMs": 101.906,
+          "matched": 6,
+          "missed": [],
+          "extra": [],
+          "tokens": 447,
+          "truncated": true
+        },
+        {
+          "symbol": "runCheck",
+          "mode": "search",
+          "queryMs": 99.219,
+          "matched": 3,
+          "missed": [
+            "bench/m6.mjs",
+            "bench/m6-grade.test.mjs",
+            "bench/m6-review.test.mjs",
+            "bench/m6-review2.test.mjs"
+          ],
+          "extra": [],
+          "tokens": 118,
+          "truncated": false
+        }
+      ],
+      "missed": 7,
+      "precision": 1,
+      "recall": 0.6956521739130435,
+      "tokens": 1232,
+      "costUSD": null
+    },
+    {
+      "method": "graph with fallback",
+      "buildMs": 119,
+      "rows": [
+        {
+          "symbol": "lintSpec",
+          "mode": "fallback",
+          "queryMs": 98.769,
+          "matched": 5,
+          "missed": [],
+          "extra": [],
+          "tokens": 436,
+          "truncated": false
+        },
+        {
+          "symbol": "parseTicket",
+          "mode": "fallback",
+          "queryMs": 96.323,
+          "matched": 5,
+          "missed": [],
+          "extra": [],
+          "tokens": 297,
+          "truncated": false
+        },
+        {
+          "symbol": "grade",
+          "mode": "fallback",
+          "queryMs": 97.63,
+          "matched": 6,
+          "missed": [],
+          "extra": [],
+          "tokens": 453,
+          "truncated": true
+        },
+        {
+          "symbol": "runCheck",
+          "mode": "fallback",
+          "queryMs": 94.547,
+          "matched": 7,
+          "missed": [],
+          "extra": [
+            "bench/m6.test.mjs"
+          ],
+          "tokens": 450,
+          "truncated": true
+        }
+      ],
+      "missed": 0,
+      "precision": 0.9583333333333334,
+      "recall": 1,
+      "tokens": 1636,
+      "costUSD": null
+    }
+  ],
+  "interface": [
+    {
+      "prototype": false,
+      "inputs": [
+        "bench/m6.mjs",
+        "bench/m6-grade.test.mjs"
+      ],
+      "inputTokens": 2945,
+      "redMissed": 1,
+      "greenMissed": 0,
+      "falsePositives": 0,
+      "candidates": 13,
+      "behaviorSuite": "pass",
+      "costUSD": null
+    },
+    {
+      "prototype": true,
+      "inputs": [
+        "bench/m6/policy.mjs"
+      ],
+      "inputTokens": 125,
+      "redMissed": 1,
+      "greenMissed": 0,
+      "falsePositives": 0,
+      "candidates": 13,
+      "behaviorSuite": "pass",
+      "costUSD": null
+    }
+  ]
+}

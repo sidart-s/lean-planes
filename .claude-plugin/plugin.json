@@ -20,6 +20,12 @@
       "description": "Tokens the context % is measured against. 45% of 200000 warns at about 90k.",
       "default": 200000
     },
+    "compactRules": {
+      "type": "boolean",
+      "title": "Compact session rules",
+      "description": "Experimental. Keep task-specific grader arguments out of startup context. Use /lean grader on bug-fix branches.",
+      "default": false
+    },
     "warnPercent": {
       "type": "number",
       "title": "Context warning (%)",

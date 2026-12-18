@@ -1,0 +1,39 @@
+diff --git a/bench/m6-grade.test.mjs b/bench/m6-grade.test.mjs
+index 3c3797f..f8b50a5 100644
+--- a/bench/m6-grade.test.mjs
++++ b/bench/m6-grade.test.mjs
+@@ -8,3 +8 @@ import { candidates, sandbox, write } from './m6/fixture.mjs'
+-const run = (sb, c) => grade({ worktree: sb.repo, configPath: sb.configPath, base: sb.base, red: sb.red,
+-  reproducer: 'reproducer-T-00' + c.slice, suite: 'suite', heldout: [`heldout-T-00${c.slice}`, `property-T-00${c.slice}`],
+-  protect: ['tests/fixtures/'], proveRed: true })
++import { gradeCandidate as run } from './m6/policy.mjs'
+diff --git a/bench/m6.mjs b/bench/m6.mjs
+index 9c5acd1..7bc61f8 100644
+--- a/bench/m6.mjs
++++ b/bench/m6.mjs
+@@ -6 +6 @@ import { fileURLToPath } from 'node:url'
+-import { grade } from '../scripts/grade.mjs'
++import { gradeCandidate } from './m6/policy.mjs'
+@@ -29,3 +29 @@ for (const c of candidates.slice().sort((a, b) => a.slice - b.slice)) {
+-  const id = 'T-00' + c.slice
+-  const full = grade({ worktree: sb.repo, configPath: sb.configPath, base: sb.base, red: sb.red, reproducer: 'reproducer-' + id, suite: 'suite',
+-    heldout: ['heldout-' + id, 'property-' + id], protect: ['tests/fixtures/'], proveRed: true })
++  const full = gradeCandidate(sb, c)
+diff --git a/bench/m6/policy.mjs b/bench/m6/policy.mjs
+new file mode 100644
+index 0000000..b61d99f
+--- /dev/null
++++ b/bench/m6/policy.mjs
+@@ -0,0 +1,12 @@
++import { grade } from '../../scripts/grade.mjs'
++
++// Shared verification policy for the M6 benchmark and its behavior tests.
++export function gradeCandidate(sb, candidate) {
++  const id = 'T-00' + candidate.slice
++  return grade({
++    worktree: sb.repo, configPath: sb.configPath, base: sb.base, red: sb.red,
++    reproducer: 'reproducer-' + id, suite: 'suite',
++    heldout: ['heldout-' + id, 'property-' + id],
++    protect: ['tests/fixtures/'], proveRed: true
++  })
++}

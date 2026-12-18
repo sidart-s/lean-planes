@@ -1,0 +1,51 @@
+✔ passing Claude Code output has counts and log pointer (95.5398ms)
+✔ deduplicate failures without dropping evidence or changing exit status (94.4713ms)
+✔ truncated, contradictory and unknown output never become a verified pass (520.7983ms)
+✔ details expand bounded output while full logs retain late failures and redact secrets (179.2845ms)
+✔ stderr failures remain visible and missing executables fail closed (140.7991ms)
+✔ a TAP failure after a passing count overrides the summary (86.385ms)
+✔ policy and task acceptance survive every template (0.5797ms)
+✔ feature acceptance distinguishes a missing helper, a broken boundary and a valid implementation (301.6199ms)
+✔ review needs the actual line, failure reason and correction (36.6463ms)
+✔ repeat criteria are symmetric and include boundary values (0.6557ms)
+✔ all attempts contribute cost, only distinct verified tasks count (0.6283ms)
+✔ invalid code, hangs and attempts at host access never pass (1231.0654ms)
+✔ warning only anticipates rapid growth and never delays the fixed threshold (0.4195ms)
+✔ sum turns once per assistant message and retain unknown cache coverage (0.1653ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1315.8018
+tests\lean.test.ts:
+(pass) secrets are recognized, examples are not [1.53ms]
+(pass) destructive git and deletes are spotted [0.95ms]
+(pass) test, build and push commands need fresh reads [0.44ms]
+(pass) git status paths: renames give the new path, deletions are skipped [0.22ms]
+(pass) explorer findings without evidence are dropped or rejected [0.40ms]
+(pass) Haiku 5.5 over 100k is priced at 5x [0.50ms]
+(pass) the rules grow with the phase [0.49ms]
+(pass) the report prices a phase per passed task [0.71ms]
+(pass) fix-login grades stay in their experiment in either order [0.40ms]
+(pass) fix-login grades stay in their repository in either order [0.31ms]
+(pass) retries retain previous results and conflicting grades are unknown [0.32ms]
+(pass) legacy grades must identify a single historical run [0.29ms]
+(pass) five token categories reconcile independently with engine cost [0.42ms]
+(pass) missing usage is distinct from observed zero and never supplemented by engine totals [0.33ms]
+(pass) export and report include failed retries, ungraded work and only local merges [0.59ms]
+(pass) zero passes and incomplete coverage have separate displays and null export costs [0.37ms]
+(pass) a force-push is put to the person even when the engine allows it [61.77ms]
+(pass) an ordinary command keeps the engine verdict [35.56ms]
+(pass) decision layer helpers [0.39ms]
+(pass) the dashboard draws its four planes on every surface [54.01ms]
+(pass) a subagent is done when its report arrives, oldest first [0.38ms]
+(pass) linked worktrees and renamed branches keep an explicit task identity [0.37ms]
+(pass) a new run leaves a unique historical outcome intact [0.17ms]
+(pass) compact policy is stable and retains safety, acceptance and phase rules [0.32ms]
+
+ 24 pass
+ 0 fail
+Ran 24 tests across 1 file. [1.45s]

@@ -8,8 +8,15 @@ export type Bucket = {
   cacheWrite1h: number
 }
 
+export type Identity = {
+  repoId: string
+  taskId: string
+  experimentId: string
+  attemptId: string
+}
+
 /** One session's measurements, written to $.store as `run:<id>`. */
-export type RunRecord = {
+export type RunRecord = Partial<Identity> & {
   id: string
   startedAt: number
   phase: string
@@ -29,7 +36,11 @@ export type RunRecord = {
   guardAsks: number
   rejectedFindings: number
   haikuOver100k: number
-  engineCostUsd: number
+  engineCostUsd: number | null
+  agentCalls?: number
+  observedAgents?: string[]
+  missingAgentUsage?: boolean
+  unknownWriteTokens?: number
   alerts: string[]
   lastWarnPercent: number
 }

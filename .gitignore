@@ -1,3 +1,10 @@
 .claude-plugin/types/
 node_modules/
 *.log
+bench/local.jsonl
+bench/local.md
+bench/local-m3/
+bench/local-m4/
+bench/local-routing.md
+bench/local-routing.jsonl
+bench/local-m5/

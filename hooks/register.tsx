@@ -3,8 +3,8 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Dash, GuardState, RunRecord, SwarmAgent } from '../types'
 import {
-  ACTS, DISCARD, FORCE_PUSH, PHASES, PLUGIN, bigRead, clock, emptyDash, kTokens, meter, pushLog, runCost, bucketKey, deleteTargets, emptyBucket, emptyGuard, emptyRun,
-  gateFindings, joinPath, finishSwarm, namesSecret, normCommand, normPath, phaseNo, porcelainPaths, reportText, rulesText,
+  ACTS, DISCARD, FORCE_PUSH, PHASES, PLUGIN, bigRead, clock, emptyDash, kTokens, meter, pushLog, measure, splitWrites, usd, bucketKey, deleteTargets, emptyBucket, emptyGuard, emptyRun,
+  gateFindings, joinPath, finishSwarm, namesSecret, normCommand, normPath, phaseNo, porcelainPaths, reportData, renderReport, graderText, rulesText,
 } from './lib'
 import type { Grade } from './lib'
 
@@ -47,6 +47,7 @@ const SHELL = /^(Bash|PowerShell)$/
 
 type Options = {
   contextBudgetTokens: number
+  compactRules: boolean
   warnPercent: number
   loopLimit: number
   advisorSilentSteps: number
@@ -59,6 +60,7 @@ function readOptions(o: Record<string, unknown> | undefined): Options {
   const num = (v: unknown, d: number) => (typeof v === 'number' && v > 0 ? v : d)
   return {
     contextBudgetTokens: num(o?.contextBudgetTokens, 200_000),
+    compactRules: o?.compactRules === true,
     warnPercent: num(o?.warnPercent, 45),
     loopLimit: num(o?.loopLimit, 3),
     advisorSilentSteps: num(o?.advisorSilentSteps, 20),
@@ -88,13 +90,17 @@ async function startRun($: EngineInterface, cwd: string): Promise<RunRecord> {
   if (cur.id) return cur
   const stored = await $.store.get('phase')
   const phase = typeof stored === 'string' && (PHASES as readonly string[]).includes(stored) ? stored : PHASES[0]
+  const id = newId()
+  const branch = await git($, ['branch', '--show-current'], cwd).catch(() => '')
+  const repoId = await git($, ['rev-parse', '--path-format=absolute', '--git-common-dir'], cwd).catch(() => '')
+  const taskId = (await $.env.get('LEAN_PLANES_TASK_ID')) || branch
   const run: RunRecord = {
     ...emptyRun(),
-    id: newId(),
+    id, attemptId: id, repoId, experimentId: phase, taskId,
     startedAt: Date.now(),
     phase,
     cwd,
-    branch: await git($, ['branch', '--show-current'], cwd).catch(() => ''),
+    branch,
     advisorConfigured: (await advisorModel($)) !== '',
   }
   await update($, runAtom, () => run)
@@ -105,7 +111,7 @@ async function flush($: EngineInterface): Promise<RunRecord> {
   const run = await read($, runAtom)
   if (!run.id) return run
   const usage = await $.session.usage().catch(() => undefined)
-  const engineCostUsd = usage?.cost?.usd ?? run.engineCostUsd
+  const engineCostUsd = usage?.cost?.usd ?? null
   const next = await update($, runAtom, r => ({ ...r, engineCostUsd }))
   await $.store.set(`run:${run.id}`, next)
   return next
@@ -228,7 +234,7 @@ export const register: Register = (on, options) => {
     try {
       await $.command.register({
         name: 'lean',
-        description: 'lean-planes: status | pane | report | phase <P1..P4> | export | reset',
+        description: 'lean-planes: status | grader | pane | report | phase <P1..P4> | export | reset',
       })
       const run = await startRun($, e.cwd)
       // The dashboard opens by itself, so it never depends on typing /lean pane.
@@ -247,7 +253,7 @@ export const register: Register = (on, options) => {
   on('prompt.compose', async ($, e, next) => {
     const composed = await next(e)
     const run = await read($, runAtom)
-    const section = { id: SECTION, text: rulesText(phaseNo(run.phase), run.advisorConfigured, `${$.plugin.root}/scripts/grade.ps1`), scope: 'session' as const }
+    const section = { id: SECTION, text: rulesText(phaseNo(run.phase), run.advisorConfigured, `${$.plugin.root}/scripts/grade.ps1`, run.attemptId, opt.compactRules), scope: 'session' as const }
     return { sections: [...composed.sections.filter(s => s.id !== SECTION), section] }
   })
 
@@ -276,6 +282,8 @@ export const register: Register = (on, options) => {
       // Done is marked by agent.report: a backgrounded agent is still running here.
       if (ran.deny !== undefined || ran.isError === true) {
         await setAgent($, id, { type, description, status: 'failed', at: Date.now() }, `${type} failed`).catch(() => undefined)
+      } else {
+        await update($, runAtom, r => ({ ...r, agentCalls: (r.agentCalls ?? 0) + 1 })).catch(() => undefined)
       }
       return ran
     }
@@ -333,20 +341,23 @@ export const register: Register = (on, options) => {
       const key = usage ? bucketKey(usage.model || e.model, prompt) : ''
       await update($, runAtom, r => {
         const models = { ...r.models }
+        const writes = splitWrites(usage?.cache_creation_input_tokens ?? 0, usage?.ephemeral_1h_input_tokens)
         if (usage) {
           const b = { ...(models[key] ?? emptyBucket()) }
-          const w1h = usage.ephemeral_1h_input_tokens ?? 0
           b.requests += 1
           b.input += usage.input_tokens
           b.output += usage.output_tokens
           b.cacheRead += usage.cache_read_input_tokens
-          b.cacheWrite1h += w1h
-          b.cacheWrite5m += usage.cache_creation_input_tokens - w1h
+          b.cacheWrite1h += writes.long
+          b.cacheWrite5m += writes.short
           models[key] = b
         }
         return {
           ...r,
           models,
+          observedAgents: isMain || !usage ? r.observedAgents : [...new Set([...(r.observedAgents ?? []), String(e.agentId)])],
+          missingAgentUsage: r.missingAgentUsage || (!isMain && !usage),
+          unknownWriteTokens: (r.unknownWriteTokens ?? 0) + writes.unknown,
           steps: r.steps + 1,
           mainSteps: r.mainSteps + (isMain ? 1 : 0),
           advisorCalls: r.advisorCalls + (isMain ? advisor : 0),
@@ -414,7 +425,8 @@ export const register: Register = (on, options) => {
         const old = await read($, runAtom)
         await update($, guardAtom, () => emptyGuard())
         await update($, dashAtom, () => emptyDash())
-        await update($, runAtom, () => ({ ...emptyRun(), id: newId(), startedAt: Date.now(), phase: old.phase, cwd: old.cwd, branch: old.branch, advisorConfigured: old.advisorConfigured }))
+        await update($, runAtom, () => emptyRun())
+        await startRun($, old.cwd)
       }
     } catch {
       // Observation only.
@@ -473,7 +485,7 @@ export const register: Register = (on, options) => {
           <Text color={C.rules}>■ rules · in code</Text>
           <Text color={C.opus}>■ opus · advisor</Text>
         </Box>
-        <Text dimColor>{`${run.phase} · context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · est ${runCost(run).toFixed(2)} (engine ${run.engineCostUsd.toFixed(2)})`}</Text>
+        <Text dimColor>{`${run.phase} · context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · est ${usd(measure(run).estimate)} (engine ${usd(measure(run).engine)})`}</Text>
         <Box flexDirection={wide ? 'row' : 'column'} gap={2}>
           <Box borderStyle="round" borderColor={C.opus} flexDirection="column" paddingX={1} width={wide ? '34%' : undefined}>
             <Text color={C.opus} bold>OPUS · advisor</Text>
@@ -559,6 +571,10 @@ export const register: Register = (on, options) => {
 
   on('command.run', { command: 'lean' }, async ($, e) => {
     const [verb = 'status', arg = ''] = e.args.trim().split(/\s+/)
+    if (verb === 'grader') {
+      const run = await read($, runAtom)
+      return { text: graderText(phaseNo(run.phase), `${$.plugin.root}/scripts/grade.ps1`, run.attemptId ?? '') }
+    }
     if (verb === 'phase') {
       const n = phaseNo(arg)
       if (!arg || !/^P?[1-4]/i.test(arg)) return { text: `Phases: ${PHASES.join(', ')}. Usage: /lean phase P2` }
@@ -572,8 +588,9 @@ export const register: Register = (on, options) => {
     if (verb === 'reset') {
       const keys = (await $.store.keys()).filter(key => key.startsWith('run:'))
       for (const key of keys) await $.store.delete(key)
+      const cwd = (await read($, runAtom)).cwd
       await update($, runAtom, () => emptyRun())
-      await startRun($, (await read($, runAtom)).cwd)
+      await startRun($, cwd)
       return { text: `Deleted ${keys.length} recorded runs. Grades in ~/.claude/lean-planes/grades.jsonl are kept.` }
     }
     if (verb === 'report' || verb === 'export') {
@@ -592,25 +609,27 @@ export const register: Register = (on, options) => {
           // skip a bad line
         }
       }
+      const run = await read($, runAtom)
+      const branches = await git($, ['branch', '--merged', opt.mergeBase, '--format=%(refname:short)'], run.cwd).catch(() => '')
+      const data = reportData(runs, grades, new Set(branches.split(/\r?\n/).filter(Boolean)), run.repoId)
       if (verb === 'export') {
         const path = `${home}/.claude/lean-planes/runs.json`
-        await $.fs.write(path, JSON.stringify({ runs, grades }, null, 2))
+        await $.fs.write(path, JSON.stringify(data, null, 2))
         return { text: `Wrote ${runs.length} runs and ${grades.length} grades to ${path}.` }
       }
-      const run = await read($, runAtom)
-      const merged = new Set((await git($, ['branch', '--merged', opt.mergeBase, '--format=%(refname:short)'], run.cwd).catch(() => '')).split('\n').filter(Boolean))
-      return { text: reportText(runs, grades, merged), isTextDisplayOnly: true }
+      return { text: renderReport(data), isTextDisplayOnly: true }
     }
     const run = await flush($)
     const pct = await contextPercent($, opt).catch(() => 0)
     const lines = [
       `${PLUGIN} · ${run.phase} · branch ${run.branch || '(none)'} · advisor ${run.advisorConfigured ? 'on' : 'off'}`,
+      `task ${run.taskId || run.branch} · grader -ExperimentId ${run.experimentId} -AttemptId ${run.attemptId}`,
       `context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · peak ${Math.round(run.peakContext / 1000)}k`,
       `requests ${run.steps} (main ${run.mainSteps}) · advisor calls ${run.advisorCalls} (subagents ${run.agentAdvisorCalls})`,
       `repeat failures ${run.repeatFailures} · loops blocked ${run.loopsBlocked} · read-before-act denials ${run.readDenials} · guard asks ${run.guardAsks}`,
       `explorer findings dropped ${run.rejectedFindings} · Haiku >100k requests ${run.haikuOver100k}`,
-      `engine cost estimate $${run.engineCostUsd.toFixed(2)}`,
-      ...Object.entries(run.models).map(([m, b]) => `  ${m}: ${b.requests} req · in ${b.input} · out ${b.output} · cache read ${b.cacheRead} · cache write ${b.cacheWrite5m + b.cacheWrite1h}`),
+      `engine cost estimate ${usd(measure(run).engine)}`,
+      ...Object.entries(run.models).map(([m, b]) => `  ${m}: ${b.requests} req · in ${b.input} · out ${b.output} · cache read ${b.cacheRead} · write 5m ${b.cacheWrite5m} · write 1h ${b.cacheWrite1h}`),
     ]
     return { text: lines.join('\n'), isTextDisplayOnly: true }
   })

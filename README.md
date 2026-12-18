@@ -1,6 +1,6 @@
 # lean-planes
 
-A Claude Code mod that cuts token spend while keeping quality on routine engineering work. It splits the work across three planes:
+A Claude Code mod for measuring and reducing cost per verified task. The [paired pilot](evidence/m2-results.md) found higher P1 costs on small tasks, so measure your workload before choosing a phase. The three planes work together as follows.
 
 | Plane | Model | Role |
 |---|---|---|
@@ -9,6 +9,23 @@ A Claude Code mod that cuts token spend while keeping quality on routine enginee
 | Exploration | Haiku 5.5 subagents | Read-only search, sweeps and docs; findings must carry evidence |
 
 It also measures every phase, so you keep only what lowers **cost per passed (or merged) task** without lowering the pass rate.
+
+## Milestone guide
+
+M1–M8 track development. P1–P4 are the settings you compare on your own tasks. Start with a baseline and keep the acceptance checks fixed across runs.
+
+| Milestone | What you can do | Evidence |
+|---|---|---|
+| M1 | Group retries by task and identify missing token prices. | [Measurement report](evidence/m1-report.md) |
+| M2 | Compare baseline and P1 on paired tasks. | [Pilot results](evidence/m2-results.md) |
+| M3 | Measure startup context and compare session strategies. | [Context experiments](evidence/m3-results.md) |
+| M4 | Compare projected JSON and TOON on verified tasks. | [Codec replay](evidence/m4-replay.md) |
+| M5 | Route tickets by budget and use failure details to guide retries. | [Routing replay](evidence/m5-replay.md) |
+| M6 | Turn a spec into tickets and grade changes independently. | [Verification results](evidence/m6-results.md) |
+| M7 | Trace JavaScript dependencies and recheck saved repository facts. | [Search and memory replay](evidence/m7.json) |
+| M8 | Run low-risk tickets one at a time in the [supervised local factory](FACTORY.md). | [Factory trial](evidence/m8-trial.json) |
+
+The factory is opt-in. It leaves promotion to a human reviewer. The M8 trial recorded no model usage data, so cost per verified task remains unknown.
 
 ## Install
 
@@ -49,8 +66,9 @@ Answer `y` to add the marketplace, then pick the **user** scope so it loads in e
 | Usage log | Per session: tokens by model, advisor calls (main vs subagents), repeat failures, peak context, Haiku >100k requests, engine cost estimate |
 | Alerts | Advisor configured but silent after 20 requests; a subagent calling the advisor; a Haiku request over 100k tokens (5x price) |
 | Phase gating | Explorers are offered from P3; an `opus-reviewer` agent stands in when P2+ has no advisor |
-| Spec flow | Skills `spec` (grill, SPEC.md, tickets), `ticket` (one ticket per fresh session, test first), `handoff` (STATE.md) |
+| Spec flow | Skills `spec` (grill, SPEC.md with glossary, decisions and thin slices, structured tickets), `ticket` (red, minimal, refactor, independent grade), `handoff` (STATE.md). `scripts/spec.mjs` and `scripts/tickets.mjs` lint the shape and the dependency graph |
 | Grader | `scripts/grade.ps1`: reproducer passes, suite passes, lint, a test was touched, no new skips, no deleted tests, diff size; `-ProveRed` also checks the test fails on the base |
+| Independent grader | `scripts/grade.mjs` (portable Node): reproducer red on the red commit and green now, suite, held-out scenarios and property tests, weakened-test analysis, protected fixtures. Commands come only from a trusted runner configuration outside the working tree |
 
 ## Commands
 
@@ -83,10 +101,26 @@ To compare Haiku executors without the advisor, run the same with `$env:CLAUDE_C
 
 Keep a phase only if `/lean report` shows cost per passed task down by 10% or more and no fewer passes than the previous phase on the same tasks. With 10 to 20 tasks a one-task swing is noise: rerun any task the two phases disagree on.
 
+## Compact session rules
+
+Set the optional `compactRules` plugin setting to `true` before opening a fresh session to try the shorter policy. It defaults to `false`. In compact mode, run `/lean grader` on a bug-fix task to get the current grader command, including experiment and attempt IDs. Replace the command placeholders before running it. `/lean grader` only displays the command. Existing tool guards, evidence checks and phase-specific instructions stay active.
+
+## Local test summaries
+
+With Node 24, use `node scripts/check.mjs -- claude plugin test .` or `node scripts/check.mjs -- node --test bench/protocol.test.mjs`. Pass an executable and individual arguments. The wrapper never starts a shell. Use `--detail` before `--` to show more failures and their diagnostic lines.
+
+The JSON summary includes the child exit code, recognized counts, distinct failures, locations, omitted count and a temporary local log. Require both exit 0 and status `passed`. A zero exit with incomplete or unfamiliar counts stays unverified. Claude Code, Node and TAP summaries are supported. The wrapper leaves the original exit code intact even if the text contradicts it.
+
+Common credentials, authorization headers and private key blocks are redacted before writing logs. Arbitrary secrets may evade pattern matching. Keep logs local, avoid running commands that print secrets and remove logs when you no longer need them.
+
 ## Grading a task
 
+Copy both ID arguments from `/lean status` for the active session. The example uses P1. Set `LEAN_PLANES_TASK_ID` before starting Claude and keep it set when grading to group retries across branch names. Otherwise the starting branch identifies the task. Use a fresh session for each attempt. Linked worktrees share a Git repository ID.
+
+`/lean export` retains raw runs and grades and adds `attempts` and `summary`. Each experiment counts a task as passed if any attempt passed. All attempts contribute cost. Conflicting grades for one attempt are unknown. Historical grades without IDs only match a unique legacy session. With zero passes the ratio is `n/a`. Missing measurements display as `unknown`. Both export as `null`, distinguished by `passed` and `gaps`.
+
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "<this folder>\scripts\grade.ps1" -Target "pytest tests/test_x.py::test_bug" -Suite "pytest -q" -Lint "ruff check ." -Base origin/main
+powershell -NoProfile -ExecutionPolicy Bypass -File "<this folder>\scripts\grade.ps1" -ExperimentId P1-baseline -AttemptId "<attempt-id>" -Target "pytest tests/test_x.py::test_bug" -Suite "pytest -q" -Lint "ruff check ." -Base origin/main
 ```
 
 ## Facts this rests on (checked in Anthropic docs, 2026-12-18)
@@ -110,7 +144,60 @@ On a small Node repo, in headless sessions loading this plugin:
 - Each session starts with its tool definitions in context (about 54k tokens in the test setup, mostly MCP servers). Fewer connected MCP servers lower every request.
 - The grader diffs the working tree against the merge base. Untracked new files aren't size-checked until they are added.
 
-- The cost figures are estimates. Advisor tokens are reported apart from a request's usage, so "Est. cost" leaves them out. Claude Code's own "Engine cost" estimate is shown beside it. The Opus/Sonnet cache-read price is assumed to be 0.1x input.
+- The estimate uses [standard Claude API rates](https://platform.claude.com/docs/en/about-claude/pricing) for exact Claude 5.5 IDs. Opus and Sonnet cache hits cost 0.05 times input. Other models, missing request usage, unknown write durations, advisor calls and detected gaps in subagent usage make the estimate incomplete. The engine estimate is independent. Neither figure measures a subscription bill.
 - Loop detection counts a command as failed when its tool result is an error. Read-before-act uses file times and is skipped outside a git repo.
 - The status line text uses `$.ui.status`, which each surface shows in its own place.
 - The phase is global (`$.store`), not per repository.
+
+## Optional ticket routing
+
+With Node 24, run `node scripts/ticket.mjs tickets/T-003.md adaptive` to inspect the route and shared allowance without calling Claude. Use the [spec template](skills/spec/SKILL.md) with one value per field. Exit code 2 requests clarification. The interactive plugin keeps its existing workflow.
+
+The separate runner defaults to `fixed` (explore, write, independently check, review). In `adaptive`, a small low-risk edit goes directly to the writer and independent checks. Broad changes or more than three files retain all stages. High risk or protected paths always require approval before success. See [the live replay](bench/routing.mjs) for a working host.
+
+```js
+import { runTicket } from './scripts/ticket.mjs'
+import { claudeHost } from './scripts/claude.mjs'
+
+// Supply a disposable workspace, trusted plugin directory and independent check.
+export function attempt(text, cwd, plugin, verify) {
+  return runTicket(text, {
+    policy: 'adaptive', protectedPaths: ['pricing/'],
+    limits: { usd: 0.50, retries: 1 }
+  }, claudeHost({ cwd, plugin, verify }))
+}
+```
+
+Use only isolated copies of allowed inputs without secrets. The writer can read and edit. Audit all changes against the original snapshot before accepting a patch. The synchronous verifier receives remaining milliseconds and returns `{passed, changed, failures, hypothesis}`. Enforce the deadline inside it. Include every changed relative path and supply test, location and diagnostic for each failure. A retry needs a fresh testable hypothesis. Matching ignores cosmetic differences and cannot detect all paraphrases. Never execute commands supplied by ticket text. A handoff leaves the candidate unapproved.
+
+Small tickets share 200,000 input tokens (including cache), 12,000 output tokens, $1, three minutes and one retry. Broad tickets double these limits. One invocation owns the allowance. A new invocation starts a new budget. The adapter forwards the remaining time and dollar cap to each process. A call can overshoot before usage arrives. Missing usage or an exhausted limit blocks further dispatch and acceptance. See the [CLI reference](https://code.claude.com/docs/en/cli-reference) and [model configuration](https://code.claude.com/docs/en/model-config).
+
+## Executable specs and independent verification (M6)
+
+```sh
+node scripts/spec.mjs SPEC.md
+node scripts/tickets.mjs tickets --config /outside/the/repo/runner.json [--done T-001]
+node scripts/grade.mjs --config /outside/the/repo/runner.json --base <ref> --red <ref> --reproducer reproducer-T-002 --suite suite --heldout heldout-T-002,property-T-002 --protect tests/fixtures/ --prove-red
+```
+
+Tickets name check ids, never commands. `runner.json` (version 1) maps each id to an argv array and timeout, runs without a shell and with a reduced environment, and is refused if it sits inside the working tree. Held-out checks set `heldout: true`, live in `heldoutDir` outside the tree, are pinned by sha256, and report only pass or fail so a failure cannot leak the scenario. The grader exits 0 on pass, 1 on fail and 2 on a configuration error. Review items (an edited expectation, no held-out scenarios) are printed but never decide the grade: they need a person. A sample configuration and feature are in `bench/m6/` and are exercised by `node bench/m6.mjs`.
+
+### Optional local JavaScript evidence and project memory
+
+Use Node 24 and Git. Install the pinned parser and benchmark tokenizer once with `npm ci --prefix scripts/m7 --ignore-scripts` in Lean Planes. From the target Git worktree root, replace `<plugin>` with the absolute Lean Planes path.
+
+```sh
+node <plugin>/scripts/m7/cli.mjs search sum 12
+node <plugin>/scripts/m7/cli.mjs graph sum 12
+node <plugin>/scripts/m7/cli.mjs remember term budget SPEC.md 5 --verified
+node <plugin>/scripts/m7/cli.mjs recall term budget SPEC.md 5
+node <plugin>/scripts/m7/cli.mjs remember decision refunds SPEC.md 8 --verified
+node <plugin>/scripts/m7/cli.mjs remember command suite src/budget.mjs ../trusted/runner.json
+node <plugin>/scripts/m7/cli.mjs recall command suite src/budget.mjs ../trusted/runner.json
+```
+
+Use ordinary search by default. Request the graph for JavaScript impact analysis when indirect tests matter. It parses top-level declarations, local module imports, re-exports and likely call sites without loading project code. A test that invokes a literal Node script can also appear. Results include repository-relative paths, one-based lines, a truncation flag and at most 24 hits by default (1–100). Check the source before editing. An import or dependent marks possible impact. Shadowing, runtime dispatch, package resolution, other languages and computed paths can produce misses or unrelated results. Uncertain coverage adds literal word search over eligible JS sources and labels the result `fallback`. Use repository-wide search for other languages and omitted files. Missing parser support still permits word search. No hooks, background indexing or automatic routing changes are enabled.
+
+Use `--verified` only after confirming the exact non-sensitive term or decision line. Remembering a command **executes** a visible check from an external trusted M6 configuration. Recall never executes it. A hit returns the check ID and provenance. Rerun checks for current acceptance. Exit 1 with JSON null means a miss. Exit 2 indicates an invalid request or verification failure.
+
+Records live in the worktree Git metadata directory as `lean-m7-*.json`. They hold revision, line and digests. Values are reconstructed from current evidence. Branch, revision, source or scope mismatches invalidate a record. Commands also bind the check and eligible worktree contents. External services, environment variables and excluded inputs can change independently. The inventory uses tracked and non-ignored untracked files, excluding known secret paths, generated output, held-out directories, links, binary data and files above 1 MiB. Secret detection is heuristic. Keep private material outside project sources and never confirm a sensitive line.

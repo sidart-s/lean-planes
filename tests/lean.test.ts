@@ -1,8 +1,8 @@
 import { expect, test } from 'claude-code/testing'
 
 import {
-  ACTS, DISCARD, FORCE_PUSH, bigRead, bucketCost, bucketKey, meter, deleteTargets, emptyBucket, emptyRun, gateFindings,
-  emptyDash, finishSwarm, namesSecret, phaseNo, porcelainPaths, reportText, rulesText,
+  ACTS, DISCARD, FORCE_PUSH, bigRead, bucketCost, bucketKey, meter, measure, splitWrites, outcomes, deleteTargets, emptyBucket, emptyRun, gateFindings,
+  emptyDash, finishSwarm, namesSecret, phaseNo, porcelainPaths, reportData, reportText, rulesText,
 } from '../hooks/lib'
 
 test('secrets are recognized, examples are not', async () => {
@@ -55,8 +55,8 @@ test('Haiku 5.5 over 100k is priced at 5x', async () => {
   expect(bucketKey('claude-haiku-5-5', 90_000)).toBe('claude-haiku-5-5')
   expect(bucketKey('claude-sonnet-5-5', 300_000)).toBe('claude-sonnet-5-5')
   const b = { ...emptyBucket(), input: 1_000_000 }
-  expect(bucketCost('claude-haiku-5-5>100k', b)).toBe(5 * bucketCost('claude-haiku-5-5', b))
-  expect(bucketCost('claude-opus-5-5', b)).toBe(2 * bucketCost('claude-sonnet-5-5', b))
+  expect(bucketCost('claude-haiku-5-5>100k', b)).toBe(5 * bucketCost('claude-haiku-5-5', b)!)
+  expect(bucketCost('claude-opus-5-5', b)).toBe(2 * bucketCost('claude-sonnet-5-5', b)!)
 })
 
 test('the rules grow with the phase', async () => {
@@ -70,9 +70,122 @@ test('the rules grow with the phase', async () => {
 })
 
 test('the report prices a phase per passed task', async () => {
-  const run = { ...emptyRun(), id: 'a', phase: 'P1-baseline', branch: 't-001', steps: 1, models: { 'claude-sonnet-5-5': { ...emptyBucket(), input: 1_000_000 } } }
+  const run = { ...emptyRun(), id: 'a', phase: 'P1-baseline', branch: 't-001', steps: 1, models: { 'claude-sonnet-5-5': { ...emptyBucket(), requests: 1, input: 1_000_000 } } }
   const text = reportText([run], [{ branch: 't-001', pass: true }], new Set(['t-001']))
   expect(text.includes('| P1-baseline | 1 | 1 | 1 | 1 | $2.00 |')).toBe(true)
+})
+
+const login = {
+  ...emptyRun(), id: 'a', attemptId: 'a', taskId: 'login', branch: 'fix-login',
+  repoId: '/project', cwd: '/project', experimentId: 'P1-baseline', steps: 1,
+}
+const verdict = (r: typeof login, pass: boolean) => ({
+  repoId: r.repoId, taskId: r.taskId, experimentId: r.experimentId, attemptId: r.attemptId,
+  branch: r.branch, pass,
+})
+
+test('fix-login grades stay in their experiment in either order', async () => {
+  const second = { ...login, id: 'b', attemptId: 'b', phase: 'P2-advisor', experimentId: 'P2-advisor' }
+  const grades = [verdict(login, false), verdict(second, true)]
+  for (const order of [grades, [...grades].reverse()]) {
+    const report = reportText([login, second], order, new Set())
+    expect(report.includes('| P1-baseline | 1 | 1 | 0 |')).toBe(true)
+    expect(report.includes('| P2-advisor | 1 | 1 | 1 |')).toBe(true)
+  }
+})
+
+test('fix-login grades stay in their repository in either order', async () => {
+  const other = { ...login, id: 'b', attemptId: 'b', cwd: '/other', repoId: '/other' }
+  const grades = [verdict(login, false), verdict(other, true)]
+  for (const order of [grades, [...grades].reverse()]) {
+    const report = reportText([login, other], order, new Set())
+    expect(report.includes('| P1-baseline | 2 | 2 | 1 |')).toBe(true)
+  }
+})
+
+test('retries retain previous results and conflicting grades are unknown', async () => {
+  const retry = { ...login, id: 'b', attemptId: 'b' }
+  const grades = [verdict(login, false), verdict(retry, true)]
+  expect(outcomes([login, retry], grades).join()).toBe('failed,passed')
+  expect(outcomes([login], [...grades, verdict(login, true)])[0]).toBe('unknown')
+  expect(outcomes([login], [{ ...verdict(login, true), taskId: 'different' }])[0]).toBe('ungraded')
+  expect(reportText([login, retry], grades, new Set()).includes('| P1-baseline | 2 | 1 | 1 |')).toBe(true)
+})
+
+test('legacy grades must identify a single historical run', async () => {
+  const a = { ...emptyRun(), id: 'old', cwd: '/a', branch: 'fix-login', steps: 1 }
+  const b = { ...a, cwd: '/b', id: 'other' }
+  const grade = { branch: a.branch, pass: true }
+  expect(outcomes([a, b], [grade]).join()).toBe('unknown,unknown')
+  expect(outcomes([a, b], [{ ...grade, repo: '/a' }]).join()).toBe('passed,ungraded')
+  expect(outcomes([a, { ...a, phase: 'P2-advisor' }], [grade]).join()).toBe('unknown,unknown')
+  expect(outcomes([login], [grade])[0]).toBe('ungraded')
+})
+
+const priced = { ...login, mainSteps: 1, engineCostUsd: 19,
+  models: { 'claude-sonnet-5-5': { requests: 1, input: 1e6, output: 1e6,
+    cacheWrite5m: 1e6, cacheWrite1h: 1e6, cacheRead: 1e6 } } }
+
+test('five token categories reconcile independently with engine cost', async () => {
+  const writes = splitWrites(500, 125)
+  expect(writes.short).toBe(375)
+  expect(writes.long).toBe(125)
+  expect(splitWrites(500).unknown).toBe(500)
+  expect(measure({ ...priced, unknownWriteTokens: 500 }).estimate).toBe(null)
+  expect(measure({ ...priced, agentCalls: 1, observedAgents: ['worker'], mainSteps: 0 }).estimate).toBe(18.6)
+  const m = measure(priced)
+  expect(m.estimate).toBe(18.6)
+  expect(m.engine).toBe(19)
+  expect(m.delta?.toFixed(2)).toBe('0.40')
+  expect(bucketCost('claude-opus-5-5', { ...emptyBucket(), cacheRead: 1e6 })).toBe(0.2)
+  expect(bucketCost('claude-sonnet-unknown', emptyBucket())).toBe(null)
+  expect(bucketKey('claude-haiku-5-5', 100000)).toBe('claude-haiku-5-5')
+})
+
+test('missing usage is distinct from observed zero and never supplemented by engine totals', async () => {
+  expect(measure(login).estimate).toBe(null)
+  expect(measure(login).engine).toBe(null)
+  const zero = { ...priced, engineCostUsd: 0, models: { 'claude-sonnet-5-5': { ...emptyBucket(), requests: 1 } } }
+  expect(measure(zero).estimate).toBe(0)
+  expect(measure(zero).engine).toBe(0)
+  expect(measure({ ...priced, advisorCalls: 1 }).estimate).toBe(null)
+  expect(measure({ ...priced, agentAdvisorCalls: 1 }).gaps.includes('advisor')).toBe(true)
+  expect(measure({ ...priced, agentCalls: 1 }).gaps.includes('subagent')).toBe(true)
+  expect(measure({ ...priced, steps: 2 }).estimate).toBe(null)
+  expect(measure({ ...priced, models: { other: emptyBucket() } }).estimate).toBe(null)
+})
+
+test('export and report include failed retries, ungraded work and only local merges', async () => {
+  const retry = { ...priced, id: 'b', attemptId: 'b' }
+  const other = { ...priced, id: 'c', attemptId: 'c', repoId: '/other', cwd: '/other' }
+  const runs = [priced, retry, other]
+  const grades = [verdict(priced, false), verdict(retry, true)]
+  const merged = new Set(['fix-login'])
+  const data = reportData(runs, grades, merged, '/project')
+  const row = JSON.parse(JSON.stringify(data)).summary[0]
+  expect(row.tasks).toBe(2)
+  expect(row.passed).toBe(1)
+  expect(row.merged).toBe(1)
+  expect(row.costPerPassed.toFixed(2)).toBe('55.80')
+  expect(row.engine).toBe(57)
+  expect(row.tokens.cacheRead).toBe(3e6)
+  expect(data.attempts.map(a => a.outcome).join()).toBe('failed,passed,ungraded')
+  const report = reportText(runs, grades, merged, '/project')
+  expect(report.includes('| P1-baseline | 3 | 2 | 1 | 1 | $55.80 | $57.00 | $55.80 |')).toBe(true)
+  expect(report.includes('ungraded')).toBe(true)
+})
+
+test('zero passes and incomplete coverage have separate displays and null export costs', async () => {
+  const failed = [verdict(priced, false)]
+  const zero = reportData([priced], failed, new Set()).summary[0]!
+  expect(zero.costPerPassed).toBe(null)
+  expect(reportText([priced], failed, new Set()).includes('$19.00 | n/a |')).toBe(true)
+  const passed = [verdict(login, true)]
+  const missing = reportData([login], passed, new Set()).summary[0]!
+  expect(missing.estimate).toBe(null)
+  expect(missing.costPerPassed).toBe(null)
+  expect(reportText([login], passed, new Set()).includes('| unknown | unknown | unknown |')).toBe(true)
+  expect(reportData([emptyRun()], [], new Set()).summary.length).toBe(0)
 })
 
 test('a force-push is put to the person even when the engine allows it', async ($, on) => {
@@ -117,4 +230,31 @@ test('a subagent is done when its report arrives, oldest first', async () => {
   expect(fin?.agent.status).toBe('done')
   expect(finishSwarm(swarm, 'Explore', 'stopped', 9)?.agent.status).toBe('failed')
   expect(finishSwarm(swarm, 'haiku-grep', 'completed', 9)).toBe(undefined)
+})
+test('linked worktrees and renamed branches keep an explicit task identity', async () => {
+  const a = { ...priced, repoId: 'C:/Repo/.git', cwd: 'C:/Repo' }
+  const b = { ...a, id: 'b', attemptId: 'b', cwd: 'C:/work', branch: 'new-name' }
+  const pass = { ...verdict(b, true), repoId: 'c:\\repo\\.git', branch: 'renamed' }
+  const data = reportData([a, b], [verdict(a, false), pass], new Set())
+  expect(data.attempts.map(r => r.outcome).join()).toBe('failed,passed')
+  expect(data.summary[0]!.tasks).toBe(1)
+  expect(data.summary[0]!.costPerPassed).toBe(37.2)
+  expect(rulesText(2, true, 'grade.ps1', 'b').includes('-ExperimentId P2-advisor -AttemptId b')).toBe(true)
+})
+
+test('a new run leaves a unique historical outcome intact', async () => {
+  const old = { ...emptyRun(), id: 'old', cwd: login.cwd, branch: login.branch, steps: 1 }
+  const grades = [{ branch: old.branch, repo: old.cwd, pass: true }, verdict(login, false)]
+  expect(outcomes([old, login], grades).join()).toBe('passed,failed')
+  expect(measure({ ...old, engineCostUsd: 0 }).engine).toBe(null)
+})
+
+test('compact policy is stable and retains safety, acceptance and phase rules', async () => {
+  const compact = rulesText(1, false, '/a', 'id-a', true)
+  expect(compact).toBe(rulesText(1, false, '/b', 'id-b', true))
+  expect(compact.length < rulesText(1, false, '/a', 'id-a').length).toBe(true)
+  for (const term of ['only writer','one task','switch models','secret','twice','Re-read','handoff','/clear',
+    'commands','results','acceptance','unverified','/lean grader']) expect(compact.includes(term)).toBe(true)
+  expect(rulesText(3,true,'','',true).includes('NOT FOUND')).toBe(true)
+  expect(rulesText(4,false,'','',true).includes('Do not start')).toBe(true)
 })

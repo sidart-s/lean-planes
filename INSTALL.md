@@ -83,12 +83,14 @@ Run `/plugin configure lean-planes@lean-planes`, or set them under `pluginConfig
 
 ## 6. The grader script
 
+Replace both example ID arguments with the values from `/lean status`. Omitting them creates a legacy grade that cannot verify a new attempt.
+
 `scripts/grade.ps1` checks a bug-fix branch (reproducer passes, suite passes, no new skips, small diff). Find the installed copy with `claude plugin list`, or in `~/.claude/plugins/cache/lean-planes/lean-planes/<version>/scripts/grade.ps1`.
 
 **Windows:**
 
 ```
-powershell -NoProfile -ExecutionPolicy Bypass -File "<path>\grade.ps1" -Target "<reproducer test command>" -Suite "<suite command>" -Base origin/main
+powershell -NoProfile -ExecutionPolicy Bypass -File "<path>\grade.ps1" -ExperimentId P1-baseline -AttemptId "<attempt-id>" -Target "<reproducer test command>" -Suite "<suite command>" -Base origin/main
 ```
 
 **macOS and Linux:** the grader currently runs commands through `cmd /c`, so it works on Windows only. Everything else in the plugin works on all three systems.

@@ -1,0 +1,28 @@
+tests\lean.test.ts:
+(pass) secrets are recognized, examples are not [1.69ms]
+(pass) destructive git and deletes are spotted [1.27ms]
+(pass) test, build and push commands need fresh reads [0.52ms]
+(pass) git status paths: renames give the new path, deletions are skipped [0.27ms]
+(pass) explorer findings without evidence are dropped or rejected [0.45ms]
+(pass) Haiku 5.5 over 100k is priced at 5x [0.43ms]
+(pass) the rules grow with the phase [0.47ms]
+(pass) the report prices a phase per passed task [0.50ms]
+(fail) fix-login grades stay in their experiment in either order [0.40ms]
+  AssertionError: expect(received).toBe()
+
+  Expected: true
+  Received: false
+(fail) fix-login grades stay in their repository in either order [0.27ms]
+  AssertionError: expect(received).toBe()
+
+  Expected: true
+  Received: false
+(pass) a force-push is put to the person even when the engine allows it [59.47ms]
+(pass) an ordinary command keeps the engine verdict [33.51ms]
+(pass) decision layer helpers [0.48ms]
+(pass) the dashboard draws its four planes on every surface [53.04ms]
+(pass) a subagent is done when its report arrives, oldest first [0.49ms]
+
+ 13 pass
+ 2 fail
+Ran 15 tests across 1 file. [1.44s]

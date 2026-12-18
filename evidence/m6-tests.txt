@@ -1,0 +1,31 @@
+== node --test bench/ bench/codec/
+ℹ tests 73
+ℹ pass 73
+ℹ fail 0
+ℹ skipped 0
+== claude plugin test .
+
+ 24 pass
+ 0 fail
+Ran 24 tests across 1 file. [0.15s]
+== claude plugin validate .
+
+✔ Validation passed with warnings
+== bench/verify.mjs selftest
+phase fail pass
+repos fail pass
+ambiguous fail pass
+retry fail pass
+merge fail pass
+cache fail pass
+unknown fail pass
+evidence fail pass
+dashboard fail pass
+swarm fail pass
+== bench/report.mjs
+exit 0
+== routing-report
+exit 0
+== report --m5
+exit 0
+== tracked evidence diff vs HEAD (expect none for m1-m5)

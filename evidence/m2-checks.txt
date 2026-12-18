@@ -1,0 +1,10 @@
+phase fail pass
+repos fail pass
+ambiguous fail pass
+retry fail pass
+merge fail pass
+cache fail pass
+unknown fail pass
+evidence fail pass
+dashboard fail pass
+swarm fail pass

@@ -4,7 +4,7 @@
   Writes one line to ~/.claude/lean-planes/grades.jsonl, which /lean report reads. Exit 0 = pass.
 
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -File <lean-planes>/scripts/grade.ps1 -Target "pytest tests/test_dates.py::test_leap_day" -Suite "pytest -q" -Lint "ruff check ."
+  powershell -NoProfile -ExecutionPolicy Bypass -File <lean-planes>/scripts/grade.ps1 -ExperimentId P1-baseline -AttemptId "<from /lean status>" -Target "pytest tests/test_dates.py::test_leap_day" -Suite "pytest -q" -Lint "ruff check ."
 #>
 param(
   [Parameter(Mandatory)][string]$Target,   # runs only the reproducer test
@@ -13,8 +13,19 @@ param(
   [string]$Base = 'origin/main',
   [int]$MaxLines = 200,
   [int]$MaxFiles = 8,
+  [string]$ExperimentId,
+  [string]$AttemptId,
+  [string]$TaskId = $env:LEAN_PLANES_TASK_ID,
   [switch]$ProveRed                        # also show the reproducer fails on $Base (needs deps there)
 )
+
+if ([bool]$ExperimentId -ne [bool]$AttemptId -or ($PSBoundParameters.ContainsKey('TaskId') -and !$AttemptId)) {
+  throw 'Supply both ExperimentId and AttemptId from /lean status.'
+}
+$repoId = git rev-parse --path-format=absolute --git-common-dir
+$branch = git branch --show-current
+if (!$TaskId) { $TaskId = $branch }
+if ($AttemptId -and (!$repoId -or !$TaskId)) { throw 'Missing repository or task identity.' }
 
 function Test-Command([string]$command, [string]$where = '.') {
   if (-not $command) { return $true }
@@ -59,11 +70,17 @@ $pass = -not ($checks.Values -contains $false)
 $record = [ordered]@{
   ts     = (Get-Date).ToString('o')
   repo   = (git rev-parse --show-toplevel)
-  branch = (git branch --show-current)
+  branch = $branch
   pass   = $pass
   files  = $files.Count
   lines  = $lines
   checks = $checks
+}
+if ($AttemptId) {
+  $record.repoId = $repoId
+  $record.taskId = $TaskId
+  $record.experimentId = $ExperimentId
+  $record.attemptId = $AttemptId
 }
 $dir = Join-Path $env:USERPROFILE '.claude\lean-planes'
 New-Item -ItemType Directory -Force $dir | Out-Null

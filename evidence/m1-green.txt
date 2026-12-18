@@ -1,0 +1,28 @@
+tests\lean.test.ts:
+(pass) secrets are recognized, examples are not [1.35ms]
+(pass) destructive git and deletes are spotted [0.87ms]
+(pass) test, build and push commands need fresh reads [0.40ms]
+(pass) git status paths: renames give the new path, deletions are skipped [0.21ms]
+(pass) explorer findings without evidence are dropped or rejected [0.33ms]
+(pass) Haiku 5.5 over 100k is priced at 5x [0.46ms]
+(pass) the rules grow with the phase [0.43ms]
+(pass) the report prices a phase per passed task [0.71ms]
+(pass) fix-login grades stay in their experiment in either order [0.42ms]
+(pass) fix-login grades stay in their repository in either order [0.34ms]
+(pass) retries retain previous results and conflicting grades are unknown [0.29ms]
+(pass) legacy grades must identify a single historical run [0.37ms]
+(pass) five token categories reconcile independently with engine cost [0.41ms]
+(pass) missing usage is distinct from observed zero and never supplemented by engine totals [0.35ms]
+(pass) export and report include failed retries, ungraded work and only local merges [0.52ms]
+(pass) zero passes and incomplete coverage have separate displays and null export costs [0.36ms]
+(pass) a force-push is put to the person even when the engine allows it [55.77ms]
+(pass) an ordinary command keeps the engine verdict [31.55ms]
+(pass) decision layer helpers [0.31ms]
+(pass) the dashboard draws its four planes on every surface [44.25ms]
+(pass) a subagent is done when its report arrives, oldest first [0.37ms]
+(pass) linked worktrees and renamed branches keep an explicit task identity [0.31ms]
+(pass) a new run leaves a unique historical outcome intact [0.18ms]
+
+ 23 pass
+ 0 fail
+Ran 23 tests across 1 file. [1.43s]

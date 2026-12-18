@@ -1,0 +1,26 @@
+lean-planes 0.4.1
+  Description: Three-plane token budget: Sonnet writes, Opus advises at 3 checkpoints, Haiku explores read-only. Guards, context warning, evidence gate, usage log and phase report.
+  Source: lean-planes@inline
+
+Component inventory
+  Skills (3)  handoff, spec, ticket
+  Agents (4)  haiku-docs, haiku-grep, haiku-search, opus-reviewer
+  Hooks (0)
+  MCP servers (0)
+  LSP servers (0)
+
+Projected token cost
+  Always-on:   ~341 tok   added to every session
+
+Per-component (rounded)
+  component      always-on  on-invoke
+  handoff              ~50       ~150
+  spec                 ~50       ~380
+  ticket               ~40       ~280
+  haiku-docs           ~60       ~170
+  haiku-grep           ~40       ~150
+  haiku-search         ~60       ~150
+  opus-reviewer        ~50       ~120
+
+  On-invoke cost is paid each time a skill or agent fires.
+  Token counts are estimates and may differ from actual usage.
