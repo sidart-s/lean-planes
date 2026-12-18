@@ -31,7 +31,7 @@ test('H1 a directory whose name merely starts with two dots is inside the workin
 test('H2 a reproducer that merely times out on the red commit is not red', () => {
   const sb = sandbox(1)
   const script = "const fs=require('fs');if(!fs.existsSync('src/budget.mjs'))setTimeout(()=>{},8000)"
-  const cfg = { version: 1, checks: { slow: { argv: ['node', '-e', script], timeoutMs: 500 }, suite: { argv: ['node', '--test', 'tests/'], timeoutMs: 30000 } } }
+  const cfg = { version: 1, checks: { slow: { argv: ['node', '-e', script], timeoutMs: 500 }, suite: { argv: ['node', '--test', 'tests/**/*.test.mjs'], timeoutMs: 30000 } } }
   const dir = mkdtempSync(join(tmpdir(), 'm6-cfg-')), p = join(dir, 'runner.json')
   writeFileSync(p, JSON.stringify(cfg))
   write(sb.repo, s1)

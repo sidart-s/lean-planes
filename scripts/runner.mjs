@@ -39,8 +39,13 @@ export function loadRunnerConfig(path, { worktree }) {
     for (const [f, h] of Object.entries(files)) if (!/^[0-9a-f]{64}$/.test(h) || f.split(/[\\/]/).includes('..')) throw Error(`Check ${id}: bad pinned file ${f}`)
     if (c.heldout && !Object.keys(files).length) throw Error(`Check ${id}: held-out checks must pin their files by sha256`)
     if (c.heldout) {   // the file that actually runs must be the file that is pinned
-      const used = c.argv.flatMap(a => [...a.matchAll(/\$\{HELDOUT\}[\\/]([^\s"']+)/g)].map(m => m[1]))
-      if (!used.length || used.some(f => !(f in files))) throw Error(`Check ${id}: every \${HELDOUT} file it runs must be pinned`)
+      const used = c.argv.slice(1).filter(a => a.includes('${HELDOUT}'))
+      for (const arg of used) {
+        const match = /^(?:--?[\w-]+=)?\$\{HELDOUT\}[\\/](.+)$/.exec(arg)
+        if (!match || match[1].includes('${') || !Object.hasOwn(files, match[1]))
+          throw Error(`Check ${id}: every held-out file must be pinned`)
+      }
+      if (!used.length) throw Error(`Check ${id}: a held-out file must be pinned`)
     }
     checks.set(id, { id, argv: c.argv, timeoutMs, heldout: Boolean(c.heldout), files })
   }
@@ -52,17 +57,27 @@ const sha = file => createHash('sha256').update(readFileSync(file)).digest('hex'
 // No shell. Reduced environment. Held-out output is withheld so a failure cannot leak the scenario.
 export function runCheck(check, { worktree, heldoutDir, cwd = worktree }) {
   const started = Date.now()
-  if (check.heldout) for (const [f, h] of Object.entries(check.files)) {
-    let actual = null
-    try { actual = sha(join(heldoutDir, f)) } catch { /* missing */ }
-    if (actual !== h) return { id: check.id, status: 'error', reason: 'held-out file missing or changed: ' + f, ms: Date.now() - started }
+  const verifyPins = () => {
+    if (!check.heldout) return
+    for (const [f, h] of Object.entries(check.files)) {
+      let actual = null
+      try {
+        const file = join(heldoutDir, f)
+        if (!outside(file, heldoutDir) && outside(file, worktree)) actual = sha(file)
+      } catch { /* missing */ }
+      if (actual !== h) return { id: check.id, status: 'error', reason: 'held-out file missing or changed: ' + f, ms: Date.now() - started }
+    }
   }
-  const sub = a => a.replaceAll('${WORKTREE}', worktree).replaceAll('${HELDOUT}', check.heldout ? heldoutDir ?? '' : '')
+  const before = verifyPins()
+  if (before) return before
+  const sub = a => a.replaceAll('${WORKTREE}', () => worktree).replaceAll('${HELDOUT}', () => check.heldout ? heldoutDir ?? '' : '')
   const env = Object.fromEntries(ENV_KEEP.filter(k => process.env[k]).map(k => [k, process.env[k]]))
   env.LEAN_WORKTREE = worktree
   if (heldoutDir && check.heldout) env.LEAN_HELDOUT = heldoutDir   // visible tests never learn where scenarios live
   const r = spawnSync(check.argv[0], check.argv.slice(1).map(sub), { cwd, env, shell: false, windowsHide: true,
     timeout: check.timeoutMs, encoding: 'utf8', maxBuffer: 8 << 20 })
+  const after = verifyPins()
+  if (after) return after
   const ms = Date.now() - started
   if (r.error && r.error.code !== 'ETIMEDOUT') return { id: check.id, status: 'error', reason: 'could not start: ' + r.error.code, ms }
   const timedOut = r.error?.code === 'ETIMEDOUT'

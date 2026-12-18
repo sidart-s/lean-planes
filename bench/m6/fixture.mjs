@@ -122,7 +122,7 @@ export function sandbox(slice, slice1Files = { 'src/budget.mjs': S1 }) {
   const config = { version: 1, heldoutDir: 'heldout', checks: Object.fromEntries([
     ['reproducer-T-001', { argv: node('tests/budget.test.mjs'), timeoutMs: 30000 }],
     ['reproducer-T-002', { argv: node('tests/exceeded.test.mjs'), timeoutMs: 30000 }],
-    ['suite', { argv: node('tests/'), timeoutMs: 30000 }],
+    ['suite', { argv: node('tests/**/*.test.mjs'), timeoutMs: 30000 }],
     hc('heldout-T-001', 't001.heldout.mjs'), hc('property-T-001', 'prop1.heldout.mjs'),
     hc('heldout-T-002', 't002.heldout.mjs'), hc('property-T-002', 'prop2.heldout.mjs')]) }
   const configPath = join(trusted, 'runner.json')

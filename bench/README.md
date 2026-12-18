@@ -95,7 +95,7 @@ The 32-run M2 replay is a separate pinned control. Its P1 through P4 settings ar
 ## M6 verification experiment
 
 ```sh
-node --test bench/m6.test.mjs bench/m6-grade.test.mjs bench/m6-review.test.mjs bench/m6-review2.test.mjs
+node --test bench/m6*.test.mjs
 node bench/m6.mjs          # add --save only to rewrite evidence/m6-runs.jsonl and m6-results.md
 ```
 

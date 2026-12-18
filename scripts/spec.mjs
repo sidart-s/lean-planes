@@ -45,7 +45,7 @@ export function lintSpec(text, { checks } = {}) {
     if (decisions.some(x => x.id === id)) err('duplicate-decision', 'Duplicate decision id ' + id)
     if (!OPEN.has(tag) && !CLOSED.has(tag)) err('bad-decision-tag', `${id}: tag must be acceptance, design, assumed or resolved (a question that affects neither is not asked)`)
     else if (OPEN.has(tag) && !body.includes('?')) err('question-needs-mark', `${id}: an open question must be a question`)
-    else if (OPEN.has(tag) && !/default:/i.test(body)) err('question-needs-default', `${id}: state the default that applies if unanswered`)
+    else if (OPEN.has(tag) && !/\bdefault:\s*\S/i.test(body)) err('question-needs-default', `${id}: state the default that applies if unanswered`)
     decisions.push({ id, tag, text: body })
   }
   const openQuestions = decisions.filter(d => OPEN.has(d.tag))
@@ -66,7 +66,7 @@ export function lintSpec(text, { checks } = {}) {
     for (const d of s.dependsOn)
       if (!slices.slice(0, i).some(x => x.id === d)) err('bad-dependency', `${s.id} depends on ${d}, which is not an earlier slice`)
     // An observable behaviour is "input -> result". A layer or setup step has no arrow.
-    if (!/(->|→)/.test(s.path)) err('slice-not-observable', `${s.id}: Path must read "actor or input -> observable result"`)
+    if (!/(->|→)/.test(s.path) || s.path.split(/->|→/).some(part => !part.trim())) err('slice-not-observable', `${s.id}: Path must read "actor or input -> observable result"`)
     if (!s.check) err('slice-no-check', `${s.id}: name the check that proves this slice`)
     if (checks && s.check && !s.check.split(',').every(c => checks.has(c.trim()))) err('unknown-check', `${s.id}: check "${s.check}" is not in the trusted runner configuration`)
     for (const b of s.blockedBy) {

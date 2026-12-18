@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { loadRunnerConfig, runCheck } from './runner.mjs'
 
@@ -44,6 +44,7 @@ export function grade(o) {
   const config = loadRunnerConfig(o.configPath, { worktree })
   const pick = id => { const c = config.checks.get(id); if (!c) throw Error('Unknown check: ' + id); return c }
   const reproducer = pick(o.reproducer), suite = pick(o.suite), heldout = (o.heldout ?? []).map(pick)
+  if (reproducer.heldout || suite.heldout) throw Error('Reproducer and suite must be visible checks')
   for (const c of heldout) if (!c.heldout) throw Error(`Check ${c.id} is not marked held-out`)
   const resolve = ref => git(worktree, 'rev-parse', '--verify', '--end-of-options', ref + '^{commit}').trim()
   const base = resolve(o.base ?? 'origin/main'), red = resolve(o.red ?? o.base ?? 'origin/main')
@@ -64,7 +65,7 @@ export function grade(o) {
     try {
       const r = runCheck(reproducer, { worktree: tree, heldoutDir: config.heldoutDir })
       // A timeout, a signal or a missing executable is not a failing test. The reason is kept for a person.
-      checks.reproducer_red_before = r.status === 'fail' && !r.timedOut && !r.signal && Number.isInteger(r.exit) && r.exit !== 127
+      checks.reproducer_red_before = red !== base && r.status === 'fail' && !r.timedOut && !r.signal && Number.isInteger(r.exit) && r.exit !== 127
       redEvidence = { exit: r.exit, timedOut: r.timedOut, output: r.output }
       review.push({ code: 'red-reason', message: 'Confirm the red failure is the missing behavior, not an unrelated error: ' + (r.output ?? '').split('\n').slice(-3).join(' | ').slice(0, 300) })
     } finally { try { git(worktree, 'worktree', 'remove', '--force', tree) } catch { /* leave for prune */ } }
@@ -87,7 +88,7 @@ export function grade(o) {
       if (!TEST_PATH.test(f)) { findings.push({ file: f, code: 'red-non-test-change', message: 'the red commit changed a non-test file' }); continue }
       let before = null
       try { before = git(worktree, 'show', `${base}:${f}`) } catch { /* new in red */ }
-      if (before === null) continue
+      before ??= ''
       let after = null
       try { after = git(worktree, 'show', `${red}:${f}`) } catch { /* deleted in red */ }
       if (after === null) { if (count(stripComments(before), TESTS)) findings.push({ file: f, code: 'deleted-test', message: 'test file deleted before the red commit' }); continue }
@@ -106,7 +107,12 @@ export function grade(o) {
     findings.push(...analyzeTests('', read(f) ?? '').findings.filter(x => ['new-skip', 'trivial-assertion', 'disabled-code'].includes(x.code)).map(x => ({ file: f, ...x })))
   if (!heldout.length) review.push({ code: 'no-heldout', message: 'No held-out scenarios were configured: a passing grade only covers visible tests' })
 
-  const protect = (o.protect ?? []).map(p => p.replaceAll('\\', '/'))
+  const protect = (o.protect ?? []).map(p => {
+    const path = posix.normalize(p.replaceAll('\\', '/')).replace(/\/$/, '')
+    if (!path || path === '.' || path === '..' || path.startsWith('../') || /^(?:[a-z]:|\/)/i.test(path))
+      throw Error('Expected a repository-relative protected path: ' + p)
+    return path
+  })
   const touched = files.filter(f => protect.some(p => f === p || f.startsWith(p.endsWith('/') ? p : p + '/')))
 
   // Ignored files under a protected path are inventoried too, so an ignore rule cannot hide a planted fixture.
@@ -115,7 +121,7 @@ export function grade(o) {
 
   // A pass that skipped a mandatory layer is partial, and a partial pass never counts as verified
   // unless the caller says so explicitly.
-  const complete = Boolean(o.proveRed) && heldout.length > 0 && protect.length > 0 && reproducer.id !== suite.id
+  const complete = Boolean(o.proveRed) && heldout.length > 0 && protect.length > 0 && JSON.stringify(reproducer.argv) !== JSON.stringify(suite.argv)
   const level = complete ? 'full' : 'partial'
   if (!complete) review.push({ code: 'partial-verification', message: 'Missing red proof, held-out checks, protected paths, or the reproducer and suite are the same check' })
   checks.verification_complete = complete || Boolean(o.allowPartial)

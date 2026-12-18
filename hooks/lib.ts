@@ -220,7 +220,7 @@ export function rulesText(phase: number, advisorOn: boolean, grader = "", attemp
 
 // ---------- report ----------
 
-export type Grade = Partial<Identity> & { branch: string; pass: boolean; repo?: string; ts?: string }
+export type Grade = Partial<Identity> & { branch: string; pass: boolean; level?: 'partial' | 'full'; repo?: string; ts?: string }
 
 function repoKey(path: string): string {
   return /^[a-z]:[\\/]|^\\\\/i.test(path) ? normPath(path) : path.replace(/\/+$/, '')
@@ -253,7 +253,7 @@ export function outcomes(runs: RunRecord[], grades: Grade[]) {
     }
   })
   for (const g of grades) {
-    if (!g || typeof g.pass !== 'boolean') continue
+    if (!g || typeof g.pass !== 'boolean' || (g.pass && g.level === 'partial')) continue
     if (g.repoId !== undefined && typeof g.repoId !== 'string') continue
     if (g.repo !== undefined && typeof g.repo !== 'string') continue
     const key = modern(g) ? identity(g)

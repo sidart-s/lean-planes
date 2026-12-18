@@ -19,7 +19,7 @@ Let a user record spending against a named budget and see whether the budget is 
 - src/budget.mjs (new)
 
 ## Acceptance
-- `node --test tests/` -> all pass
+- `node --test "tests/**/*.test.mjs"` -> all pass
 - Exceeded is false at exactly the limit and true one cent above it.
 
 ## Unresolved decisions

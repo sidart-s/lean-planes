@@ -72,6 +72,7 @@ function findCycle(byId) {
 export function validateTickets(tickets, { checks } = {}) {
   const errors = tickets.flatMap(t => t.errors.map(e => ({ ...e, ticket: t.id || '?' })))
   const err = (code, message, ticket) => errors.push({ code, message, ticket })
+  if (!tickets.length) err('no-tickets', 'No ticket files found')
   const byId = new Map()
   for (const t of tickets) {
     if (!t.id) continue
@@ -116,7 +117,12 @@ export function readyTickets(tickets, done) {
 }
 
 export function loadTickets(dir) {
-  return readdirSync(dir).filter(f => /^T-\d+\.md$/i.test(f)).sort().map(f => parseTicket(readFileSync(join(dir, f), 'utf8')))
+  return readdirSync(dir).filter(f => /^T-\d+\.md$/i.test(f)).sort().map(f => {
+    const ticket = parseTicket(readFileSync(join(dir, f), 'utf8'))
+    if (ticket.id && normId(f.slice(0, -3)) !== ticket.id)
+      ticket.errors.push({ code: 'filename-mismatch', message: f + ' contains ' + ticket.id })
+    return ticket
+  })
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
