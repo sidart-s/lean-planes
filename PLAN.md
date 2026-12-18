@@ -215,3 +215,7 @@ Compare one change at a time. Promote only when cost per verified success falls,
 - [Lauren Tan on verification and software factories](https://www.youtube.com/watch?v=7_kbBlaCQ9k) informs M6–M8's feedback loops and graduated autonomy.
 - [Claude Code cost guidance](https://code.claude.com/docs/en/costs) informs M3.
 - [TOON](https://github.com/toon-format/toon) and [Claude Code MCP](https://code.claude.com/docs/en/mcp) inform M4.
+
+## M1–M8 release review
+
+Verified all nine links in the README milestone guide against tracked files. On Windows with Node 24.22.1, both M8 test files passed all 20 tests with no skips. Earlier suites were not rerun for this documentation change.

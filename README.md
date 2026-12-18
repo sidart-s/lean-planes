@@ -10,6 +10,23 @@ A Claude Code mod for measuring and reducing cost per verified task. The [paired
 
 It also measures every phase, so you keep only what lowers **cost per passed (or merged) task** without lowering the pass rate.
 
+## Milestone guide
+
+M1–M8 track development. P1–P4 are the settings you compare on your own tasks. Start with a baseline and keep the acceptance checks fixed across runs.
+
+| Milestone | What you can do | Evidence |
+|---|---|---|
+| M1 | Group retries by task and identify missing token prices. | [Measurement report](evidence/m1-report.md) |
+| M2 | Compare baseline and P1 on paired tasks. | [Pilot results](evidence/m2-results.md) |
+| M3 | Measure startup context and compare session strategies. | [Context experiments](evidence/m3-results.md) |
+| M4 | Compare projected JSON and TOON on verified tasks. | [Codec replay](evidence/m4-replay.md) |
+| M5 | Route tickets by budget and use failure details to guide retries. | [Routing replay](evidence/m5-replay.md) |
+| M6 | Turn a spec into tickets and grade changes independently. | [Verification results](evidence/m6-results.md) |
+| M7 | Trace JavaScript dependencies and recheck saved repository facts. | [Search and memory replay](evidence/m7.json) |
+| M8 | Run low-risk tickets one at a time in the [supervised local factory](FACTORY.md). | [Factory trial](evidence/m8-trial.json) |
+
+The factory is opt-in. It leaves promotion to a human reviewer. The M8 trial recorded no model usage data, so cost per verified task remains unknown.
+
 ## Install
 
 Full setup guide for a new laptop (prerequisites, Windows/macOS/Linux, desktop app, settings, troubleshooting): [INSTALL.md](INSTALL.md).
