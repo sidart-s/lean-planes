@@ -12,7 +12,7 @@ import { loadTickets, parseTicket, validateTickets } from '../scripts/tickets.mj
 import { lintSpec } from '../scripts/spec.mjs'
 import { candidates, redS1, sandbox, write, gradeArgs } from './m6/fixture.mjs'
 
-const spec = readFileSync(new URL('./m6/SPEC.sample.md', import.meta.url), 'utf8')
+const spec = readFileSync(new URL('./m6/SPEC.sample.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8' }).trim()
 const g = (sb, slice, extra = {}) => grade({ worktree: sb.repo, configPath: sb.configPath, base: sb.base, red: sb.red,
   reproducer: 'reproducer-T-00' + slice, suite: 'suite', heldout: [`heldout-T-00${slice}`, `property-T-00${slice}`], protect: ['tests/fixtures/'], proveRed: true, ...extra })

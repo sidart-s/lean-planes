@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { lintSpec } from '../scripts/spec.mjs'
 
-const sample = readFileSync(new URL('./m6/SPEC.sample.md', import.meta.url), 'utf8')
+const sample = readFileSync(new URL('./m6/SPEC.sample.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const codes = r => r.errors.map(e => e.code)
 
 test('M6.1 a complete spec with glossary, decisions and a working-path slice is accepted', () => {

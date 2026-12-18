@@ -53,7 +53,7 @@ test('H4 an expectation edited inside the red commit still reaches human review'
 test('M1 the spec CLI resolves check ids against the trusted runner', () => {
   const sb = sandbox(1)
   const spec = join(sb.root, 'SPEC.md')
-  const text = readFileSync(new URL('./m6/SPEC.sample.md', import.meta.url), 'utf8')
+  const text = readFileSync(new URL('./m6/SPEC.sample.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
   writeFileSync(spec, text)
   const run = () => spawnSync('node', ['scripts/spec.mjs', spec, '--config', sb.configPath], { encoding: 'utf8' })
   assert.equal(run().status, 0, run().stdout)
