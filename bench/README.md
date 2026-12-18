@@ -45,3 +45,41 @@ The phases command adds eight sessions on the dashboard and cache cases. P2, P3 
 ### Pilot exclusions
 
 Three excluded permission pilots found Windows short-path edit denials or a dontAsk refusal (stock phase, P1 dashboard twice). A fourth stock dashboard smoke test confirmed that a full temporary path worked. They preceded the paired protocol. No dialogue, private workspace paths, raw tool output or candidate code is published.
+
+## M3 context experiments
+
+Regenerate the reports without making model calls.
+
+```sh
+node --test bench/*.test.mjs
+node bench/m3-report.mjs
+node bench/strategies-report.mjs
+node bench/templates-report.mjs
+```
+
+For a new live trial use an empty local output directory. These commands consume Claude usage. Each skips completed rows in the same experiment. Use a clean checkout for an independent replication.
+
+```sh
+node bench/strategies.mjs --local
+node bench/strategies-report.mjs --local
+node bench/run.mjs baseline --m3 --local
+node bench/run.mjs repeat --m3 --local
+node bench/run.mjs phases --m3 --local
+node bench/m3-report.mjs --local
+node bench/templates.mjs --local
+node bench/templates-report.mjs --local
+```
+
+The M3 commands use ignored bench/local-m3/ with --local. Omitting it selects the published evidence. The baseline uses 30 sessions, plus three per noisy case and eight M2 phase probes. The session experiment adds ten processes covering twelve user turns. The template experiment adds six sessions. Use the signed-in account only if its usage limits permit the run. An interrupted batch is not evidence of correctness or savings.
+
+### Startup profile
+
+The baseline rotates the starting arm across stock, pinned P1 and compact P1. The compact candidate stages the two modified hook files from this checkout with compact rules selected. All runtime assets stay outside the model workspace. Compare adjacent stock/P1 and P1/compact settings, keeping requests, snapshot hashes, version, model, tools, permissions, effort and budget pinned. Trigger a three-way reverse-order repeat when either pair meets the M2 noise rule. First request counters contain uncached input, cache creation and cache reads in that order. The initial prompt includes the task, so paired differences are more informative than isolated totals.
+
+The component inventory comes from `claude --plugin-dir . plugin details lean-planes`. It estimates skill and agent contributions. The M3 trial includes zero configured MCP servers. The task runner suppresses inherited MCP configuration, so results cannot predict overhead on an installation with MCP servers enabled. Initial prompt size, serialized tool output, and billed tokens use different units. Do not sum them.
+
+### Session strategies and task prompts
+
+The session probes use the [CLI streaming interface](https://code.claude.com/docs/en/cli-reference) to submit discovery, wait for its result and then submit the implementation request in continued mode. The fresh and handoff arms launch a new process for implementation. The handoff is deterministic after discovery names the correct symbol without modifying the file. The continued process has two turns of budget. The session model reads public fixtures only and no conversations are persisted. Warning trials run offline on observed request sizes and synthetic stress traces. A simulated warning does not interrupt the live task.
+
+Templates compare one shared policy plus three task sections against the identical policy and only the applicable section. Task examples cover a historical dashboard regression fixture, a new budget helper and a read-only review of the seeded swarm defect. These probes run without plugin injection so no second policy obscures the comparison. Changing a template changes the prompt hash. Acceptance and snapshot hashes must stay fixed. A functional predicate checks each edit and the review requires location and correction without any file change. The feature check is behavioral and does not replace a TypeScript build.

@@ -175,8 +175,17 @@ export function gateFindings(text: string): { text: string; dropped: number } {
 
 // ---------- the rules the model reads ----------
 
-export function rulesText(phase: number, advisorOn: boolean, grader = "", attemptId = ""): string {
-  const r = [
+export function graderText(phase: number, grader: string, attemptId: string): string {
+  return `- Grader for bug-fix tasks (run on the task branch): powershell -NoProfile -ExecutionPolicy Bypass -File "${grader}"${attemptId ? ` -ExperimentId ${PHASES[phase - 1]} -AttemptId ${attemptId}` : ""} -Target "<reproducer test command>" -Suite "<suite command>" [-Lint "<lint command>"]`
+}
+
+export function rulesText(phase: number, advisorOn: boolean, grader = "", attemptId = "", compact = false): string {
+  const r = compact ? [
+    'Lean explorers follow their own instructions. Main session: only writer, one task. Never switch models mid-session.',
+    'Never print, copy or log secrets. Re-read possibly changed files before acting. If a command fails twice, change approach.',
+    'High context: run lean-planes:handoff for STATE.md and ask the user to /clear.',
+    'Report commands, results, task acceptance checks and anything unverified. Tests alone are insufficient. Bug fixes: request /lean grader on the task branch.',
+  ] : [
     `# ${PLUGIN} working rules (phase ${PHASES[phase - 1]})`,
     'Lean explorer subagents: ignore this section; follow your own instructions.',
     '- You are the only writer of code and files in this session. One task per session.',
@@ -187,7 +196,7 @@ export function rulesText(phase: number, advisorOn: boolean, grader = "", attemp
     '- Re-read a file before acting on it if it may have changed since you last read it.',
     "- Never print, copy or log a secret's value.",
   ]
-  if (grader) r.push(`- Grader for bug-fix tasks (run on the task branch): powershell -NoProfile -ExecutionPolicy Bypass -File "${grader}"${attemptId ? ` -ExperimentId ${PHASES[phase - 1]} -AttemptId ${attemptId}` : ""} -Target "<reproducer test command>" -Suite "<suite command>" [-Lint "<lint command>"]`)
+  if (grader && !compact) r.push(graderText(phase, grader, attemptId))
   if (phase >= 2 && advisorOn) {
     r.push(
       '- Advisor: consult it at exactly three points, and not otherwise: (1) before locking the plan for a non-trivial change, (2) after the same error has appeared twice, (3) before declaring done.',

@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { cases } from './cases.mjs'
+import { feature } from './prompts.mjs'
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
 export const git = (...args) => execFileSync('git', args, {cwd:root, encoding:'utf8'})
@@ -42,9 +43,11 @@ export function verify(c, text) {
 }
 
 if (process.argv[2] === 'check') {
-  const c = cases.find(x=>x.id===process.argv[3])
+  const c = [...cases,feature].find(x=>x.id===process.argv[3])
   try {
-    const js = stripTypeScriptTypes(readFileSync(0,'utf8')).replace(/^export /gm,'')
+    const raw = readFileSync(0,'utf8')
+    const js = stripTypeScriptTypes(raw).replace(/^export /gm,'')
+    if (c === feature && !/^export\s+function\s+remainingBudget\b/m.test(raw)) process.exit(1)
     const ok = runInNewContext(js + '\n;(()=>{' + helpers + c.check + '})()', Object.create(null),
       {timeout:1000,contextCodeGeneration:{strings:false,wasm:false},microtaskMode:'afterEvaluate'})
     process.exitCode = ok === true ? 0 : 1

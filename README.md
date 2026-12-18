@@ -1,6 +1,6 @@
 # lean-planes
 
-A Claude Code mod that cuts token spend while keeping quality on routine engineering work. It splits the work across three planes:
+A Claude Code mod for measuring and reducing cost per verified task. The [paired pilot](evidence/m2-results.md) found higher P1 costs on small tasks, so measure your workload before choosing a phase. The three planes work together as follows.
 
 | Plane | Model | Role |
 |---|---|---|
@@ -82,6 +82,18 @@ claude --model haiku --autocompact 100000 "Use the lean-planes:ticket skill on t
 To compare Haiku executors without the advisor, run the same with `$env:CLAUDE_CODE_DISABLE_ADVISOR_TOOL='1'` set first.
 
 Keep a phase only if `/lean report` shows cost per passed task down by 10% or more and no fewer passes than the previous phase on the same tasks. With 10 to 20 tasks a one-task swing is noise: rerun any task the two phases disagree on.
+
+## Compact session rules
+
+Set the optional `compactRules` plugin setting to `true` before opening a fresh session to try the shorter policy. It defaults to `false`. In compact mode, run `/lean grader` on a bug-fix task to get the current grader command, including experiment and attempt IDs. Replace the command placeholders before running it. `/lean grader` only displays the command. Existing tool guards, evidence checks and phase-specific instructions stay active.
+
+## Local test summaries
+
+With Node 24, use `node scripts/check.mjs -- claude plugin test .` or `node scripts/check.mjs -- node --test bench/protocol.test.mjs`. Pass an executable and individual arguments. The wrapper never starts a shell. Use `--detail` before `--` to show more failures and their diagnostic lines.
+
+The JSON summary includes the child exit code, recognized counts, distinct failures, locations, omitted count and a temporary local log. Require both exit 0 and status `passed`. A zero exit with incomplete or unfamiliar counts stays unverified. Claude Code, Node and TAP summaries are supported. The wrapper leaves the original exit code intact even if the text contradicts it.
+
+Common credentials, authorization headers and private key blocks are redacted before writing logs. Arbitrary secrets may evade pattern matching. Keep logs local, avoid running commands that print secrets and remove logs when you no longer need them.
 
 ## Grading a task
 

@@ -4,7 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { Dash, GuardState, RunRecord, SwarmAgent } from '../types'
 import {
   ACTS, DISCARD, FORCE_PUSH, PHASES, PLUGIN, bigRead, clock, emptyDash, kTokens, meter, pushLog, measure, splitWrites, usd, bucketKey, deleteTargets, emptyBucket, emptyGuard, emptyRun,
-  gateFindings, joinPath, finishSwarm, namesSecret, normCommand, normPath, phaseNo, porcelainPaths, reportData, renderReport, rulesText,
+  gateFindings, joinPath, finishSwarm, namesSecret, normCommand, normPath, phaseNo, porcelainPaths, reportData, renderReport, graderText, rulesText,
 } from './lib'
 import type { Grade } from './lib'
 
@@ -47,6 +47,7 @@ const SHELL = /^(Bash|PowerShell)$/
 
 type Options = {
   contextBudgetTokens: number
+  compactRules: boolean
   warnPercent: number
   loopLimit: number
   advisorSilentSteps: number
@@ -59,6 +60,7 @@ function readOptions(o: Record<string, unknown> | undefined): Options {
   const num = (v: unknown, d: number) => (typeof v === 'number' && v > 0 ? v : d)
   return {
     contextBudgetTokens: num(o?.contextBudgetTokens, 200_000),
+    compactRules: o?.compactRules === true,
     warnPercent: num(o?.warnPercent, 45),
     loopLimit: num(o?.loopLimit, 3),
     advisorSilentSteps: num(o?.advisorSilentSteps, 20),
@@ -232,7 +234,7 @@ export const register: Register = (on, options) => {
     try {
       await $.command.register({
         name: 'lean',
-        description: 'lean-planes: status | pane | report | phase <P1..P4> | export | reset',
+        description: 'lean-planes: status | grader | pane | report | phase <P1..P4> | export | reset',
       })
       const run = await startRun($, e.cwd)
       // The dashboard opens by itself, so it never depends on typing /lean pane.
@@ -251,7 +253,7 @@ export const register: Register = (on, options) => {
   on('prompt.compose', async ($, e, next) => {
     const composed = await next(e)
     const run = await read($, runAtom)
-    const section = { id: SECTION, text: rulesText(phaseNo(run.phase), run.advisorConfigured, `${$.plugin.root}/scripts/grade.ps1`, run.attemptId), scope: 'session' as const }
+    const section = { id: SECTION, text: rulesText(phaseNo(run.phase), run.advisorConfigured, `${$.plugin.root}/scripts/grade.ps1`, run.attemptId, opt.compactRules), scope: 'session' as const }
     return { sections: [...composed.sections.filter(s => s.id !== SECTION), section] }
   })
 
@@ -569,6 +571,10 @@ export const register: Register = (on, options) => {
 
   on('command.run', { command: 'lean' }, async ($, e) => {
     const [verb = 'status', arg = ''] = e.args.trim().split(/\s+/)
+    if (verb === 'grader') {
+      const run = await read($, runAtom)
+      return { text: graderText(phaseNo(run.phase), `${$.plugin.root}/scripts/grade.ps1`, run.attemptId ?? '') }
+    }
     if (verb === 'phase') {
       const n = phaseNo(arg)
       if (!arg || !/^P?[1-4]/i.test(arg)) return { text: `Phases: ${PHASES.join(', ')}. Usage: /lean phase P2` }

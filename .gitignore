@@ -3,3 +3,4 @@ node_modules/
 *.log
 bench/local.jsonl
 bench/local.md
+bench/local-m3/

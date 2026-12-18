@@ -248,3 +248,13 @@ test('a new run leaves a unique historical outcome intact', async () => {
   expect(outcomes([old, login], grades).join()).toBe('passed,failed')
   expect(measure({ ...old, engineCostUsd: 0 }).engine).toBe(null)
 })
+
+test('compact policy is stable and retains safety, acceptance and phase rules', async () => {
+  const compact = rulesText(1, false, '/a', 'id-a', true)
+  expect(compact).toBe(rulesText(1, false, '/b', 'id-b', true))
+  expect(compact.length < rulesText(1, false, '/a', 'id-a').length).toBe(true)
+  for (const term of ['only writer','one task','switch models','secret','twice','Re-read','handoff','/clear',
+    'commands','results','acceptance','unverified','/lean grader']) expect(compact.includes(term)).toBe(true)
+  expect(rulesText(3,true,'','',true).includes('NOT FOUND')).toBe(true)
+  expect(rulesText(4,false,'','',true).includes('Do not start')).toBe(true)
+})

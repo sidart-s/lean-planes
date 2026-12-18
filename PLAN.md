@@ -1,8 +1,8 @@
 # Lean Planes | Implementation plan
 
-**Current milestone · M3 — Prompt, context and cache efficiency**<br>
-**Next ticket · M3.1 — Profile startup context**<br>
-**Progress · 2 of 8 milestones verified · 7 of 30 tickets completed**<br>
+**Current milestone · M4 — Lean Codec experiment**<br>
+**Next ticket · M4.1 — Redacted representation fixtures**<br>
+**Progress · 3 of 8 milestones verified · 11 of 30 tickets completed**<br>
 **Baseline reviewed · 3f65d41**
 
 Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
@@ -71,8 +71,8 @@ M1–M8 track development. The existing `/lean phase P1` through `P4` commands s
 |---|---|---|---|
 | M1 | Verified | Trustworthy task report | Can we compare runs? |
 | M2 | Verified | Replay benchmark | What costs the most? |
-| M3 | Current · ready to start | Prompt and context controls | What can we omit? |
-| M4 | Planned | Lean Codec experiment | When does TOON pay off? |
+| M3 | Verified | Prompt and context controls | What can we omit? |
+| M4 | Current · ready to start | Lean Codec experiment | When does TOON pay off? |
 | M5 | Planned | Adaptive routing and retries | When is extra reasoning worth it? |
 | M6 | Planned | Executable tickets and verification | Can we trust a passing result? |
 | M7 | Planned | Code graph and project memory | Can we reuse evidence safely? |
@@ -103,13 +103,13 @@ The repository already has a single writer, reviewer and explorer roles, evidenc
 
 ## M3 — Prompt, context and cache efficiency
 
-- [ ] **M3.1** Profile startup instructions, MCP definitions, skills and tool results. Keep stable rules short and load task-specific guidance on demand. Preserve safety and evidence rules.
-- [ ] **M3.2** Build one local test runner wrapper that returns exit status, counts, distinct failures, locations and a pointer to redacted full logs. Support requesting more detail. Preserve the original exit code.
-- [ ] **M3.3** Compare fresh sessions with compact handoffs and continued sessions. Measure cache reuse and repeated reads. Trial adaptive context warnings against the existing 45% setting.
+- [x] **M3.1** Profile startup instructions, MCP definitions, skills and tool results. Keep stable rules short and load task-specific guidance on demand. Preserve safety and evidence rules.
+- [x] **M3.2** Build one local test runner wrapper that returns exit status, counts, distinct failures, locations and a pointer to redacted full logs. Support requesting more detail. Preserve the original exit code.
+- [x] **M3.3** Compare fresh sessions with compact handoffs and continued sessions. Measure cache reuse and repeated reads. Trial adaptive context warnings against the existing 45% setting.
 
-- [ ] **M3.4** Build task-specific prompt templates for a bug fix, feature and review. Share a stable policy prefix. Compare each with the full prompt on the same task. Check required instructions survive and record input, output and cache usage.
+- [x] **M3.4** Build task-specific prompt templates for a bug fix, feature and review. Share a stable policy prefix. Compare each with the full prompt on the same task. Check required instructions survive and record input, output and cache usage.
 
-**Exit check** — Fixtures cover passing, failing, truncated and unparseable logs. No failure is hidden. Keep only changes that improve the paired benchmark under the release rule below.
+**Exit check passed** — Fixtures cover passing, failing, truncated and unparseable logs. No failure is hidden. Keep only changes that improve the paired benchmark under the release rule below.
 
 ## M4 — Lean Codec and TOON
 
@@ -176,6 +176,11 @@ Compare one change at a time. Promote only when cost per verified success falls,
 | M2.1 | 2026-12-18 | [Checks](evidence/m2-checks.txt) | `node bench/verify.mjs selftest` reproduced 10 failures and 10 reference passes. Fresh local clone plus harness reproduced phase on bab8beb and ec119d5. | Seven historical checks and three seeded regressions. Materialize only hooks/lib.ts as lib.ts without type import. Independent checks stay outside. |
 | M2.2 | 2026-12-18 | [Paired table](evidence/m2-results.md) and [observations](evidence/m2-runs.jsonl) | 20 first runs and two reverse-order repeats passed. All 22 have cost telemetry. Including repeats, stock cost $0.5711 and P1 $0.6230 for ten verified cases each. | No improvement established. Compare runtime configurations before selecting M3 target. |
 | M2.3 | 2026-12-18 | [Phase probes and cost attribution](evidence/m2-results.md) · [Protocol](bench/README.md) | Eight additional live runs passed on two tasks. Restricted tools isolate phase instructions and a separate P4 model change. Live advisor, delegated search and parallel execution remain unmeasured. 23 plugin tests and 3 harness tests passed. | M3.1 should measure startup rules and tool definitions first. P1 added 14,494 one-hour write tokens across ten first runs, about $0.058 at list price. Cache state varied. Test a shorter stable prefix before changing defaults. |
+| M3.1 | 2026-12-18 | [Plugin inventory](evidence/m3-inventory.txt) and hooks/lib.ts | P1 sample with a 36-character attempt and /plugin/scripts/grade.ps1 measured 1,134 characters vs 473 compact. CLI projected ~341 always-on tokens, 3 skills, 4 agents and no plugin MCP servers. M2 measured 177,085 P1 tool-result characters across 11 sessions. Policy regression failed first then all 24 plugin tests passed. | Trial stable rules and on-demand /lean grader. Keep full default pending evidence. First batch interrupted at quota, see evidence/m3-interrupted.jsonl. |
+| M3.2 | 2026-12-18 | scripts/check.mjs and bench/check.test.mjs | 6/6 wrapper tests passed, including later stderr and TAP cases. Wrapped plugin tests returned 24 passed, 0 failed. Node protocol tests returned 3 passed, 0 failed. Exit 17 and 42 preserved. | Return unknown for unsupported output, keep late failures and redacted logs local. Pattern redaction cannot detect arbitrary secrets. |
+| M3.3 | 2026-12-18 | [Strategies](evidence/m3-strategies.md) | Six live strategy trials passed. Continued sessions read once each and saw 73.6–75% reuse vs 53.8–55.9% with two sessions. Live peak ~6%. Adaptive shadow fired at 37% on rapid growth but also on a synthetic plateau. | Preserve the fixed 45% warning. Two small tasks do not justify a new continuation policy. |
+| M3.4 | 2026-12-18 | [Task pairs](evidence/m3-prompts.md) and [tests](evidence/m3-tests.txt) | All six full and targeted prompts passed. CLI estimates favored targeted in each pair. Feature output grew by 38 visible tokens. 14 Node tests and 24 plugin tests passed. | Keep templates in the harness. One pair per task type is insufficient for a default. |
+| M3 exit | 2026-12-18 | [M2 replay](evidence/m3-results.md) and [measurements](evidence/m3-runs.jsonl) | 30 first attempts, 6 repeats, 8 configuration probes. Including repeats, compact P1 cost $0.06234 per verified task (10/10), original P1 $0.07851 (9/10), stock $0.06061 (10/10). Original P1 failed repos twice and retry on repeat. Patch hashes differ. Candidate code was discarded. | Keep compactRules opt-in. Initial prompt averaged 3,855.5 vs 4,151.6 tokens for original P1. No new acceptance loss. Stock remains cheaper in the paired sample. Quota interruption accounted for separately. Preserve all guards and fixed warnings. Start M4.1. |
 
 ## Design references
 

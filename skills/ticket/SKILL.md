@@ -11,7 +11,7 @@ description: Work exactly one ticket from tickets/T-###.md, test first, and fini
 4. Checkpoint 1: if the change is non-trivial, consult the advisor (or lean-planes:opus-reviewer) with a 5-line plan.
 5. Make the smallest change that passes. Delegate searches to the lean-planes explorers if they are offered.
 6. If the same error appears twice, that's checkpoint 2: consult before trying again.
-7. Run every "Done when" command, and the Grade line if the ticket has one (the grader path is in the lean-planes rules).
+7. Run every "Done when" command, and the Grade line if the ticket has one (use the current attempt IDs from the session rules or ask for `/lean grader` in compact mode).
 8. Checkpoint 3: consult before declaring done.
 9. Report: each command, its result, the task-specific check, and anything not verified. Then run the lean-planes:handoff skill if work remains.
 
