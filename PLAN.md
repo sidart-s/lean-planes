@@ -1,0 +1,179 @@
+# Lean Planes | Implementation plan
+
+**Current milestone · M1 — Reliable measurement**  
+**Next ticket · M1.2 — Attempt identity**  
+**Progress · 0 of 8 milestones verified · 1 of 30 tickets completed**  
+**Baseline reviewed · 3f65d41**
+
+Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
+
+## Target architecture
+
+This diagram shows how one ticket flows through the finished system. The milestone numbers show when we build each capability. A small fix can skip optional exploration, review and indexing.
+
+```mermaid
+flowchart TD
+  Request[User request or ready ticket] --> Classify[Classify scope and risk M5]
+  Classify --> Budget[Set token, cost and retry limits M5]
+  Budget --> Context[Assemble prompt and relevant context M3]
+  Spec[Spec and acceptance checks M6] --> Context
+  Graph[Code graph and related tests M7] --> Context
+  Memory[Verified project memory M7] --> Context
+  Tools[Tool results] --> Filter[Filter and deduplicate M3]
+  Filter --> Codec[Choose representation, optionally TOON M4]
+  Codec --> Context
+  Context --> Plan[Choose execution path M5]
+  Plan --> Writer[Sonnet writes changes]
+  Plan -->|Search needed| Explorer[Haiku gathers evidence]
+  Explorer --> Writer
+  Plan -->|Judgment needed| Advisor[Opus reviews read-only]
+  Advisor --> Writer
+  Writer --> Verify[Independent checks M6]
+  Verify -->|Pass| Review[Reviewable patch and evidence M8]
+  Verify -->|Fail| Diagnose[Compare failure and progress M5]
+  Diagnose -->|New hypothesis within budget| Budget
+  Diagnose -->|Stalled or limit reached| Stop[Human handoff]
+  Review --> Metrics[Record outcome and total cost M1-M2]
+  Stop --> Metrics
+  Metrics -->|Validated facts only| Memory
+  Metrics -->|Reviewed regression cases| Replay[Replay benchmark M2]
+```
+
+The budget persists across retries. Each attempt spends from the same allowance. The writer owns edits within its worktree. The factory schedules tickets and enforces verification. TOON is one optional format at the tool boundary. M4.3 also tests it for structured model output.
+
+## Engineering disciplines and their tickets
+
+| Discipline | Tickets | What to verify |
+|---|---|---|
+| Prompt engineering | M3.1, M3.4 | Load only the instructions needed for the task while retaining required checks. |
+| Context engineering | M3.2–M3.3, M7.1 | Return relevant evidence and preserve access to complete logs. |
+| Token engineering | M1.3, M4.1–M4.4, M5.4 | Track input and output separately and enforce a shared budget. |
+| Loop engineering | M5.2–M5.3, M8.2 | Retry with a changed hypothesis or stop with a useful handoff. |
+| Evaluation engineering | M2.1–M2.3, M6.3 | Compare paired runs and detect seeded defects independently. |
+| Spec engineering | M6.1–M6.2 | Turn ambiguous goals into testable vertical slices. |
+| Graph engineering | M6.2, M7.1 | Use ticket dependencies for scheduling and code dependencies for impact analysis. |
+| Memory engineering | M7.2 | Reject stale facts after repository changes. |
+| Harness engineering | M3.2, M6.3 | Use deterministic runners that preserve failures and exit codes. |
+| Agent engineering | M5.1, M5.4 | Explain why each task used a writer, explorer or advisor. |
+| Cache engineering | M3.1, M3.3 | Measure cache reuse and total cost across session strategies. |
+| Architecture engineering | M7.4 | Test whether simpler module interfaces reduce exploration. |
+| Software factories | M8.1–M8.3 | Resume isolated work safely and stop failed tickets. |
+| Self-improvement | M8.4 | Replay recurring failures before promoting a policy change. |
+| Observability engineering | M1.1–M1.4, M2.3 | Trace costs, actions and outcomes to the correct attempt. |
+
+## How to use this file
+
+Keep this file at the repository root. At the start of a session, pick the first unchecked ticket in the current milestone. Load only that ticket and its relevant files into Claude. At the end, tick completed work with `[x]`, append evidence to the log and update the header and table together. If blocked, record the blocker and next action. Advance only when the exit check passes. Reopen a milestone if its evidence stops holding.
+
+M1–M8 track development. The existing `/lean phase P1` through `P4` commands select runtime experiments (baseline, advisor, explorers, executors). They do not advance this plan. Tracking here is manual.
+
+| Milestone | State | Deliverable | Decision |
+|---|---|---|---|
+| M1 | Current · in progress | Trustworthy task report | Can we compare runs? |
+| M2 | Planned | Replay benchmark | What costs the most? |
+| M3 | Planned | Prompt and context controls | What can we omit? |
+| M4 | Planned | Lean Codec experiment | When does TOON pay off? |
+| M5 | Planned | Adaptive routing and retries | When is extra reasoning worth it? |
+| M6 | Planned | Executable tickets and verification | Can we trust a passing result? |
+| M7 | Planned | Code graph and project memory | Can we reuse evidence safely? |
+| M8 | Planned | Supervised software factory | What can run unattended? |
+
+**First release boundary:** M1–M4. Ship reliable reporting and only the optimizations that earn their place. Reorder M3–M7 if M2 identifies a different dominant cost. M8 depends on reliable verification and bounded execution. A graph or MCP server is optional.
+
+## What already exists
+
+The repository already has a single writer, reviewer and explorer roles, evidence checks, repeated-command guards, context warnings, usage reports, spec/ticket/handoff skills and a PowerShell grader. Extend those paths. The following milestones track new work only.
+
+## M1 — Reliable measurement
+
+- [x] **M1.1** Add a failing regression beside the report test in `tests/lean.test.ts`. Use branch `fix-login` twice. P1 fails and P2 passes. Assert P1 has zero passes and P2 has one, regardless of grade order. Repeat with the same branch in two repos.
+- [ ] **M1.2** Carry repository, task, experiment and attempt IDs through `types/`, `hooks/register.tsx`, `scripts/grade.ps1` and `hooks/lib.ts`. Join grades to attempts. Count a task once per experiment and include every retry's cost. Mark ambiguous legacy records unknown. Keep branch names for display.
+- [ ] **M1.3** Separate uncached input, cache writes by duration, cache reads and output. Audit price assumptions. Compare estimates with engine totals. Label missing advisor or subagent usage and never double-count it. Distinguish unknown from zero.
+- [ ] **M1.4** Verify report and export agree for retries, ungraded sessions, mixed repositories, zero passes and missing cost data. Preserve existing reports for unambiguous historical records.
+
+**Exit check** — The regression fails before the fix and passes afterward. A later run cannot rewrite an earlier result. Hand-calculated fixtures match the report and export. Save test output and one redacted report.
+
+## M2 — Replay benchmark and observability
+
+- [ ] **M2.1** Start with one historical bug and its parent commit. Store the request, setup, allowed files and independent acceptance checks. Keep the reference fix out of model context. Expand to ten cases covering different repositories or subsystems.
+- [ ] **M2.2** Replay stock Claude Code and Lean P1 on identical snapshots. Pin model, effort, tools, permissions and budget. Record cache conditions, elapsed time, retries, test outcomes and cost coverage. Repeat noisy cases.
+- [ ] **M2.3** Add one-variable comparisons for P2–P4 where applicable. Attribute waste to exploration, repeated reads, tool output, retries and review where measurable. Label approximations.
+
+**Exit check** — Another contributor can reproduce one case from a clean checkout. Publish a paired baseline table for ten cases, including failures and ungraded runs. Select the first optimization from measured waste.
+
+## M3 — Prompt, context and cache efficiency
+
+- [ ] **M3.1** Profile startup instructions, MCP definitions, skills and tool results. Keep stable rules short and load task-specific guidance on demand. Preserve safety and evidence rules.
+- [ ] **M3.2** Build one local test runner wrapper that returns exit status, counts, distinct failures, locations and a pointer to redacted full logs. Support requesting more detail. Preserve the original exit code.
+- [ ] **M3.3** Compare fresh sessions with compact handoffs and continued sessions. Measure cache reuse and repeated reads. Trial adaptive context warnings against the existing 45% setting.
+
+- [ ] **M3.4** Build task-specific prompt templates for a bug fix, feature and review. Share a stable policy prefix. Compare each with the full prompt on the same task. Check required instructions survive and record input, output and cache usage.
+
+**Exit check** — Fixtures cover passing, failing, truncated and unparseable logs. No failure is hidden. Keep only changes that improve the paired benchmark under the release rule below.
+
+## M4 — Lean Codec and TOON
+
+- [ ] **M4.1** Collect redacted fixtures for uniform records, nested objects, multiline errors, Unicode, empty values and small payloads. Compare projected minified JSON, TOON and compact plain text for summaries.
+- [ ] **M4.2** Test inbound data first with a local TypeScript encoder. Filter unnecessary fields before encoding. Preserve raw code and patches. Fall back to JSON if savings or fidelity are uncertain.
+- [ ] **M4.3** Separately test Claude-generated TOON for one structured report. Decode locally, validate the schema and compare semantic correctness. Count instructions, invalid outputs, repair turns and latency.
+- [ ] **M4.4** Compare the local winner with an optional MCP adapter on the same tasks. Include tool definitions, JSON argument wrapping, result tokens and extra turns. Limit scope to tool traffic the plugin controls.
+
+**Exit check** — Lossless fixtures round-trip exactly. Publish results by payload type and direction. Record separate keep/drop decisions for input TOON, output TOON and MCP. A documented decision to keep JSON is a valid outcome.
+
+## M5 — Routing and failure-aware loops
+
+- [ ] **M5.1** Compare direct execution for small changes with conditional exploration and advisory review. Preserve mandatory review for configured high-risk changes. Log the routing reason.
+- [ ] **M5.2** Group repeated failures by diagnostic, location and failing test. Distinguish progress from equivalent retries. Require a changed hypothesis before another attempt.
+- [ ] **M5.3** Apply per-ticket limits for retries, spend and time. Stop with evidence and an actionable handoff when limits are reached. Keep the current fixed policy selectable.
+
+- [ ] **M5.4** Classify scope and risk from ticket fields before spending model tokens. Set a shared input, output and cost allowance for all agents and retries. Test a small edit, an ambiguous task and an exhausted budget. Fall back to human review when risk is unclear.
+
+**Exit check** — Simulated loops terminate, changing errors can progress and high-risk gates remain intact. Compare first-pass success, total cost and missed defects against the fixed policy.
+
+## M6 — Executable specs and independent checks
+
+- [ ] **M6.1** Extend the existing spec skill with a domain glossary, unresolved decisions and thin end-to-end slices. Ask only questions that affect acceptance or design. Start with one working path.
+- [ ] **M6.2** Give each ticket an ID, dependencies, scope, expected behavior, negative case and verification commands. Validate the dependency graph and reject cycles. Map checks to trusted runner configuration.
+- [ ] **M6.3** Extend the ticket skill and grader from a failing reproducer through a minimal fix and refactor. Add portable checks, held-out scenarios and property tests where invariants are clear. Keep evaluation fixtures outside the writer's control.
+
+**Exit check** — A sample feature runs as two dependent slices. The grader catches a seeded regression, a weakened test and a superficially passing implementation. Record any checks that still require human judgment.
+
+## M7 — Graph and repository memory
+
+- [ ] **M7.1** Index one language locally. Map symbols, imports, callers and tests. Return bounded evidence with file and line references. Compare against ordinary search.
+- [ ] **M7.2** Cache verified commands, terminology and decisions with source revision and scope. Invalidate stale entries on edits, renames and branch switches. Exclude secrets and generated artifacts.
+- [ ] **M7.3** Compare retrieval accuracy, missed dependencies, indexing time, tokens and cost. Identify confusing module boundaries for human review. Fall back to search when graph coverage is uncertain.
+
+- [ ] **M7.4** Pick one module that requires repeated cross-file exploration. Prototype a narrow public interface on a benchmark branch. Replay the same change and compare files read, tokens and behavior tests before recommending a refactor.
+
+**Exit check** — Stale evidence is rejected in fixtures. Related tests remain discoverable. Enable indexing only for workloads where the measured benefit justifies maintenance.
+
+## M8 — Supervised software factory
+
+- [ ] **M8.1** Select a ready ticket, create an isolated worktree, execute one bounded slice, verify independently and prepare a local review package. Begin serially.
+- [ ] **M8.2** Add pause, resume, cancellation, audit history and recovery. Block conflicting work and shared-resource races before trying parallel tickets.
+- [ ] **M8.3** Define autonomy by task risk and verification coverage. Keep external publishing, merging and deployment behind explicit human approval.
+
+- [ ] **M8.4** Turn a recurring failure into a reproducible case. Trial one prompt, tool or routing change against the full replay set. Record the result, require review for promotion and retain the previous policy for rollback.
+
+**Exit check** — Demonstrate success, failed verification, budget exhaustion and interrupted recovery. No failed ticket advances. A reviewer can inspect the diff, checks, unresolved risks and total cost before publication.
+
+## Release rule
+
+Use **total measured cost across all attempts divided by distinct verified successes** within the same experiment and task set. Include failed work. Report N/A for zero successes and incomplete coverage when costs are missing. Show pass rate over all assigned cases, first-pass rate, regressions, latency and token categories alongside cost. Keep subscription usage separate from estimated API dollars.
+
+Compare one change at a time. Promote only when cost per verified success falls, pass rate holds or improves, and no new critical regression appears. Inspect individual losses. Repeat inconclusive comparisons before changing defaults. Ten tasks are a pilot, not proof of general savings.
+
+## Evidence log
+
+| Ticket | Date | Commit or artifact | Check and outcome | Decision or next action |
+|---|---|---|---|---|
+| Planning | 2026-12-18 | 3f65d41 | Inspected report logic and existing tests. Grade lookup uses branch alone. | Start M1.1 |
+| M1.1 | 2026-12-18 | evidence/m1-red.txt | claude plugin test . on 3f65d41 with fix-login fixtures, 13 passed and 2 failed | Branch-only matching leaks passes and merges unrelated tasks. Join by attempt. |
+
+## Design references
+
+- [Matt Pocock's engineering skills](https://github.com/mattpocock/skills) inform M6's clarification, vertical slicing and test-first workflow.
+- [Lauren Tan on verification and software factories](https://www.youtube.com/watch?v=7_kbBlaCQ9k) informs M6–M8's feedback loops and graduated autonomy.
+- [Claude Code cost guidance](https://code.claude.com/docs/en/costs) informs M3.
+- [TOON](https://github.com/toon-format/toon) and [Claude Code MCP](https://code.claude.com/docs/en/mcp) inform M4.

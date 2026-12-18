@@ -75,6 +75,34 @@ test('the report prices a phase per passed task', async () => {
   expect(text.includes('| P1-baseline | 1 | 1 | 1 | 1 | $2.00 |')).toBe(true)
 })
 
+const login = {
+  ...emptyRun(), id: 'a', attemptId: 'a', taskId: 'login', branch: 'fix-login',
+  repoId: '/project', cwd: '/project', experimentId: 'P1-baseline', steps: 1,
+}
+const verdict = (r: typeof login, pass: boolean) => ({
+  repoId: r.repoId, taskId: r.taskId, experimentId: r.experimentId, attemptId: r.attemptId,
+  branch: r.branch, pass,
+})
+
+test('fix-login grades stay in their experiment in either order', async () => {
+  const second = { ...login, id: 'b', attemptId: 'b', phase: 'P2-advisor', experimentId: 'P2-advisor' }
+  const grades = [verdict(login, false), verdict(second, true)]
+  for (const order of [grades, [...grades].reverse()]) {
+    const report = reportText([login, second], order, new Set())
+    expect(report.includes('| P1-baseline | 1 | 1 | 0 |')).toBe(true)
+    expect(report.includes('| P2-advisor | 1 | 1 | 1 |')).toBe(true)
+  }
+})
+
+test('fix-login grades stay in their repository in either order', async () => {
+  const other = { ...login, id: 'b', attemptId: 'b', cwd: '/other', repoId: '/other' }
+  const grades = [verdict(login, false), verdict(other, true)]
+  for (const order of [grades, [...grades].reverse()]) {
+    const report = reportText([login, other], order, new Set())
+    expect(report.includes('| P1-baseline | 2 | 2 | 1 |')).toBe(true)
+  }
+})
+
 test('a force-push is put to the person even when the engine allows it', async ($, on) => {
   on('tool.check', () => ({ decision: 'allow' as const }))
   const verdict = await $.tool.check({ tool: 'Bash', input: { command: 'git push --force origin main' } })
