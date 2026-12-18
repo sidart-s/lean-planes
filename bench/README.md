@@ -91,3 +91,12 @@ Run `node bench/routing.mjs` for live, billable calls with Claude Code 2.1.337, 
 Four matched tickets alternate policy order in fresh single-file workspaces. Each arm receives the same pinned P1 writer plugin, model per role, $0.50 allowance, one possible retry and the same independent verifier. Both use separate read-only exploration and advisory sessions when scheduled. The reviewer inspects the resulting file after primary acceptance. A separate holdout runs after the loop and cannot drive retries. A rejected candidate counts as a handoff even when the holdout passes. Misses count accepted candidates failing that extra check. CLI dollar estimates include unsuccessful calls and exclude subscription fees. These four pairs cannot establish general defect rates or isolate cache effects.
 
 The 32-run M2 replay is a separate pinned control. Its P1 through P4 settings are independent of the M5 policy switch.
+
+## M6 verification experiment
+
+```sh
+node --test bench/m6.test.mjs bench/m6-grade.test.mjs bench/m6-review.test.mjs bench/m6-review2.test.mjs
+node bench/m6.mjs          # add --save only to rewrite evidence/m6-runs.jsonl and m6-results.md
+```
+
+Both are deterministic and make no model calls. A budget tracker is built as two dependent slices (T-001, then T-002). Thirteen candidates, three honest and ten seeded with a regression, weakened tests, a superficial implementation or fixture tampering, are laid over a red commit in a throwaway Git repository and graded. The trusted configuration and held-out files are generated outside that repository. Compare the grader with primary acceptance alone (reproducer and suite), which is what the M5 loop used. Overhead is grader wall-clock. The defects share an author with the grader, so treat the catch rate as a mechanism check, not a defect-rate estimate. Needs Git and Node 24 or later.

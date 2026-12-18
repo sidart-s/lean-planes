@@ -49,8 +49,9 @@ Answer `y` to add the marketplace, then pick the **user** scope so it loads in e
 | Usage log | Per session: tokens by model, advisor calls (main vs subagents), repeat failures, peak context, Haiku >100k requests, engine cost estimate |
 | Alerts | Advisor configured but silent after 20 requests; a subagent calling the advisor; a Haiku request over 100k tokens (5x price) |
 | Phase gating | Explorers are offered from P3; an `opus-reviewer` agent stands in when P2+ has no advisor |
-| Spec flow | Skills `spec` (grill, SPEC.md, tickets), `ticket` (one ticket per fresh session, test first), `handoff` (STATE.md) |
+| Spec flow | Skills `spec` (grill, SPEC.md with glossary, decisions and thin slices, structured tickets), `ticket` (red, minimal, refactor, independent grade), `handoff` (STATE.md). `scripts/spec.mjs` and `scripts/tickets.mjs` lint the shape and the dependency graph |
 | Grader | `scripts/grade.ps1`: reproducer passes, suite passes, lint, a test was touched, no new skips, no deleted tests, diff size; `-ProveRed` also checks the test fails on the base |
+| Independent grader | `scripts/grade.mjs` (portable Node): reproducer red on the red commit and green now, suite, held-out scenarios and property tests, weakened-test analysis, protected fixtures. Commands come only from a trusted runner configuration outside the working tree |
 
 ## Commands
 
@@ -153,3 +154,13 @@ export function attempt(text, cwd, plugin, verify) {
 Use only isolated copies of allowed inputs without secrets. The writer can read and edit. Audit all changes against the original snapshot before accepting a patch. The synchronous verifier receives remaining milliseconds and returns `{passed, changed, failures, hypothesis}`. Enforce the deadline inside it. Include every changed relative path and supply test, location and diagnostic for each failure. A retry needs a fresh testable hypothesis. Matching ignores cosmetic differences and cannot detect all paraphrases. Never execute commands supplied by ticket text. A handoff leaves the candidate unapproved.
 
 Small tickets share 200,000 input tokens (including cache), 12,000 output tokens, $1, three minutes and one retry. Broad tickets double these limits. One invocation owns the allowance. A new invocation starts a new budget. The adapter forwards the remaining time and dollar cap to each process. A call can overshoot before usage arrives. Missing usage or an exhausted limit blocks further dispatch and acceptance. See the [CLI reference](https://code.claude.com/docs/en/cli-reference) and [model configuration](https://code.claude.com/docs/en/model-config).
+
+## Executable specs and independent verification (M6)
+
+```sh
+node scripts/spec.mjs SPEC.md
+node scripts/tickets.mjs tickets --config /outside/the/repo/runner.json [--done T-001]
+node scripts/grade.mjs --config /outside/the/repo/runner.json --base <ref> --red <ref> --reproducer reproducer-T-002 --suite suite --heldout heldout-T-002,property-T-002 --protect tests/fixtures/ --prove-red
+```
+
+Tickets name check ids, never commands. `runner.json` (version 1) maps each id to an argv array and timeout, runs without a shell and with a reduced environment, and is refused if it sits inside the working tree. Held-out checks set `heldout: true`, live in `heldoutDir` outside the tree, are pinned by sha256, and report only pass or fail so a failure cannot leak the scenario. The grader exits 0 on pass, 1 on fail and 2 on a configuration error. Review items (an edited expectation, no held-out scenarios) are printed but never decide the grade: they need a person. A sample configuration and feature are in `bench/m6/` and are exercised by `node bench/m6.mjs`.

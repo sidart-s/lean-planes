@@ -1,8 +1,8 @@
 # Lean Planes | Implementation plan
 
-**Current milestone · M6 — Executable tickets and verification**<br>
-**Next ticket · M6.1 — Executable ticket specifications**<br>
-**Progress · 5 of 8 milestones verified · 19 of 30 tickets completed**<br>
+**Current milestone · M7 — Graph and repository memory**<br>
+**Next ticket · M7.1 — Local code graph and bounded evidence**<br>
+**Progress · 6 of 8 milestones verified · 22 of 30 tickets completed**<br>
 **Baseline reviewed · 3f65d41**
 
 Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
@@ -74,8 +74,8 @@ M1–M8 track development. The existing `/lean phase P1` through `P4` commands s
 | M3 | Verified | Prompt and context controls | What can we omit? |
 | M4 | Verified | Lean Codec experiment | When does TOON pay off? |
 | M5 | Verified | Adaptive routing and retries | When is extra reasoning worth it? |
-| M6 | Current · ready to start | Executable tickets and verification | Can we trust a passing result? |
-| M7 | Planned | Code graph and project memory | Can we reuse evidence safely? |
+| M6 | Verified | Executable tickets and verification | Can we trust a passing result? |
+| M7 | Current · ready to start | Code graph and project memory | Can we reuse evidence safely? |
 | M8 | Planned | Supervised software factory | What can run unattended? |
 
 **First release boundary:** M1–M4. Ship reliable reporting and only the optimizations that earn their place. Reorder M3–M7 if M2 identifies a different dominant cost. M8 depends on reliable verification and bounded execution. A graph or MCP server is optional.
@@ -132,11 +132,13 @@ The repository already has a single writer, reviewer and explorer roles, evidenc
 
 ## M6 — Executable specs and independent checks
 
-- [ ] **M6.1** Extend the existing spec skill with a domain glossary, unresolved decisions and thin end-to-end slices. Ask only questions that affect acceptance or design. Start with one working path.
-- [ ] **M6.2** Give each ticket an ID, dependencies, scope, expected behavior, negative case and verification commands. Validate the dependency graph and reject cycles. Map checks to trusted runner configuration.
-- [ ] **M6.3** Extend the ticket skill and grader from a failing reproducer through a minimal fix and refactor. Add portable checks, held-out scenarios and property tests where invariants are clear. Keep evaluation fixtures outside the writer's control.
+- [x] **M6.1** Extend the existing spec skill with a domain glossary, unresolved decisions and thin end-to-end slices. Ask only questions that affect acceptance or design. Start with one working path.
+- [x] **M6.2** Give each ticket an ID, dependencies, scope, expected behavior, negative case and verification commands. Validate the dependency graph and reject cycles. Map checks to trusted runner configuration.
+- [x] **M6.3** Extend the ticket skill and grader from a failing reproducer through a minimal fix and refactor. Add portable checks, held-out scenarios and property tests where invariants are clear. Keep evaluation fixtures outside the writer's control.
 
-**Exit check** — A sample feature runs as two dependent slices. The grader catches a seeded regression, a weakened test and a superficially passing implementation. Record any checks that still require human judgment.
+**Exit check passed** — A sample feature runs as two dependent slices. The grader catches a seeded regression, a weakened test and a superficially passing implementation. Record any checks that still require human judgment.
+
+Still requires human judgment: (1) whether the red failure is the missing behavior or an unrelated error, because the grader only rejects timeouts, signals and missing executables and prints the red output for a person; (2) edited expectations, since a changed assertion value may be a legitimate correction; (3) whether held-out scenarios and properties actually cover the ticket, because the grader only runs what the trusted configuration names and flags an empty set; (4) test weakening by means the text analysis cannot see (restructured control flow, mocks that replace the unit under test, loosened tolerances); (5) hard-coded special cases that the held-out scenarios happen not to hit; (6) adversarial writers, since the grader is not an OS sandbox and held-out tests import candidate code in a child process under the same user; (7) whether the slice is the right slice.
 
 ## M7 — Graph and repository memory
 
@@ -191,6 +193,12 @@ Compare one change at a time. Promote only when cost per verified success falls,
 | M5.3 | 2026-12-18 | scripts/loop.ts | Ten tests passed, including changing diagnostics, retry cap, clock, spend, missing telemetry, out-of-scope changes and reviewer rejection. | A single host owns the loop and hands off with reason and hashed evidence. Fixed schedule and adaptive schedule share enforcement. Existing interactive safeguards remain unchanged. |
 | M5.4 | 2026-12-18 | scripts/ticket.mjs and scripts/claude.mjs | 18 routing tests passed including ambiguous tickets, cache accounting, exhausted review allowance and four red/green holdout checks. | Fixed by default. Only trusted callers set limits, protected paths and verification. Usage is cumulative per invocation and enforced between model calls. |
 | M5 exit | 2026-12-18 | [Tests](evidence/m5-tests.txt), [M2 replay](evidence/m5-replay.md), [paired pilot](evidence/m5-routing.md) | 39 Node and 24 plugin tests passed. All ten M2 red/green controls passed. 32 live control runs. Stock 10/10 at $0.0620 per verified case including repeats, original P1 9/10 at $0.0784. Both M5 policies verified 3/4 first pass with zero accepted holdout failures. Fixed $0.45450 total ($0.15150 per verified), adaptive $0.38487 ($0.12829). | Keep adaptive opt-in. Both handed off repos. Fixed exhausted retries. Adaptive passed primary checks but lacked approval and failed the holdout. Pricing retained review under both policies. Four pairs cannot establish general savings. Prioritize independent verification in M6. |
+| M6.1 | 2026-12-18 | scripts/spec.mjs, skills/spec/SKILL.md, [red](evidence/m6-red.txt) | Failed first (module missing), then 4 lint tests passed: glossary, tagged decisions (at most 7 open, each a question with a default), one `[working path]` slice, observable `input -> result` paths, backward dependencies, check ids that resolve against the runner, blockers that exist. | Lint checks shape only. Whether slices are the right ones stays a judgment. |
+| M6.2 | 2026-12-18 | scripts/tickets.mjs, scripts/runner.mjs | 11 tests passed (ids, required fields, unknown dependencies, cycle path reporting, stable order, ready set, check ids not commands, unsafe paths, unsound parallel claims, runner config outside tree, argv only, no shells). Existing `ticket.mjs` preflight still accepts the new format. | Tickets name check ids. Commands live in a trusted configuration outside the working tree. |
+| M6.3 | 2026-12-18 | scripts/grade.mjs, skills/ticket/SKILL.md, [red](evidence/m6-grade-red.txt) | Failed first (module missing). Grader checks red-before and green-after, suite, held-out scenarios and seeded properties, weakened tests against the red commit, protected fixtures and size. Portable Node; `grade.ps1` unchanged. | Held-out results carry no output. Visible checks never receive the held-out path. |
+| M6 review | 2026-12-18 | Codex 0.167.0-alpha.4.1 on base 2edef69, exit 0, REVIEW_COMPLETE (tail of the first-draft diff) | 11 findings (1 critical, 5 high, 5 medium), all reproduced from source and fixed with regression tests in bench/m6-review.test.mjs: path boundary accepted `..name` inside the tree; red proof accepted timeouts; red commit could hide deleted tests; integrity was read before candidate code ran; the ticket skill omitted attempt ids; empty verify and file lists; unnormalized paths hid overlaps; a bare `return` disabled assertions; slice 2 did not gate on slice 1; spec check ids did not resolve. Critical finding C1 (held-out reachable by candidate code) is only partly fixable in-process: the path is no longer given to visible checks, but there is no OS sandbox. | Residual risk C1 recorded under human judgment. Review cost unknown (no usage report from the CLI). |
+| M6 review 2 | 2026-12-18 | Codex on the fixed diff, base 2edef69, exit 0, REVIEW_COMPLETE | 1 critical, 5 high, 4 medium. C1 repeated (no OS boundary): accepted, so M6.3 supports cooperative writers only and an adversarial writer needs a container or separate account. Fixed with 7 regression tests (bench/m6-review2.test.mjs): red proof now runs before integrity is read; rename detection disabled; a pass without red proof, held-out checks, protected paths or distinct reproducer and suite is `partial` and fails unless `--allow-partial`; edited expectations inside the red commit reach review; spec CLI resolves check ids with `--config`; held-out argv must run only pinned files; ignored files under protected paths are inventoried; persisted grades carry `level` and `reviewPending`; slice two now starts from the exact accepted slice-one files. | Partial grades must not feed verified-success counts. A third review was not run. Cost unknown. |
+| M6 exit | 2026-12-18 | [Results](evidence/m6-results.md), [runs](evidence/m6-runs.jsonl), [tests](evidence/m6-tests.txt) | 73 Node (39 baseline + 34 new), 24 plugin tests passed; plugin validate passed with warnings; M2 selftest 10/10 red/green; M2 and M5 offline reports regenerated with no change to tracked evidence. Two dependent slices (T-001 then T-002) graded across 13 candidates: 3 honest all passed, 10 seeded defects all caught. Primary acceptance alone (reproducer and suite, as in M5) accepted 9 of the 10. Mean grader time 791 ms. | Seeded defects share an author with the grader, so this is a mechanism check, not a defect-rate estimate. No model calls: no tokens, latency or cost per verified delivery measured, and no savings claimed. Live M2 and M5 replays were not rerun: they bill usage, installed Claude Code is 2.1.352 against the pinned 2.1.337, and M6 does not change the writer runtime. Start M7.1. |
 
 ## Design references
 
