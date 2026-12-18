@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import {
-  ACTS, DISCARD, FORCE_PUSH, bigRead, bucketCost, bucketKey, meter, deleteTargets, emptyBucket, emptyRun, gateFindings,
+  ACTS, DISCARD, FORCE_PUSH, bigRead, bucketCost, bucketKey, meter, outcomes, deleteTargets, emptyBucket, emptyRun, gateFindings,
   emptyDash, finishSwarm, namesSecret, phaseNo, porcelainPaths, reportText, rulesText,
 } from '../hooks/lib'
 
@@ -101,6 +101,25 @@ test('fix-login grades stay in their repository in either order', async () => {
     const report = reportText([login, other], order, new Set())
     expect(report.includes('| P1-baseline | 2 | 2 | 1 |')).toBe(true)
   }
+})
+
+test('retries retain previous results and conflicting grades are unknown', async () => {
+  const retry = { ...login, id: 'b', attemptId: 'b' }
+  const grades = [verdict(login, false), verdict(retry, true)]
+  expect(outcomes([login, retry], grades).join()).toBe('failed,passed')
+  expect(outcomes([login], [...grades, verdict(login, true)])[0]).toBe('unknown')
+  expect(outcomes([login], [{ ...verdict(login, true), taskId: 'different' }])[0]).toBe('ungraded')
+  expect(reportText([login, retry], grades, new Set()).includes('| P1-baseline | 2 | 1 | 1 |')).toBe(true)
+})
+
+test('legacy grades must identify a single historical run', async () => {
+  const a = { ...emptyRun(), id: 'old', cwd: '/a', branch: 'fix-login', steps: 1 }
+  const b = { ...a, cwd: '/b', id: 'other' }
+  const grade = { branch: a.branch, pass: true }
+  expect(outcomes([a, b], [grade]).join()).toBe('unknown,unknown')
+  expect(outcomes([a, b], [{ ...grade, repo: '/a' }]).join()).toBe('passed,ungraded')
+  expect(outcomes([a, { ...a, phase: 'P2-advisor' }], [grade]).join()).toBe('unknown,unknown')
+  expect(outcomes([login], [grade])[0]).toBe('ungraded')
 })
 
 test('a force-push is put to the person even when the engine allows it', async ($, on) => {

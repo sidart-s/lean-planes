@@ -88,13 +88,16 @@ async function startRun($: EngineInterface, cwd: string): Promise<RunRecord> {
   if (cur.id) return cur
   const stored = await $.store.get('phase')
   const phase = typeof stored === 'string' && (PHASES as readonly string[]).includes(stored) ? stored : PHASES[0]
+  const id = newId()
+  const branch = await git($, ['branch', '--show-current'], cwd).catch(() => '')
+  const repoId = await git($, ['rev-parse', '--path-format=absolute', '--git-common-dir'], cwd).catch(() => '')
   const run: RunRecord = {
     ...emptyRun(),
-    id: newId(),
+    id, attemptId: id, repoId, experimentId: phase, taskId: branch,
     startedAt: Date.now(),
     phase,
     cwd,
-    branch: await git($, ['branch', '--show-current'], cwd).catch(() => ''),
+    branch,
     advisorConfigured: (await advisorModel($)) !== '',
   }
   await update($, runAtom, () => run)
@@ -247,7 +250,7 @@ export const register: Register = (on, options) => {
   on('prompt.compose', async ($, e, next) => {
     const composed = await next(e)
     const run = await read($, runAtom)
-    const section = { id: SECTION, text: rulesText(phaseNo(run.phase), run.advisorConfigured, `${$.plugin.root}/scripts/grade.ps1`), scope: 'session' as const }
+    const section = { id: SECTION, text: rulesText(phaseNo(run.phase), run.advisorConfigured, `${$.plugin.root}/scripts/grade.ps1`, run.attemptId), scope: 'session' as const }
     return { sections: [...composed.sections.filter(s => s.id !== SECTION), section] }
   })
 
@@ -414,7 +417,8 @@ export const register: Register = (on, options) => {
         const old = await read($, runAtom)
         await update($, guardAtom, () => emptyGuard())
         await update($, dashAtom, () => emptyDash())
-        await update($, runAtom, () => ({ ...emptyRun(), id: newId(), startedAt: Date.now(), phase: old.phase, cwd: old.cwd, branch: old.branch, advisorConfigured: old.advisorConfigured }))
+        await update($, runAtom, () => emptyRun())
+        await startRun($, old.cwd)
       }
     } catch {
       // Observation only.
@@ -572,8 +576,9 @@ export const register: Register = (on, options) => {
     if (verb === 'reset') {
       const keys = (await $.store.keys()).filter(key => key.startsWith('run:'))
       for (const key of keys) await $.store.delete(key)
+      const cwd = (await read($, runAtom)).cwd
       await update($, runAtom, () => emptyRun())
-      await startRun($, (await read($, runAtom)).cwd)
+      await startRun($, cwd)
       return { text: `Deleted ${keys.length} recorded runs. Grades in ~/.claude/lean-planes/grades.jsonl are kept.` }
     }
     if (verb === 'report' || verb === 'export') {
@@ -599,12 +604,13 @@ export const register: Register = (on, options) => {
       }
       const run = await read($, runAtom)
       const merged = new Set((await git($, ['branch', '--merged', opt.mergeBase, '--format=%(refname:short)'], run.cwd).catch(() => '')).split('\n').filter(Boolean))
-      return { text: reportText(runs, grades, merged), isTextDisplayOnly: true }
+      return { text: reportText(runs, grades, merged, run.repoId), isTextDisplayOnly: true }
     }
     const run = await flush($)
     const pct = await contextPercent($, opt).catch(() => 0)
     const lines = [
       `${PLUGIN} · ${run.phase} · branch ${run.branch || '(none)'} · advisor ${run.advisorConfigured ? 'on' : 'off'}`,
+      `grader -ExperimentId ${run.experimentId} -AttemptId ${run.attemptId}`,
       `context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · peak ${Math.round(run.peakContext / 1000)}k`,
       `requests ${run.steps} (main ${run.mainSteps}) · advisor calls ${run.advisorCalls} (subagents ${run.agentAdvisorCalls})`,
       `repeat failures ${run.repeatFailures} · loops blocked ${run.loopsBlocked} · read-before-act denials ${run.readDenials} · guard asks ${run.guardAsks}`,

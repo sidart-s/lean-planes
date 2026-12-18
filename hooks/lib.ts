@@ -1,5 +1,5 @@
 // Pure helpers: no `$` here, so tests can check them directly.
-import type { Bucket, Dash, DashEntry, GuardState, RunRecord, SwarmAgent } from '../types'
+import type { Bucket, Identity, Dash, DashEntry, GuardState, RunRecord, SwarmAgent } from '../types'
 
 export const PLUGIN = 'lean-planes'
 
@@ -142,7 +142,7 @@ export function gateFindings(text: string): { text: string; dropped: number } {
 
 // ---------- the rules the model reads ----------
 
-export function rulesText(phase: number, advisorOn: boolean, grader = ""): string {
+export function rulesText(phase: number, advisorOn: boolean, grader = "", attemptId = ""): string {
   const r = [
     `# ${PLUGIN} working rules (phase ${PHASES[phase - 1]})`,
     'Lean explorer subagents: ignore this section; follow your own instructions.',
@@ -154,7 +154,7 @@ export function rulesText(phase: number, advisorOn: boolean, grader = ""): strin
     '- Re-read a file before acting on it if it may have changed since you last read it.',
     "- Never print, copy or log a secret's value.",
   ]
-  if (grader) r.push(`- Grader for bug-fix tasks (run on the task branch): powershell -NoProfile -ExecutionPolicy Bypass -File "${grader}" -Target "<reproducer test command>" -Suite "<suite command>" [-Lint "<lint command>"]`)
+  if (grader) r.push(`- Grader for bug-fix tasks (run on the task branch): powershell -NoProfile -ExecutionPolicy Bypass -File "${grader}"${attemptId ? ` -ExperimentId ${PHASES[phase - 1]} -AttemptId ${attemptId}` : ""} -Target "<reproducer test command>" -Suite "<suite command>" [-Lint "<lint command>"]`)
   if (phase >= 2 && advisorOn) {
     r.push(
       '- Advisor: consult it at exactly three points, and not otherwise: (1) before locking the plan for a non-trivial change, (2) after the same error has appeared twice, (3) before declaring done.',
@@ -178,7 +178,47 @@ export function rulesText(phase: number, advisorOn: boolean, grader = ""): strin
 
 // ---------- report ----------
 
-export type Grade = { branch: string; pass: boolean; repo?: string; ts?: string }
+export type Grade = Partial<Identity> & { branch: string; pass: boolean; repo?: string; ts?: string }
+
+function repoKey(path: string): string {
+  return /^[a-z]:[\\/]|^\\\\/i.test(path) ? normPath(path) : path.replace(/\/+$/, '')
+}
+
+const modern = (x: Partial<Identity>) =>
+  [x.repoId, x.experimentId, x.taskId, x.attemptId].some(v => v !== undefined)
+
+function identity(x: Partial<Identity>) {
+  if (x.repoId && x.taskId && x.experimentId && x.attemptId)
+    return JSON.stringify([repoKey(x.repoId), x.taskId, x.experimentId, x.attemptId])
+}
+
+/** Never infer a modern attempt from a branch. Conflicting evidence fails closed. */
+export function outcomes(runs: RunRecord[], grades: Grade[]) {
+  const matches = runs.map(() => new Set<boolean>())
+  const ambiguous = new Set<number>()
+  const ids = runs.map(identity)
+  for (const g of grades) {
+    if (!g || typeof g.pass !== 'boolean') continue
+    const key = identity(g)
+    const candidates: number[] = []
+    runs.forEach((r, i) => {
+      if (modern(g)) {
+        if (key && key === ids[i]) candidates.push(i)
+      } else if (g.branch && r.branch === g.branch && (!g.repo || repoKey(g.repo) === repoKey(r.cwd))) {
+        candidates.push(i)
+      }
+    })
+    const i = candidates[0]
+    if (i === undefined) continue
+    if (candidates.length !== 1 || (!key && modern(runs[i]!))) {
+      for (const j of candidates) if (!modern(runs[j]!) || key) ambiguous.add(j)
+    } else {
+      matches[i]!.add(g.pass)
+    }
+  }
+  return matches.map((m, i) => ambiguous.has(i) || m.size > 1 ? 'unknown'
+    : m.has(true) ? 'passed' : m.has(false) ? 'failed' : 'ungraded')
+}
 
 export function p90(xs: number[]): number {
   if (xs.length === 0) return 0
@@ -189,14 +229,17 @@ export function p90(xs: number[]): number {
 const usd = (n: number) => `$${n.toFixed(2)}`
 const k = (n: number) => `${Math.round(n / 1000)}k`
 
-export function reportText(runs: RunRecord[], grades: Grade[], merged: Set<string>): string {
+export function reportText(runs: RunRecord[], grades: Grade[], merged: Set<string>, currentRepo = ""): string {
   // A session that only ran a command made no model request: leave it out.
   runs = runs.filter(r => r.steps > 0)
   if (runs.length === 0) return 'No sessions recorded yet. Work a task, then run /lean report again.'
-  const lastGrade = new Map<string, Grade>()
-  for (const g of grades) lastGrade.set(g.branch, g)
+  const results = outcomes(runs, grades)
   const byPhase = new Map<string, RunRecord[]>()
-  for (const r of runs) byPhase.set(r.phase, [...(byPhase.get(r.phase) ?? []), r])
+  const status = new Map(runs.map((r, i) => [r, results[i]] as const))
+  for (const r of runs) {
+    const experiment = r.experimentId || r.phase
+    byPhase.set(experiment, [...(byPhase.get(experiment) ?? []), r])
+  }
 
   const out = [
     '| Phase | Sessions | Tasks | Passed | Merged | Est. cost | Engine cost | Cost/passed | Cost/merged | Advisor/task | Retries/task | p90 peak ctx | Haiku >100k |',
@@ -207,15 +250,21 @@ export function reportText(runs: RunRecord[], grades: Grade[], merged: Set<strin
   const order = [...known.filter(p => byPhase.has(p)), ...[...byPhase.keys()].filter(p => !known.includes(p))]
   for (const phase of order) {
     const rs = byPhase.get(phase)!
-    const tasks = [...new Set(rs.map(r => r.branch).filter(Boolean))]
-    const passed = tasks.filter(t => lastGrade.get(t)?.pass).length
-    const mergedN = tasks.filter(t => merged.has(t)).length
+    const tasks = new Map<string, RunRecord[]>()
+    for (const r of rs) {
+      const key = JSON.stringify([repoKey(r.repoId ?? r.cwd), r.taskId || r.branch || r.id])
+      tasks.set(key, [...(tasks.get(key) ?? []), r])
+    }
+    const groups = [...tasks.values()]
+    const passed = groups.filter(group => group.some(r => status.get(r) === 'passed')).length
+    const mergedN = groups.filter(group => group.some(r =>
+      repoKey(r.repoId ?? r.cwd) === repoKey(currentRepo) && merged.has(r.branch))).length
     const cost = rs.reduce((s, r) => s + runCost(r), 0)
     const engine = rs.reduce((s, r) => s + (r.engineCostUsd || 0), 0)
     const per = (n: number) => (n ? usd(cost / n) : 'n/a')
-    const t = Math.max(1, tasks.length)
+    const t = Math.max(1, tasks.size)
     out.push(
-      `| ${phase} | ${rs.length} | ${tasks.length} | ${passed} | ${mergedN} | ${usd(cost)} | ${usd(engine)} | ${per(passed)} | ${per(mergedN)} | ${(rs.reduce((s, r) => s + r.advisorCalls, 0) / t).toFixed(1)} | ${(rs.reduce((s, r) => s + r.repeatFailures, 0) / t).toFixed(1)} | ${k(p90(rs.map(r => r.peakContext)))} | ${rs.reduce((s, r) => s + r.haikuOver100k, 0)} |`,
+      `| ${phase} | ${rs.length} | ${tasks.size} | ${passed} | ${mergedN} | ${usd(cost)} | ${usd(engine)} | ${per(passed)} | ${per(mergedN)} | ${(rs.reduce((s, r) => s + r.advisorCalls, 0) / t).toFixed(1)} | ${(rs.reduce((s, r) => s + r.repeatFailures, 0) / t).toFixed(1)} | ${k(p90(rs.map(r => r.peakContext)))} | ${rs.reduce((s, r) => s + r.haikuOver100k, 0)} |`,
     )
     const fam: Record<string, number> = {}
     for (const r of rs) for (const [m, b] of Object.entries(r.models)) fam[family(m)] = (fam[family(m)] ?? 0) + bucketCost(m, b)
@@ -225,10 +274,11 @@ export function reportText(runs: RunRecord[], grades: Grade[], merged: Set<strin
     ...out,
     '',
     'Cost split by model family:',
+    ...runs.map((r, i) => `- ${r.experimentId || r.phase} · ${r.branch} · ${r.attemptId || r.id} · ${results[i]}`),
     ...splits.map(s => `- ${s}`),
     '',
     'Est. cost is priced from logged tokens and leaves out advisor tokens (a request reports them apart). Engine cost is Claude Code\'s own estimate and may include them. Both are estimates, not bills.',
-    'Tasks are branches. Passed comes from scripts/grade.ps1. Merged checks the merge base in this repo.',
+    'Tasks count once per repository and experiment. Merged shows current repository state.',
   ].join('\n')
 }
 
