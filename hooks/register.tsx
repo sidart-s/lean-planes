@@ -4,7 +4,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { Dash, GuardState, RunRecord, SwarmAgent } from '../types'
 import {
   ACTS, DISCARD, FORCE_PUSH, PHASES, PLUGIN, bigRead, clock, emptyDash, kTokens, meter, pushLog, measure, splitWrites, usd, bucketKey, deleteTargets, emptyBucket, emptyGuard, emptyRun,
-  gateFindings, joinPath, finishSwarm, namesSecret, normCommand, normPath, phaseNo, porcelainPaths, reportText, rulesText,
+  gateFindings, joinPath, finishSwarm, namesSecret, normCommand, normPath, phaseNo, porcelainPaths, reportData, renderReport, rulesText,
 } from './lib'
 import type { Grade } from './lib'
 
@@ -91,9 +91,10 @@ async function startRun($: EngineInterface, cwd: string): Promise<RunRecord> {
   const id = newId()
   const branch = await git($, ['branch', '--show-current'], cwd).catch(() => '')
   const repoId = await git($, ['rev-parse', '--path-format=absolute', '--git-common-dir'], cwd).catch(() => '')
+  const taskId = (await $.env.get('LEAN_PLANES_TASK_ID')) || branch
   const run: RunRecord = {
     ...emptyRun(),
-    id, attemptId: id, repoId, experimentId: phase, taskId: branch,
+    id, attemptId: id, repoId, experimentId: phase, taskId,
     startedAt: Date.now(),
     phase,
     cwd,
@@ -602,20 +603,21 @@ export const register: Register = (on, options) => {
           // skip a bad line
         }
       }
+      const run = await read($, runAtom)
+      const branches = await git($, ['branch', '--merged', opt.mergeBase, '--format=%(refname:short)'], run.cwd).catch(() => '')
+      const data = reportData(runs, grades, new Set(branches.split(/\r?\n/).filter(Boolean)), run.repoId)
       if (verb === 'export') {
         const path = `${home}/.claude/lean-planes/runs.json`
-        await $.fs.write(path, JSON.stringify({ runs, grades }, null, 2))
+        await $.fs.write(path, JSON.stringify(data, null, 2))
         return { text: `Wrote ${runs.length} runs and ${grades.length} grades to ${path}.` }
       }
-      const run = await read($, runAtom)
-      const merged = new Set((await git($, ['branch', '--merged', opt.mergeBase, '--format=%(refname:short)'], run.cwd).catch(() => '')).split('\n').filter(Boolean))
-      return { text: reportText(runs, grades, merged, run.repoId), isTextDisplayOnly: true }
+      return { text: renderReport(data), isTextDisplayOnly: true }
     }
     const run = await flush($)
     const pct = await contextPercent($, opt).catch(() => 0)
     const lines = [
       `${PLUGIN} · ${run.phase} · branch ${run.branch || '(none)'} · advisor ${run.advisorConfigured ? 'on' : 'off'}`,
-      `grader -ExperimentId ${run.experimentId} -AttemptId ${run.attemptId}`,
+      `task ${run.taskId || run.branch} · grader -ExperimentId ${run.experimentId} -AttemptId ${run.attemptId}`,
       `context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · peak ${Math.round(run.peakContext / 1000)}k`,
       `requests ${run.steps} (main ${run.mainSteps}) · advisor calls ${run.advisorCalls} (subagents ${run.agentAdvisorCalls})`,
       `repeat failures ${run.repeatFailures} · loops blocked ${run.loopsBlocked} · read-before-act denials ${run.readDenials} · guard asks ${run.guardAsks}`,

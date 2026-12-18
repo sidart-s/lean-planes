@@ -26,7 +26,7 @@ Failing test to write first: <test name and file>
 Done when:
   - <exact command> -> <expected result>
   - Task-specific check: <what green tests would not catch>
-Grade: powershell -NoProfile -ExecutionPolicy Bypass -File <lean-planes>/scripts/grade.ps1 -Target "<reproducer test command>" -Suite "<suite command>"
+Grade: powershell -NoProfile -ExecutionPolicy Bypass -File <lean-planes>/scripts/grade.ps1 -ExperimentId <experiment-id> -AttemptId <attempt-id> -Target "<reproducer test command>" -Suite "<suite command>"
 ```
 
 ## 5. Stop

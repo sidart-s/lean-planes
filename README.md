@@ -85,8 +85,12 @@ Keep a phase only if `/lean report` shows cost per passed task down by 10% or mo
 
 ## Grading a task
 
+Copy both ID arguments from `/lean status` for the active session. The example uses P1. Set `LEAN_PLANES_TASK_ID` before starting Claude and keep it set when grading to group retries across branch names. Otherwise the starting branch identifies the task. Use a fresh session for each attempt. Linked worktrees share a Git repository ID.
+
+`/lean export` retains raw runs and grades and adds `attempts` and `summary`. Each experiment counts a task as passed if any attempt passed. All attempts contribute cost. Conflicting grades for one attempt are unknown. Historical grades without IDs only match a unique legacy session. With zero passes the ratio is `n/a`. Missing measurements display as `unknown`. Both export as `null`, distinguished by `passed` and `gaps`.
+
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "<this folder>\scripts\grade.ps1" -Target "pytest tests/test_x.py::test_bug" -Suite "pytest -q" -Lint "ruff check ." -Base origin/main
+powershell -NoProfile -ExecutionPolicy Bypass -File "<this folder>\scripts\grade.ps1" -ExperimentId P1-baseline -AttemptId "<attempt-id>" -Target "pytest tests/test_x.py::test_bug" -Suite "pytest -q" -Lint "ruff check ." -Base origin/main
 ```
 
 ## Facts this rests on (checked in Anthropic docs, 2026-12-18)

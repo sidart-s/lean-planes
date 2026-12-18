@@ -1,8 +1,8 @@
 # Lean Planes | Implementation plan
 
-**Current milestone · M1 — Reliable measurement**  
-**Next ticket · M1.4 — Report and export parity**  
-**Progress · 0 of 8 milestones verified · 3 of 30 tickets completed**  
+**Current milestone · M2 — Replay benchmark and observability**<br>
+**Next ticket · M2.1 — Historical replay**<br>
+**Progress · 1 of 8 milestones verified · 4 of 30 tickets completed**<br>
 **Baseline reviewed · 3f65d41**
 
 Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
@@ -69,8 +69,8 @@ M1–M8 track development. The existing `/lean phase P1` through `P4` commands s
 
 | Milestone | State | Deliverable | Decision |
 |---|---|---|---|
-| M1 | Current · in progress | Trustworthy task report | Can we compare runs? |
-| M2 | Planned | Replay benchmark | What costs the most? |
+| M1 | Verified | Trustworthy task report | Can we compare runs? |
+| M2 | Current · ready to start | Replay benchmark | What costs the most? |
 | M3 | Planned | Prompt and context controls | What can we omit? |
 | M4 | Planned | Lean Codec experiment | When does TOON pay off? |
 | M5 | Planned | Adaptive routing and retries | When is extra reasoning worth it? |
@@ -89,9 +89,9 @@ The repository already has a single writer, reviewer and explorer roles, evidenc
 - [x] **M1.1** Add a failing regression beside the report test in `tests/lean.test.ts`. Use branch `fix-login` twice. P1 fails and P2 passes. Assert P1 has zero passes and P2 has one, regardless of grade order. Repeat with the same branch in two repos.
 - [x] **M1.2** Carry repository, task, experiment and attempt IDs through `types/`, `hooks/register.tsx`, `scripts/grade.ps1` and `hooks/lib.ts`. Join grades to attempts. Count a task once per experiment and include every retry's cost. Mark ambiguous legacy records unknown. Keep branch names for display.
 - [x] **M1.3** Separate uncached input, cache writes by duration, cache reads and output. Audit price assumptions. Compare estimates with engine totals. Label missing advisor or subagent usage and never double-count it. Distinguish unknown from zero.
-- [ ] **M1.4** Verify report and export agree for retries, ungraded sessions, mixed repositories, zero passes and missing cost data. Preserve existing reports for unambiguous historical records.
+- [x] **M1.4** Verify report and export agree for retries, ungraded sessions, mixed repositories, zero passes and missing cost data. Preserve existing reports for unambiguous historical records.
 
-**Exit check** — The regression fails before the fix and passes afterward. A later run cannot rewrite an earlier result. Hand-calculated fixtures match the report and export. Save test output and one redacted report.
+**Exit check passed** — The regression fails before the fix and passes afterward. A later run cannot rewrite an earlier result. Hand-calculated fixtures match the report and export. Save test output and one redacted report.
 
 ## M2 — Replay benchmark and observability
 
@@ -172,6 +172,7 @@ Compare one change at a time. Promote only when cost per verified success falls,
 | M1.1 | 2026-12-18 | evidence/m1-red.txt | claude plugin test . on 3f65d41 with fix-login fixtures, 13 passed and 2 failed | Branch-only matching leaks passes and merges unrelated tasks. Join by attempt. |
 | M1.2 | 2026-12-18 | hooks/lib.ts + scripts/grade.ps1 | 17/17 plugin tests passed. Isolated Windows PowerShell grader emitted all four IDs with passing test and validation commands (fixture limits 30 files, 2000 lines). | Git common directory, task branch at start, P configuration and run UUID identify each attempt. Ambiguous historical grades stay unknown. |
 | M1.3 | 2026-12-18 | [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) and tests/lean.test.ts | 19/19 tests passed. Sonnet 5.5 per million in each category gives 2 + 10 + 2.50 + 4 + 0.10 = $18.60 vs $19 engine. | Standard API rates only. Missing usage invalidates the estimate. Engine is independent and never added. |
+| M1.4 | 2026-12-18 | [Green suite](evidence/m1-green.txt) and [redacted fixture](evidence/m1-report.md) | Claude Code 2.1.337, `claude plugin test .` 23 passed, 0 failed. `claude plugin validate .` exited 0 with marketplace description and icon warnings. Isolated grader confirmed task override. | Shared report and JSON summary agree on three attempts, two tasks and one pass. 3 × $18.60 = $55.80 vs $57 engine. No live billing or savings claim. Start M2.1. |
 
 ## Design references
 

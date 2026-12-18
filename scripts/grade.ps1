@@ -4,7 +4,7 @@
   Writes one line to ~/.claude/lean-planes/grades.jsonl, which /lean report reads. Exit 0 = pass.
 
 .EXAMPLE
-  powershell -NoProfile -ExecutionPolicy Bypass -File <lean-planes>/scripts/grade.ps1 -Target "pytest tests/test_dates.py::test_leap_day" -Suite "pytest -q" -Lint "ruff check ."
+  powershell -NoProfile -ExecutionPolicy Bypass -File <lean-planes>/scripts/grade.ps1 -ExperimentId P1-baseline -AttemptId "<from /lean status>" -Target "pytest tests/test_dates.py::test_leap_day" -Suite "pytest -q" -Lint "ruff check ."
 #>
 param(
   [Parameter(Mandatory)][string]$Target,   # runs only the reproducer test
@@ -15,11 +15,11 @@ param(
   [int]$MaxFiles = 8,
   [string]$ExperimentId,
   [string]$AttemptId,
-  [string]$TaskId,
+  [string]$TaskId = $env:LEAN_PLANES_TASK_ID,
   [switch]$ProveRed                        # also show the reproducer fails on $Base (needs deps there)
 )
 
-if ([bool]$ExperimentId -ne [bool]$AttemptId -or ($TaskId -and !$AttemptId)) {
+if ([bool]$ExperimentId -ne [bool]$AttemptId -or ($PSBoundParameters.ContainsKey('TaskId') -and !$AttemptId)) {
   throw 'Supply both ExperimentId and AttemptId from /lean status.'
 }
 $repoId = git rev-parse --path-format=absolute --git-common-dir

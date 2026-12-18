@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 import {
   ACTS, DISCARD, FORCE_PUSH, bigRead, bucketCost, bucketKey, meter, measure, splitWrites, outcomes, deleteTargets, emptyBucket, emptyRun, gateFindings,
-  emptyDash, finishSwarm, namesSecret, phaseNo, porcelainPaths, reportText, rulesText,
+  emptyDash, finishSwarm, namesSecret, phaseNo, porcelainPaths, reportData, reportText, rulesText,
 } from '../hooks/lib'
 
 test('secrets are recognized, examples are not', async () => {
@@ -155,6 +155,39 @@ test('missing usage is distinct from observed zero and never supplemented by eng
   expect(measure({ ...priced, models: { other: emptyBucket() } }).estimate).toBe(null)
 })
 
+test('export and report include failed retries, ungraded work and only local merges', async () => {
+  const retry = { ...priced, id: 'b', attemptId: 'b' }
+  const other = { ...priced, id: 'c', attemptId: 'c', repoId: '/other', cwd: '/other' }
+  const runs = [priced, retry, other]
+  const grades = [verdict(priced, false), verdict(retry, true)]
+  const merged = new Set(['fix-login'])
+  const data = reportData(runs, grades, merged, '/project')
+  const row = JSON.parse(JSON.stringify(data)).summary[0]
+  expect(row.tasks).toBe(2)
+  expect(row.passed).toBe(1)
+  expect(row.merged).toBe(1)
+  expect(row.costPerPassed.toFixed(2)).toBe('55.80')
+  expect(row.engine).toBe(57)
+  expect(row.tokens.cacheRead).toBe(3e6)
+  expect(data.attempts.map(a => a.outcome).join()).toBe('failed,passed,ungraded')
+  const report = reportText(runs, grades, merged, '/project')
+  expect(report.includes('| P1-baseline | 3 | 2 | 1 | 1 | $55.80 | $57.00 | $55.80 |')).toBe(true)
+  expect(report.includes('ungraded')).toBe(true)
+})
+
+test('zero passes and incomplete coverage have separate displays and null export costs', async () => {
+  const failed = [verdict(priced, false)]
+  const zero = reportData([priced], failed, new Set()).summary[0]!
+  expect(zero.costPerPassed).toBe(null)
+  expect(reportText([priced], failed, new Set()).includes('$19.00 | n/a |')).toBe(true)
+  const passed = [verdict(login, true)]
+  const missing = reportData([login], passed, new Set()).summary[0]!
+  expect(missing.estimate).toBe(null)
+  expect(missing.costPerPassed).toBe(null)
+  expect(reportText([login], passed, new Set()).includes('| unknown | unknown | unknown |')).toBe(true)
+  expect(reportData([emptyRun()], [], new Set()).summary.length).toBe(0)
+})
+
 test('a force-push is put to the person even when the engine allows it', async ($, on) => {
   on('tool.check', () => ({ decision: 'allow' as const }))
   const verdict = await $.tool.check({ tool: 'Bash', input: { command: 'git push --force origin main' } })
@@ -197,4 +230,21 @@ test('a subagent is done when its report arrives, oldest first', async () => {
   expect(fin?.agent.status).toBe('done')
   expect(finishSwarm(swarm, 'Explore', 'stopped', 9)?.agent.status).toBe('failed')
   expect(finishSwarm(swarm, 'haiku-grep', 'completed', 9)).toBe(undefined)
+})
+test('linked worktrees and renamed branches keep an explicit task identity', async () => {
+  const a = { ...priced, repoId: 'C:/Repo/.git', cwd: 'C:/Repo' }
+  const b = { ...a, id: 'b', attemptId: 'b', cwd: 'C:/work', branch: 'new-name' }
+  const pass = { ...verdict(b, true), repoId: 'c:\\repo\\.git', branch: 'renamed' }
+  const data = reportData([a, b], [verdict(a, false), pass], new Set())
+  expect(data.attempts.map(r => r.outcome).join()).toBe('failed,passed')
+  expect(data.summary[0]!.tasks).toBe(1)
+  expect(data.summary[0]!.costPerPassed).toBe(37.2)
+  expect(rulesText(2, true, 'grade.ps1', 'b').includes('-ExperimentId P2-advisor -AttemptId b')).toBe(true)
+})
+
+test('a new run leaves a unique historical outcome intact', async () => {
+  const old = { ...emptyRun(), id: 'old', cwd: login.cwd, branch: login.branch, steps: 1 }
+  const grades = [{ branch: old.branch, repo: old.cwd, pass: true }, verdict(login, false)]
+  expect(outcomes([old, login], grades).join()).toBe('passed,failed')
+  expect(measure({ ...old, engineCostUsd: 0 }).engine).toBe(null)
 })

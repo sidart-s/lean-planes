@@ -229,25 +229,30 @@ function identity(x: Partial<Identity>) {
 export function outcomes(runs: RunRecord[], grades: Grade[]) {
   const matches = runs.map(() => new Set<boolean>())
   const ambiguous = new Set<number>()
-  const ids = runs.map(identity)
+  const index = new Map<string, number[]>()
+  function add(key: string, i: number) {
+    const group = index.get(key) ?? []
+    group.push(i)
+    index.set(key, group)
+  }
+  runs.forEach((r, i) => {
+    const key = identity(r)
+    if (key) add(key, i)
+    else if (!modern(r) && r.branch) {
+      add(JSON.stringify([r.branch]), i)
+      add(JSON.stringify([r.branch, repoKey(r.cwd)]), i)
+    }
+  })
   for (const g of grades) {
     if (!g || typeof g.pass !== 'boolean') continue
-    const key = identity(g)
-    const candidates: number[] = []
-    runs.forEach((r, i) => {
-      if (modern(g)) {
-        if (key && key === ids[i]) candidates.push(i)
-      } else if (g.branch && r.branch === g.branch && (!g.repo || repoKey(g.repo) === repoKey(r.cwd))) {
-        candidates.push(i)
-      }
-    })
-    const i = candidates[0]
-    if (i === undefined) continue
-    if (candidates.length !== 1 || (!key && modern(runs[i]!))) {
-      for (const j of candidates) if (!modern(runs[j]!) || key) ambiguous.add(j)
-    } else {
-      matches[i]!.add(g.pass)
-    }
+    if (g.repoId !== undefined && typeof g.repoId !== 'string') continue
+    if (g.repo !== undefined && typeof g.repo !== 'string') continue
+    const key = modern(g) ? identity(g)
+      : JSON.stringify(g.repo ? [g.branch, repoKey(g.repo)] : [g.branch])
+    if (!key) continue
+    const candidates = index.get(key) ?? []
+    if (candidates.length === 1) matches[candidates[0]!]!.add(g.pass)
+    else for (const i of candidates) ambiguous.add(i)
   }
   return matches.map((m, i) => ambiguous.has(i) || m.size > 1 ? 'unknown'
     : m.has(true) ? 'passed' : m.has(false) ? 'failed' : 'ungraded')
@@ -262,62 +267,90 @@ export function p90(xs: number[]): number {
 export const usd = (n: number | null) => n === null ? "unknown" : `$${n.toFixed(2)}`
 const k = (n: number) => `${Math.round(n / 1000)}k`
 
-export function reportText(runs: RunRecord[], grades: Grade[], merged: Set<string>, currentRepo = ""): string {
-  // A session that only ran a command made no model request: leave it out.
-  runs = runs.filter(r => r.steps > 0)
-  if (runs.length === 0) return 'No sessions recorded yet. Work a task, then run /lean report again.'
-  const results = outcomes(runs, grades)
-  const byPhase = new Map<string, RunRecord[]>()
-  const status = new Map(runs.map((r, i) => [r, results[i]] as const))
-  for (const r of runs) {
-    const experiment = r.experimentId || r.phase
-    byPhase.set(experiment, [...(byPhase.get(experiment) ?? []), r])
-  }
+export function reportData(runs: RunRecord[], grades: Grade[], merged: Set<string>, currentRepo = '') {
+  const active = runs.filter(r => r.steps > 0)
+  const results = outcomes(active, grades)
+  const attempts = active.map((r, i) => ({
+    repoId: r.repoId || r.cwd, taskId: r.taskId || r.branch || r.id,
+    experimentId: r.experimentId || r.phase, attemptId: r.attemptId || r.id,
+    branch: r.branch, outcome: results[i]!, ...measure(r),
+  }))
+  const phases = new Set(attempts.map(a => a.experimentId))
+  const known: readonly string[] = PHASES
+  const order = [...known.filter(p => phases.has(p)), ...[...phases].filter(p => !known.includes(p))]
+  const summary = order.map(phase => {
+    const rows = attempts.filter(a => a.experimentId === phase)
+    const rs = active.filter(r => (r.experimentId || r.phase) === phase)
+    const tasks = new Set<string>()
+    const successes = new Set<string>()
+    const merges = new Set<string>()
+    const tokens = emptyBucket()
+    for (const a of rows) {
+      const repo = repoKey(a.repoId)
+      const key = JSON.stringify([repo, a.taskId])
+      tasks.add(key)
+      if (a.outcome === 'passed') successes.add(key)
+      if ((repo === repoKey(currentRepo) || repo + '/.git' === repoKey(currentRepo)) && merged.has(a.branch))
+        merges.add(key)
+      for (const field of tokenFields) tokens[field] += a.tokens[field]
+      tokens.requests += a.tokens.requests
+    }
+    const estimate = total(rows.map(a => a.estimate))
+    const engine = total(rows.map(a => a.engine))
+    const per = (n: number) => n && estimate !== null ? estimate / n : null
+    const families: Record<string, number> = {}
+    if (estimate !== null) {
+      for (const r of rs) for (const [model, b] of Object.entries(r.models)) {
+        const name = family(model)
+        families[name] = (families[name] ?? 0) + bucketCost(model, b)!
+      }
+    }
+    return {
+      phase, sessions: rows.length, tasks: tasks.size, passed: successes.size, merged: merges.size,
+      tokens, unknownWriteTokens: rows.reduce((s, a) => s + a.unknownWriteTokens, 0),
+      estimate, engine, delta: estimate === null || engine === null ? null : engine - estimate,
+      gaps: [...new Set(rows.flatMap(a => a.gaps))], families,
+      costPerPassed: per(successes.size), costPerMerged: per(merges.size),
+      advisorPerTask: rs.reduce((s, r) => s + r.advisorCalls, 0) / tasks.size,
+      retriesPerTask: (rows.length - tasks.size) / tasks.size,
+      repeatFailures: rs.reduce((s, r) => s + r.repeatFailures, 0),
+      p90Peak: p90(rs.map(r => r.peakContext)),
+      haikuOver100k: rs.reduce((s, r) => s + r.haikuOver100k, 0),
+    }
+  })
+  return { runs, grades, attempts, summary }
+}
 
+export function reportText(...args: Parameters<typeof reportData>): string {
+  return renderReport(reportData(...args))
+}
+
+export function renderReport({ summary, attempts }: ReturnType<typeof reportData>): string {
+  if (!summary.length) return 'No sessions recorded yet. Work a task, then run /lean report again.'
   const out = [
     '| Phase | Sessions | Tasks | Passed | Merged | Est. cost | Engine cost | Cost/passed | Cost/merged | Advisor/task | Retries/task | p90 peak ctx | Haiku >100k |',
     '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
   ]
-  const splits: string[] = []
-  const known: readonly string[] = PHASES
-  const order = [...known.filter(p => byPhase.has(p)), ...[...byPhase.keys()].filter(p => !known.includes(p))]
-  for (const phase of order) {
-    const rs = byPhase.get(phase)!
-    const tasks = new Map<string, RunRecord[]>()
-    for (const r of rs) {
-      const key = JSON.stringify([repoKey(r.repoId ?? r.cwd), r.taskId || r.branch || r.id])
-      tasks.set(key, [...(tasks.get(key) ?? []), r])
-    }
-    const groups = [...tasks.values()]
-    const passed = groups.filter(group => group.some(r => status.get(r) === 'passed')).length
-    const mergedN = groups.filter(group => group.some(r =>
-      repoKey(r.repoId ?? r.cwd) === repoKey(currentRepo) && merged.has(r.branch))).length
-    const costs = rs.map(measure)
-    const cost = total(costs.map(m => m.estimate))
-    const engine = total(costs.map(m => m.engine))
-    const per = (n: number) => n ? usd(cost === null ? null : cost / n) : 'n/a'
-    const t = Math.max(1, tasks.size)
-    out.push(
-      `| ${phase} | ${rs.length} | ${tasks.size} | ${passed} | ${mergedN} | ${usd(cost)} | ${usd(engine)} | ${per(passed)} | ${per(mergedN)} | ${(rs.reduce((s, r) => s + r.advisorCalls, 0) / t).toFixed(1)} | ${(rs.reduce((s, r) => s + r.repeatFailures, 0) / t).toFixed(1)} | ${k(p90(rs.map(r => r.peakContext)))} | ${rs.reduce((s, r) => s + r.haikuOver100k, 0)} |`,
-    )
-    const fam: Record<string, number> = {}
-    for (const r of rs) for (const [m, b] of Object.entries(r.models)) fam[family(m)] = (fam[family(m)] ?? 0) + (bucketCost(m, b) ?? 0)
-    if (cost !== null) splits.push(`${phase}: ${Object.entries(fam).map(([f, c]) => `${f} ${cost ? Math.round((100 * c) / cost) : 0}%`).join(', ')}`)
+  for (const r of summary) {
+    const cells = [r.phase, r.sessions, r.tasks, r.passed, r.merged, usd(r.estimate), usd(r.engine),
+      r.passed ? usd(r.costPerPassed) : 'n/a', r.merged ? usd(r.costPerMerged) : 'n/a',
+      r.advisorPerTask.toFixed(1), r.retriesPerTask.toFixed(1), k(r.p90Peak), r.haikuOver100k]
+    out.push(`| ${cells.join(' | ')} |`)
   }
-  return [
-    ...out,
-    '',
-    'Cost split by model family:',
-    ...runs.map((r, i) => `- ${r.experimentId || r.phase} · ${r.branch} · ${r.attemptId || r.id} · ${results[i]}`),
-    ...splits.map(s => `- ${s}`),
-    '',
-    ...runs.map(r => {
-      const { gaps, delta } = measure(r)
-      return `- ${r.id} · engine minus estimate ${usd(delta)} · missing ${gaps.join(', ') || 'none'}`
-    }),
-    'Est. cost is priced from logged tokens and leaves out advisor tokens (a request reports them apart). Engine cost is Claude Code\'s own estimate and may include them. Both are estimates, not bills.',
-    'Tasks count once per repository and experiment. Merged shows current repository state.',
-  ].join('\n')
+  out.push('', 'Observed tokens and cost coverage', '')
+  for (const r of summary) {
+    const t = r.tokens
+    const split = Object.entries(r.families).map(([f, c]) => `${f} ${r.estimate ? Math.round(100*c/r.estimate) : 0}%`)
+    out.push(`- ${r.phase} · input ${t.input} · write 5m ${t.cacheWrite5m} · write 1h ${t.cacheWrite1h} · write unknown ${r.unknownWriteTokens} · read ${t.cacheRead} · output ${t.output} · repeated command failures ${r.repeatFailures}`,
+      `  · engine minus estimate ${usd(r.delta)} · ${r.gaps.length ? 'incomplete, missing ' + r.gaps.join(', ') : split.join(', ')}`)
+  }
+  out.push('', 'Attempts', '')
+  for (const a of attempts) {
+    out.push(`- ${a.experimentId} · ${a.repoId} · ${a.branch} · ${a.attemptId} · ${a.outcome} · ${usd(a.estimate)}${a.gaps.length ? ' · missing ' + a.gaps.join(', ') : ''}`)
+  }
+  out.push('', 'API and engine estimates are independent. Unknown costs are excluded from comparison.',
+    'Each task counts once per repository and experiment. All attempts contribute cost. Merged reflects current repository state.')
+  return out.join('\n')
 }
 
 // ---------- dashboard ----------
