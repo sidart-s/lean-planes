@@ -4,3 +4,4 @@ node_modules/
 bench/local.jsonl
 bench/local.md
 bench/local-m3/
+bench/local-m4/

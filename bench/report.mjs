@@ -6,8 +6,9 @@ import { cases } from './cases.mjs'
 import { root, source } from './verify.mjs'
 
 const local = process.argv.includes('--local')
+const m4 = process.argv.includes('--m4')
 const dir = join(root,local?'bench':'evidence')
-const rows = readFileSync(join(dir,local?'local.jsonl':'m2-runs.jsonl'),'utf8').trim().split('\n').map(JSON.parse)
+const rows = readFileSync(join(dir,local?'local.jsonl':m4?'m4-replay.jsonl':'m2-runs.jsonl'),'utf8').trim().split('\n').map(JSON.parse)
 const key = r => [r.id,r.arm,r.trial].join('/')
 assert.equal(new Set(rows.map(key)).size,rows.length,'Duplicate run')
 const find = (id,arm,trial=1) => rows.find(r=>r.id===id && r.arm===arm && r.trial===trial)
@@ -42,7 +43,7 @@ const money = x => x==null?'unknown':'$'+x.toFixed(4)
 const secs = r => (r.elapsedMs/1000).toFixed(1)
 const cell = r => r ? [r.outcome,money(r.usd),secs(r)+'s'].join(' · ') : 'missing'
 const sum = (rs,f) => rs.reduce((s,r)=>s+f(r),0)
-const lines = ['# M2 paired replay','',
+const lines = [m4?'# M4 control rerun of the M2 paired replay':'# M2 paired replay','',
   'Each cell shows independent outcome, CLI API-equivalent estimate and elapsed time. The tasks use single-file snapshots. Dollar figures are independent of subscription charges. See [protocol](../bench/README.md).','',
   '| Case | Trial | Stock | Lean P1 |','|---|---:|---|---|']
 for(const c of cases) {
@@ -100,4 +101,4 @@ if(rows.some(r=>!['stock','P1'].includes(r.arm))) {
   }
   lines.push('', 'Compare adjacent columns only. P1–P4 change the runtime phase on Sonnet. The final comparison holds P4 fixed and changes only the executor model. P1 comes from the original baseline. These two probes cannot establish a routing policy. Advisor, delegation and parallel execution were unavailable. No cost for actual review or exploration agents was measured.')
 }
-writeFileSync(join(dir,local?'local.md':'m2-results.md'),lines.join('\n')+'\n')
+writeFileSync(join(dir,local?'local.md':m4?'m4-replay.md':'m2-results.md'),lines.join('\n')+'\n')

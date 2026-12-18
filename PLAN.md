@@ -1,8 +1,8 @@
 # Lean Planes | Implementation plan
 
-**Current milestone · M4 — Lean Codec experiment**<br>
-**Next ticket · M4.1 — Redacted representation fixtures**<br>
-**Progress · 3 of 8 milestones verified · 11 of 30 tickets completed**<br>
+**Current milestone · M5 — Adaptive routing and retries**<br>
+**Next ticket · M5.1 — Routing by scope and risk**<br>
+**Progress · 4 of 8 milestones verified · 15 of 30 tickets completed**<br>
 **Baseline reviewed · 3f65d41**
 
 Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
@@ -72,8 +72,8 @@ M1–M8 track development. The existing `/lean phase P1` through `P4` commands s
 | M1 | Verified | Trustworthy task report | Can we compare runs? |
 | M2 | Verified | Replay benchmark | What costs the most? |
 | M3 | Verified | Prompt and context controls | What can we omit? |
-| M4 | Current · ready to start | Lean Codec experiment | When does TOON pay off? |
-| M5 | Planned | Adaptive routing and retries | When is extra reasoning worth it? |
+| M4 | Verified | Lean Codec experiment | When does TOON pay off? |
+| M5 | Current · ready to start | Adaptive routing and retries | When is extra reasoning worth it? |
 | M6 | Planned | Executable tickets and verification | Can we trust a passing result? |
 | M7 | Planned | Code graph and project memory | Can we reuse evidence safely? |
 | M8 | Planned | Supervised software factory | What can run unattended? |
@@ -113,12 +113,12 @@ The repository already has a single writer, reviewer and explorer roles, evidenc
 
 ## M4 — Lean Codec and TOON
 
-- [ ] **M4.1** Collect redacted fixtures for uniform records, nested objects, multiline errors, Unicode, empty values and small payloads. Compare projected minified JSON, TOON and compact plain text for summaries.
-- [ ] **M4.2** Test inbound data first with a local TypeScript encoder. Filter unnecessary fields before encoding. Preserve raw code and patches. Fall back to JSON if savings or fidelity are uncertain.
-- [ ] **M4.3** Separately test Claude-generated TOON for one structured report. Decode locally, validate the schema and compare semantic correctness. Count instructions, invalid outputs, repair turns and latency.
-- [ ] **M4.4** Compare the local winner with an optional MCP adapter on the same tasks. Include tool definitions, JSON argument wrapping, result tokens and extra turns. Limit scope to tool traffic the plugin controls.
+- [x] **M4.1** Collect redacted fixtures for uniform records, nested objects, multiline errors, Unicode, empty values and small payloads. Compare projected minified JSON, TOON and compact plain text for summaries.
+- [x] **M4.2** Test inbound data first with a local TypeScript encoder. Filter unnecessary fields before encoding. Preserve raw code and patches. Fall back to JSON if savings or fidelity are uncertain.
+- [x] **M4.3** Separately test Claude-generated TOON for one structured report. Decode locally, validate the schema and compare semantic correctness. Count instructions, invalid outputs, repair turns and latency.
+- [x] **M4.4** Compare the local winner with an optional MCP adapter on the same tasks. Include tool definitions, JSON argument wrapping, result tokens and extra turns. Limit scope to tool traffic the plugin controls.
 
-**Exit check** — Lossless fixtures round-trip exactly. Publish results by payload type and direction. Record separate keep/drop decisions for input TOON, output TOON and MCP. A documented decision to keep JSON is a valid outcome.
+**Exit check passed** — Lossless fixtures round-trip exactly. Publish results by payload type and direction. Record separate keep/drop decisions for input TOON, output TOON and MCP. A documented decision to keep JSON is a valid outcome.
 
 ## M5 — Routing and failure-aware loops
 
@@ -181,6 +181,11 @@ Compare one change at a time. Promote only when cost per verified success falls,
 | M3.3 | 2026-12-18 | [Strategies](evidence/m3-strategies.md) | Six live strategy trials passed. Continued sessions read once each and saw 73.6–75% reuse vs 53.8–55.9% with two sessions. Live peak ~6%. Adaptive shadow fired at 37% on rapid growth but also on a synthetic plateau. | Preserve the fixed 45% warning. Two small tasks do not justify a new continuation policy. |
 | M3.4 | 2026-12-18 | [Task pairs](evidence/m3-prompts.md) and [tests](evidence/m3-tests.txt) | All six full and targeted prompts passed. CLI estimates favored targeted in each pair. Feature output grew by 38 visible tokens. 14 Node tests and 24 plugin tests passed. | Keep templates in the harness. One pair per task type is insufficient for a default. |
 | M3 exit | 2026-12-18 | [M2 replay](evidence/m3-results.md) and [measurements](evidence/m3-runs.jsonl) | 30 first attempts, 6 repeats, 8 configuration probes. Including repeats, compact P1 cost $0.06234 per verified task (10/10), original P1 $0.07851 (9/10), stock $0.06061 (10/10). Original P1 failed repos twice and retry on repeat. Patch hashes differ. Candidate code was discarded. | Keep compactRules opt-in. Initial prompt averaged 3,855.5 vs 4,151.6 tokens for original P1. No new acceptance loss. Stock remains cheaper in the paired sample. Quota interruption accounted for separately. Preserve all guards and fixed warnings. Start M4.1. |
+| M4.1 | 2026-12-18 | [Fixture sizes](evidence/m4-sizes.md) | Six payloads passed 12 exact JSON and strict TOON round trips. Uniform records measured 938/342/355 UTF-8 bytes in JSON/TOON/plain. | Only public allowlisted fields. Keep display summaries separate from reversible codecs. Measure actual model input before selecting a format. |
+| M4.2 | 2026-12-18 | [Inbound trials](evidence/m4-inbound.md) and bench/codec/codec.ts | 18/18 correct answers. Uniform JSON 2,680 vs TOON 2,396 vs plain 2,421 initial tokens. Five encoder tests passed. | Keep TOON only for verified, identical projected run tables with evidence of lower input tokens. Other shapes use JSON. Raw code and patches bypass conversion. No default plugin change. |
+| M4.3 | 2026-12-18 | [Output trials](evidence/m4-outbound.md) | Two order-balanced pairs passed strict decoding, exact schema and semantic checks. TOON 114 vs JSON 222 output tokens, 52–53 additional prompt tokens. No invalid reports or repairs. | Keep output TOON as a report-specific experiment. Retain JSON defaults for general output. |
+| M4.4 | 2026-12-18 | [MCP controls](evidence/m4-transport.md) | All ten controls passed. Tool enablement added about 496–497 tokens. Each retrieval took one extra turn. Uniform local/MCP 2,421/5,719 total input tokens. Small 2,223/5,516. | Drop MCP from production. Keep only the two-fixture adapter and commands in the optional benchmark package. |
+| M4 exit | 2026-12-18 | [Tests](evidence/m4-tests.txt), [M2 control](evidence/m4-replay.md) and [protocol](bench/codec/README.md) | 21 Node tests and 24 plugin tests passed. 32 live M2 control runs, including four repeats and eight phase probes. Stock verified 10/10 at $0.0614 each vs pinned P1 9/10 at $0.0764. P1 failed repos twice and recovered retry on repeat. | Codec experiments used 32 separate live sessions. No broad savings claim, production dependency, plugin protocol change or release. Start M5.1. |
 
 ## Design references
 

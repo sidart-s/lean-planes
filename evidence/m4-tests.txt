@@ -1,0 +1,58 @@
+✔ passing Claude Code output has counts and log pointer (92.364ms)
+✔ deduplicate failures without dropping evidence or changing exit status (89.8841ms)
+✔ truncated, contradictory and unknown output never become a verified pass (524.0607ms)
+✔ details expand bounded output while full logs retain late failures and redact secrets (171.8475ms)
+✔ stderr failures remain visible and missing executables fail closed (140.6854ms)
+✔ a TAP failure after a passing count overrides the summary (85.9148ms)
+✔ MCP and local expose identical controlled summaries (6.6205ms)
+✔ all lossless fixtures round-trip, uncertain costs stay JSON (0.948ms)
+✔ project before pricing and bind the decision to exact data and model (3.2414ms)
+✔ preserve code and patches byte for byte and reject lossy input (1.6056ms)
+✔ do not interpret ambiguous cells or Unicode as syntax (0.3532ms)
+✔ uniform benchmark projection excludes local paths, commands, and logs (0.1596ms)
+✔ accept exact semantics and reject truncated or malformed reports (6.3094ms)
+✔ policy and task acceptance survive every template (0.8668ms)
+✔ feature acceptance distinguishes a missing helper, a broken boundary and a valid implementation (309.185ms)
+✔ review needs the actual line, failure reason and correction (30.242ms)
+✔ repeat criteria are symmetric and include boundary values (1.3087ms)
+✔ all attempts contribute cost, only distinct verified tasks count (0.702ms)
+✔ invalid code, hangs and attempts at host access never pass (1247.353ms)
+✔ warning only anticipates rapid growth and never delays the fixed threshold (0.445ms)
+✔ sum turns once per assistant message and retain unknown cache coverage (0.1754ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1349.5857
+tests\lean.test.ts:
+(pass) secrets are recognized, examples are not [1.57ms]
+(pass) destructive git and deletes are spotted [0.92ms]
+(pass) test, build and push commands need fresh reads [0.43ms]
+(pass) git status paths: renames give the new path, deletions are skipped [0.24ms]
+(pass) explorer findings without evidence are dropped or rejected [0.37ms]
+(pass) Haiku 5.5 over 100k is priced at 5x [0.39ms]
+(pass) the rules grow with the phase [0.39ms]
+(pass) the report prices a phase per passed task [0.67ms]
+(pass) fix-login grades stay in their experiment in either order [0.42ms]
+(pass) fix-login grades stay in their repository in either order [0.32ms]
+(pass) retries retain previous results and conflicting grades are unknown [0.31ms]
+(pass) legacy grades must identify a single historical run [0.25ms]
+(pass) five token categories reconcile independently with engine cost [0.40ms]
+(pass) missing usage is distinct from observed zero and never supplemented by engine totals [0.33ms]
+(pass) export and report include failed retries, ungraded work and only local merges [0.53ms]
+(pass) zero passes and incomplete coverage have separate displays and null export costs [0.35ms]
+(pass) a force-push is put to the person even when the engine allows it [57.81ms]
+(pass) an ordinary command keeps the engine verdict [28.04ms]
+(pass) decision layer helpers [0.32ms]
+(pass) the dashboard draws its four planes on every surface [52.48ms]
+(pass) a subagent is done when its report arrives, oldest first [0.41ms]
+(pass) linked worktrees and renamed branches keep an explicit task identity [0.37ms]
+(pass) a new run leaves a unique historical outcome intact [0.18ms]
+(pass) compact policy is stable and retains safety, acceptance and phase rules [0.31ms]
+
+ 24 pass
+ 0 fail
+Ran 24 tests across 1 file. [1.43s]
