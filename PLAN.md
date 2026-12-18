@@ -1,8 +1,8 @@
 # Lean Planes | Implementation plan
 
 **Current milestone · M1 — Reliable measurement**  
-**Next ticket · M1.3 — Cost coverage**  
-**Progress · 0 of 8 milestones verified · 2 of 30 tickets completed**  
+**Next ticket · M1.4 — Report and export parity**  
+**Progress · 0 of 8 milestones verified · 3 of 30 tickets completed**  
 **Baseline reviewed · 3f65d41**
 
 Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
@@ -88,7 +88,7 @@ The repository already has a single writer, reviewer and explorer roles, evidenc
 
 - [x] **M1.1** Add a failing regression beside the report test in `tests/lean.test.ts`. Use branch `fix-login` twice. P1 fails and P2 passes. Assert P1 has zero passes and P2 has one, regardless of grade order. Repeat with the same branch in two repos.
 - [x] **M1.2** Carry repository, task, experiment and attempt IDs through `types/`, `hooks/register.tsx`, `scripts/grade.ps1` and `hooks/lib.ts`. Join grades to attempts. Count a task once per experiment and include every retry's cost. Mark ambiguous legacy records unknown. Keep branch names for display.
-- [ ] **M1.3** Separate uncached input, cache writes by duration, cache reads and output. Audit price assumptions. Compare estimates with engine totals. Label missing advisor or subagent usage and never double-count it. Distinguish unknown from zero.
+- [x] **M1.3** Separate uncached input, cache writes by duration, cache reads and output. Audit price assumptions. Compare estimates with engine totals. Label missing advisor or subagent usage and never double-count it. Distinguish unknown from zero.
 - [ ] **M1.4** Verify report and export agree for retries, ungraded sessions, mixed repositories, zero passes and missing cost data. Preserve existing reports for unambiguous historical records.
 
 **Exit check** — The regression fails before the fix and passes afterward. A later run cannot rewrite an earlier result. Hand-calculated fixtures match the report and export. Save test output and one redacted report.
@@ -171,6 +171,7 @@ Compare one change at a time. Promote only when cost per verified success falls,
 | Planning | 2026-12-18 | 3f65d41 | Inspected report logic and existing tests. Grade lookup uses branch alone. | Start M1.1 |
 | M1.1 | 2026-12-18 | evidence/m1-red.txt | claude plugin test . on 3f65d41 with fix-login fixtures, 13 passed and 2 failed | Branch-only matching leaks passes and merges unrelated tasks. Join by attempt. |
 | M1.2 | 2026-12-18 | hooks/lib.ts + scripts/grade.ps1 | 17/17 plugin tests passed. Isolated Windows PowerShell grader emitted all four IDs with passing test and validation commands (fixture limits 30 files, 2000 lines). | Git common directory, task branch at start, P configuration and run UUID identify each attempt. Ambiguous historical grades stay unknown. |
+| M1.3 | 2026-12-18 | [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) and tests/lean.test.ts | 19/19 tests passed. Sonnet 5.5 per million in each category gives 2 + 10 + 2.50 + 4 + 0.10 = $18.60 vs $19 engine. | Standard API rates only. Missing usage invalidates the estimate. Engine is independent and never added. |
 
 ## Design references
 

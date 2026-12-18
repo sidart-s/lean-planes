@@ -110,7 +110,7 @@ On a small Node repo, in headless sessions loading this plugin:
 - Each session starts with its tool definitions in context (about 54k tokens in the test setup, mostly MCP servers). Fewer connected MCP servers lower every request.
 - The grader diffs the working tree against the merge base. Untracked new files aren't size-checked until they are added.
 
-- The cost figures are estimates. Advisor tokens are reported apart from a request's usage, so "Est. cost" leaves them out. Claude Code's own "Engine cost" estimate is shown beside it. The Opus/Sonnet cache-read price is assumed to be 0.1x input.
+- The estimate uses [standard Claude API rates](https://platform.claude.com/docs/en/about-claude/pricing) for exact Claude 5.5 IDs. Opus and Sonnet cache hits cost 0.05 times input. Other models, missing request usage, unknown write durations, advisor calls and detected gaps in subagent usage make the estimate incomplete. The engine estimate is independent. Neither figure measures a subscription bill.
 - Loop detection counts a command as failed when its tool result is an error. Read-before-act uses file times and is skipped outside a git repo.
 - The status line text uses `$.ui.status`, which each surface shows in its own place.
 - The phase is global (`$.store`), not per repository.

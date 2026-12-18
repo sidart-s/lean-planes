@@ -3,7 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Dash, GuardState, RunRecord, SwarmAgent } from '../types'
 import {
-  ACTS, DISCARD, FORCE_PUSH, PHASES, PLUGIN, bigRead, clock, emptyDash, kTokens, meter, pushLog, runCost, bucketKey, deleteTargets, emptyBucket, emptyGuard, emptyRun,
+  ACTS, DISCARD, FORCE_PUSH, PHASES, PLUGIN, bigRead, clock, emptyDash, kTokens, meter, pushLog, measure, splitWrites, usd, bucketKey, deleteTargets, emptyBucket, emptyGuard, emptyRun,
   gateFindings, joinPath, finishSwarm, namesSecret, normCommand, normPath, phaseNo, porcelainPaths, reportText, rulesText,
 } from './lib'
 import type { Grade } from './lib'
@@ -108,7 +108,7 @@ async function flush($: EngineInterface): Promise<RunRecord> {
   const run = await read($, runAtom)
   if (!run.id) return run
   const usage = await $.session.usage().catch(() => undefined)
-  const engineCostUsd = usage?.cost?.usd ?? run.engineCostUsd
+  const engineCostUsd = usage?.cost?.usd ?? null
   const next = await update($, runAtom, r => ({ ...r, engineCostUsd }))
   await $.store.set(`run:${run.id}`, next)
   return next
@@ -279,6 +279,8 @@ export const register: Register = (on, options) => {
       // Done is marked by agent.report: a backgrounded agent is still running here.
       if (ran.deny !== undefined || ran.isError === true) {
         await setAgent($, id, { type, description, status: 'failed', at: Date.now() }, `${type} failed`).catch(() => undefined)
+      } else {
+        await update($, runAtom, r => ({ ...r, agentCalls: (r.agentCalls ?? 0) + 1 })).catch(() => undefined)
       }
       return ran
     }
@@ -336,20 +338,23 @@ export const register: Register = (on, options) => {
       const key = usage ? bucketKey(usage.model || e.model, prompt) : ''
       await update($, runAtom, r => {
         const models = { ...r.models }
+        const writes = splitWrites(usage?.cache_creation_input_tokens ?? 0, usage?.ephemeral_1h_input_tokens)
         if (usage) {
           const b = { ...(models[key] ?? emptyBucket()) }
-          const w1h = usage.ephemeral_1h_input_tokens ?? 0
           b.requests += 1
           b.input += usage.input_tokens
           b.output += usage.output_tokens
           b.cacheRead += usage.cache_read_input_tokens
-          b.cacheWrite1h += w1h
-          b.cacheWrite5m += usage.cache_creation_input_tokens - w1h
+          b.cacheWrite1h += writes.long
+          b.cacheWrite5m += writes.short
           models[key] = b
         }
         return {
           ...r,
           models,
+          observedAgents: isMain || !usage ? r.observedAgents : [...new Set([...(r.observedAgents ?? []), String(e.agentId)])],
+          missingAgentUsage: r.missingAgentUsage || (!isMain && !usage),
+          unknownWriteTokens: (r.unknownWriteTokens ?? 0) + writes.unknown,
           steps: r.steps + 1,
           mainSteps: r.mainSteps + (isMain ? 1 : 0),
           advisorCalls: r.advisorCalls + (isMain ? advisor : 0),
@@ -477,7 +482,7 @@ export const register: Register = (on, options) => {
           <Text color={C.rules}>■ rules · in code</Text>
           <Text color={C.opus}>■ opus · advisor</Text>
         </Box>
-        <Text dimColor>{`${run.phase} · context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · est ${runCost(run).toFixed(2)} (engine ${run.engineCostUsd.toFixed(2)})`}</Text>
+        <Text dimColor>{`${run.phase} · context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · est ${usd(measure(run).estimate)} (engine ${usd(measure(run).engine)})`}</Text>
         <Box flexDirection={wide ? 'row' : 'column'} gap={2}>
           <Box borderStyle="round" borderColor={C.opus} flexDirection="column" paddingX={1} width={wide ? '34%' : undefined}>
             <Text color={C.opus} bold>OPUS · advisor</Text>
@@ -615,8 +620,8 @@ export const register: Register = (on, options) => {
       `requests ${run.steps} (main ${run.mainSteps}) · advisor calls ${run.advisorCalls} (subagents ${run.agentAdvisorCalls})`,
       `repeat failures ${run.repeatFailures} · loops blocked ${run.loopsBlocked} · read-before-act denials ${run.readDenials} · guard asks ${run.guardAsks}`,
       `explorer findings dropped ${run.rejectedFindings} · Haiku >100k requests ${run.haikuOver100k}`,
-      `engine cost estimate $${run.engineCostUsd.toFixed(2)}`,
-      ...Object.entries(run.models).map(([m, b]) => `  ${m}: ${b.requests} req · in ${b.input} · out ${b.output} · cache read ${b.cacheRead} · cache write ${b.cacheWrite5m + b.cacheWrite1h}`),
+      `engine cost estimate ${usd(measure(run).engine)}`,
+      ...Object.entries(run.models).map(([m, b]) => `  ${m}: ${b.requests} req · in ${b.input} · out ${b.output} · cache read ${b.cacheRead} · write 5m ${b.cacheWrite5m} · write 1h ${b.cacheWrite1h}`),
     ]
     return { text: lines.join('\n'), isTextDisplayOnly: true }
   })

@@ -15,7 +15,7 @@ export function emptyRun(): RunRecord {
   return {
     id: '', startedAt: 0, phase: PHASES[0], cwd: '', branch: '', steps: 0, mainSteps: 0, models: {},
     advisorConfigured: false, advisorCalls: 0, agentAdvisorCalls: 0, peakContext: 0, repeatFailures: 0,
-    loopsBlocked: 0, readDenials: 0, guardAsks: 0, rejectedFindings: 0, haikuOver100k: 0, engineCostUsd: 0,
+    loopsBlocked: 0, readDenials: 0, guardAsks: 0, rejectedFindings: 0, haikuOver100k: 0, engineCostUsd: null, agentCalls: 0, observedAgents: [],
     alerts: [], lastWarnPercent: 0,
   }
 }
@@ -29,12 +29,12 @@ export function emptyGuard(): GuardState {
 /**
  * $ per million tokens: input, output, 5-minute cache write, 1-hour cache write, cache read.
  * Claude API list prices from platform.claude.com/docs/en/about-claude/pricing, read 2026-12-18.
- * The Opus and Sonnet cache-read cells were blank in the copy read: 0.1x input is ASSUMED there.
+ * Global standard inference only. Opus/Sonnet 5.5 cache reads are 0.05x.
  * The figure is an estimate for comparing phases, never a bill.
  */
 const PRICES: Record<string, readonly [number, number, number, number, number]> = {
-  opus: [4, 20, 5, 8, 0.4],
-  sonnet: [2, 10, 2.5, 4, 0.2],
+  opus: [4, 20, 5, 8, 0.2],
+  sonnet: [2, 10, 2.5, 4, 0.1],
   haiku: [0.1, 0.5, 0.125, 0.2, 0.01],
   'haiku>100k': [0.5, 2.5, 0.625, 1, 0.05],
 }
@@ -47,19 +47,52 @@ export function family(modelKey: string): string {
   return 'other'
 }
 
-export function bucketCost(modelKey: string, b: Bucket): number {
+export function bucketCost(modelKey: string, b: Bucket): number | null {
+  if (!/^claude-(?:sonnet-5-5|opus-5-5|haiku-5-5(?:>100k)?)$/i.test(modelKey)) return null
   const p = PRICES[family(modelKey)]
-  if (!p) return 0
+  if (!p || !tokenFields.every(k => Number.isSafeInteger(b[k]) && b[k] >= 0)) return null
   return (b.input * p[0] + b.output * p[1] + b.cacheWrite5m * p[2] + b.cacheWrite1h * p[3] + b.cacheRead * p[4]) / 1e6
 }
 
-export function runCost(run: RunRecord): number {
-  return Object.entries(run.models).reduce((sum, [k, b]) => sum + bucketCost(k, b), 0)
+const tokenFields = ['input', 'output', 'cacheRead', 'cacheWrite5m', 'cacheWrite1h'] as const
+
+export function measure(run: RunRecord) {
+  const gaps = new Set<string>()
+  const tokens = emptyBucket()
+  let subtotal = 0
+  for (const [key, b] of Object.entries(run.models)) {
+    const price = bucketCost(key, b)
+    if (price === null) gaps.add('unpriced or invalid bucket')
+    else subtotal += price
+    for (const field of tokenFields) tokens[field] += b[field]
+    tokens.requests += b.requests
+  }
+  if (!tokens.requests || tokens.requests !== run.steps) gaps.add('request usage')
+  if (run.advisorCalls || run.agentAdvisorCalls) gaps.add('advisor')
+  if (run.missingAgentUsage || (run.agentCalls ?? 0) > (run.observedAgents?.length ?? 0)) gaps.add('subagent')
+  if (run.unknownWriteTokens) gaps.add('cache duration')
+  const estimate = gaps.size ? null : subtotal
+  const value = run.engineCostUsd
+  // Before attempt IDs, zero was also the sentinel for absent engine telemetry.
+  const engine = typeof value === 'number' && Number.isFinite(value) && value >= 0 &&
+    (value !== 0 || run.attemptId) ? value : null
+  const delta = engine === null || estimate === null ? null : engine - estimate
+  return { tokens, unknownWriteTokens: run.unknownWriteTokens ?? 0, estimate, engine, delta, gaps: [...gaps] }
+}
+
+function total(values: (number | null)[]) {
+  return values.some(v => v === null) ? null : values.reduce<number>((s, v) => s + v!, 0)
 }
 
 /** Haiku 5.5 bills a request whose prompt is over 100,000 tokens at 5x. */
 export function bucketKey(model: string, promptTokens: number): string {
   return /haiku-5-5/i.test(model) && promptTokens > 100_000 ? `${model}>100k` : model
+}
+
+export function splitWrites(created: number, hour?: number | null) {
+  if (hour == null || hour < 0 || hour > created)
+    return { short: 0, long: 0, unknown: created }
+  return { short: created - hour, long: hour, unknown: 0 }
 }
 
 export function emptyBucket(): Bucket {
@@ -226,7 +259,7 @@ export function p90(xs: number[]): number {
   return s[Math.min(s.length - 1, Math.floor(0.9 * (s.length - 1)))] ?? 0
 }
 
-const usd = (n: number) => `$${n.toFixed(2)}`
+export const usd = (n: number | null) => n === null ? "unknown" : `$${n.toFixed(2)}`
 const k = (n: number) => `${Math.round(n / 1000)}k`
 
 export function reportText(runs: RunRecord[], grades: Grade[], merged: Set<string>, currentRepo = ""): string {
@@ -259,16 +292,17 @@ export function reportText(runs: RunRecord[], grades: Grade[], merged: Set<strin
     const passed = groups.filter(group => group.some(r => status.get(r) === 'passed')).length
     const mergedN = groups.filter(group => group.some(r =>
       repoKey(r.repoId ?? r.cwd) === repoKey(currentRepo) && merged.has(r.branch))).length
-    const cost = rs.reduce((s, r) => s + runCost(r), 0)
-    const engine = rs.reduce((s, r) => s + (r.engineCostUsd || 0), 0)
-    const per = (n: number) => (n ? usd(cost / n) : 'n/a')
+    const costs = rs.map(measure)
+    const cost = total(costs.map(m => m.estimate))
+    const engine = total(costs.map(m => m.engine))
+    const per = (n: number) => n ? usd(cost === null ? null : cost / n) : 'n/a'
     const t = Math.max(1, tasks.size)
     out.push(
       `| ${phase} | ${rs.length} | ${tasks.size} | ${passed} | ${mergedN} | ${usd(cost)} | ${usd(engine)} | ${per(passed)} | ${per(mergedN)} | ${(rs.reduce((s, r) => s + r.advisorCalls, 0) / t).toFixed(1)} | ${(rs.reduce((s, r) => s + r.repeatFailures, 0) / t).toFixed(1)} | ${k(p90(rs.map(r => r.peakContext)))} | ${rs.reduce((s, r) => s + r.haikuOver100k, 0)} |`,
     )
     const fam: Record<string, number> = {}
-    for (const r of rs) for (const [m, b] of Object.entries(r.models)) fam[family(m)] = (fam[family(m)] ?? 0) + bucketCost(m, b)
-    splits.push(`${phase}: ${Object.entries(fam).map(([f, c]) => `${f} ${cost ? Math.round((100 * c) / cost) : 0}%`).join(', ')}`)
+    for (const r of rs) for (const [m, b] of Object.entries(r.models)) fam[family(m)] = (fam[family(m)] ?? 0) + (bucketCost(m, b) ?? 0)
+    if (cost !== null) splits.push(`${phase}: ${Object.entries(fam).map(([f, c]) => `${f} ${cost ? Math.round((100 * c) / cost) : 0}%`).join(', ')}`)
   }
   return [
     ...out,
@@ -277,6 +311,10 @@ export function reportText(runs: RunRecord[], grades: Grade[], merged: Set<strin
     ...runs.map((r, i) => `- ${r.experimentId || r.phase} · ${r.branch} · ${r.attemptId || r.id} · ${results[i]}`),
     ...splits.map(s => `- ${s}`),
     '',
+    ...runs.map(r => {
+      const { gaps, delta } = measure(r)
+      return `- ${r.id} · engine minus estimate ${usd(delta)} · missing ${gaps.join(', ') || 'none'}`
+    }),
     'Est. cost is priced from logged tokens and leaves out advisor tokens (a request reports them apart). Engine cost is Claude Code\'s own estimate and may include them. Both are estimates, not bills.',
     'Tasks count once per repository and experiment. Merged shows current repository state.',
   ].join('\n')

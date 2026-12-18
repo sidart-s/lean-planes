@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import {
-  ACTS, DISCARD, FORCE_PUSH, bigRead, bucketCost, bucketKey, meter, outcomes, deleteTargets, emptyBucket, emptyRun, gateFindings,
+  ACTS, DISCARD, FORCE_PUSH, bigRead, bucketCost, bucketKey, meter, measure, splitWrites, outcomes, deleteTargets, emptyBucket, emptyRun, gateFindings,
   emptyDash, finishSwarm, namesSecret, phaseNo, porcelainPaths, reportText, rulesText,
 } from '../hooks/lib'
 
@@ -55,8 +55,8 @@ test('Haiku 5.5 over 100k is priced at 5x', async () => {
   expect(bucketKey('claude-haiku-5-5', 90_000)).toBe('claude-haiku-5-5')
   expect(bucketKey('claude-sonnet-5-5', 300_000)).toBe('claude-sonnet-5-5')
   const b = { ...emptyBucket(), input: 1_000_000 }
-  expect(bucketCost('claude-haiku-5-5>100k', b)).toBe(5 * bucketCost('claude-haiku-5-5', b))
-  expect(bucketCost('claude-opus-5-5', b)).toBe(2 * bucketCost('claude-sonnet-5-5', b))
+  expect(bucketCost('claude-haiku-5-5>100k', b)).toBe(5 * bucketCost('claude-haiku-5-5', b)!)
+  expect(bucketCost('claude-opus-5-5', b)).toBe(2 * bucketCost('claude-sonnet-5-5', b)!)
 })
 
 test('the rules grow with the phase', async () => {
@@ -70,7 +70,7 @@ test('the rules grow with the phase', async () => {
 })
 
 test('the report prices a phase per passed task', async () => {
-  const run = { ...emptyRun(), id: 'a', phase: 'P1-baseline', branch: 't-001', steps: 1, models: { 'claude-sonnet-5-5': { ...emptyBucket(), input: 1_000_000 } } }
+  const run = { ...emptyRun(), id: 'a', phase: 'P1-baseline', branch: 't-001', steps: 1, models: { 'claude-sonnet-5-5': { ...emptyBucket(), requests: 1, input: 1_000_000 } } }
   const text = reportText([run], [{ branch: 't-001', pass: true }], new Set(['t-001']))
   expect(text.includes('| P1-baseline | 1 | 1 | 1 | 1 | $2.00 |')).toBe(true)
 })
@@ -120,6 +120,39 @@ test('legacy grades must identify a single historical run', async () => {
   expect(outcomes([a, b], [{ ...grade, repo: '/a' }]).join()).toBe('passed,ungraded')
   expect(outcomes([a, { ...a, phase: 'P2-advisor' }], [grade]).join()).toBe('unknown,unknown')
   expect(outcomes([login], [grade])[0]).toBe('ungraded')
+})
+
+const priced = { ...login, mainSteps: 1, engineCostUsd: 19,
+  models: { 'claude-sonnet-5-5': { requests: 1, input: 1e6, output: 1e6,
+    cacheWrite5m: 1e6, cacheWrite1h: 1e6, cacheRead: 1e6 } } }
+
+test('five token categories reconcile independently with engine cost', async () => {
+  const writes = splitWrites(500, 125)
+  expect(writes.short).toBe(375)
+  expect(writes.long).toBe(125)
+  expect(splitWrites(500).unknown).toBe(500)
+  expect(measure({ ...priced, unknownWriteTokens: 500 }).estimate).toBe(null)
+  expect(measure({ ...priced, agentCalls: 1, observedAgents: ['worker'], mainSteps: 0 }).estimate).toBe(18.6)
+  const m = measure(priced)
+  expect(m.estimate).toBe(18.6)
+  expect(m.engine).toBe(19)
+  expect(m.delta?.toFixed(2)).toBe('0.40')
+  expect(bucketCost('claude-opus-5-5', { ...emptyBucket(), cacheRead: 1e6 })).toBe(0.2)
+  expect(bucketCost('claude-sonnet-unknown', emptyBucket())).toBe(null)
+  expect(bucketKey('claude-haiku-5-5', 100000)).toBe('claude-haiku-5-5')
+})
+
+test('missing usage is distinct from observed zero and never supplemented by engine totals', async () => {
+  expect(measure(login).estimate).toBe(null)
+  expect(measure(login).engine).toBe(null)
+  const zero = { ...priced, engineCostUsd: 0, models: { 'claude-sonnet-5-5': { ...emptyBucket(), requests: 1 } } }
+  expect(measure(zero).estimate).toBe(0)
+  expect(measure(zero).engine).toBe(0)
+  expect(measure({ ...priced, advisorCalls: 1 }).estimate).toBe(null)
+  expect(measure({ ...priced, agentAdvisorCalls: 1 }).gaps.includes('advisor')).toBe(true)
+  expect(measure({ ...priced, agentCalls: 1 }).gaps.includes('subagent')).toBe(true)
+  expect(measure({ ...priced, steps: 2 }).estimate).toBe(null)
+  expect(measure({ ...priced, models: { other: emptyBucket() } }).estimate).toBe(null)
 })
 
 test('a force-push is put to the person even when the engine allows it', async ($, on) => {

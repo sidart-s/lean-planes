@@ -36,7 +36,11 @@ export type RunRecord = Partial<Identity> & {
   guardAsks: number
   rejectedFindings: number
   haikuOver100k: number
-  engineCostUsd: number
+  engineCostUsd: number | null
+  agentCalls?: number
+  observedAgents?: string[]
+  missingAgentUsage?: boolean
+  unknownWriteTokens?: number
   alerts: string[]
   lastWarnPercent: number
 }
