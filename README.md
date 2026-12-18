@@ -12,6 +12,8 @@ It also measures every phase, so you keep only what lowers **cost per passed (or
 
 ## Install
 
+Full setup guide for a new laptop (prerequisites, Windows/macOS/Linux, desktop app, settings, troubleshooting): [INSTALL.md](INSTALL.md).
+
 At the prompt of a Claude Code terminal session:
 
 `/plugin install lean-planes --marketplace sidart-s/lean-planes`

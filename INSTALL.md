@@ -1,0 +1,130 @@
+# Installing lean-planes on a new laptop
+
+lean-planes is a Claude Code plugin. It is installed per user, from the public GitHub marketplace `sidart-s/lean-planes`. Setup takes about five minutes.
+
+## 1. Before you start
+
+| You need | Check with | Notes |
+|---|---|---|
+| Claude Code 2.1.293 or later | `claude --version` | Update with `claude update`. Tested on 2.1.352. |
+| Signed in to Claude Code | `claude` opens without asking you to log in | Use your enterprise account. |
+| Git | `git --version` | Claude Code clones the marketplace with git. |
+| Access to github.com | open https://github.com/sidart-s/lean-planes | The repository is public: no GitHub account or key needed. |
+| (Optional) PowerShell | `powershell` on Windows, `pwsh` on macOS/Linux | Only for the grader script, see section 6. |
+
+**Company policy.** If your organization restricts plugins or marketplaces, the install in step 2 is refused. Ask your Claude admin to allow the marketplace `sidart-s/lean-planes`, or to add it for everyone (section 8).
+
+## 2. Install
+
+Pick one way. All three install the same plugin at the **user** scope, so it loads in every session on this laptop.
+
+**A. From a terminal (Windows, macOS, Linux)**
+
+```
+claude plugin install lean-planes --marketplace sidart-s/lean-planes
+```
+
+Answer `y` to add the marketplace, then choose the **user** scope.
+
+If your Claude Code version does not accept `--marketplace`, use the two-step form:
+
+```
+claude plugin marketplace add sidart-s/lean-planes
+claude plugin install lean-planes@lean-planes
+```
+
+**B. Inside a Claude Code terminal session**
+
+```
+/plugin install lean-planes --marketplace sidart-s/lean-planes
+```
+
+**C. In the Claude desktop app (Code tab)**
+
+Click **+** next to the prompt box → **Plugins** → **Add marketplace** → enter `sidart-s/lean-planes` → **Add plugin** → lean-planes.
+
+After installing, start a **new** session (or restart the app) so the plugin loads.
+
+## 3. Check that it works
+
+In a new session:
+
+1. The **lean-planes dashboard** pane opens by itself beside the chat.
+2. Type `/lean status`. The reply starts with `lean-planes · P1-baseline`.
+3. After your first message, a status row appears above the prompt: `haiku [idle] subagents [0/0] opus [...] rules [0 acted]`.
+
+You may see a notice that some settings are not set and a hint to run `/plugin configure`. The defaults work; you can ignore it.
+
+## 4. Turn on the advisor (Opus)
+
+The advisor plane is off until you enable it. In any session:
+
+```
+/advisor opus
+```
+
+This saves `advisorModel` to your user settings. The advisor needs the Anthropic API, Claude Platform on AWS, or Claude Models on Google Cloud (Anthropic managed). It does not work on Amazon Bedrock, Google Cloud's Agent Platform or Microsoft Foundry, or when `DISABLE_TELEMETRY` is set.
+
+Then set the phase for your next session with `/lean phase P2` (see the README's rollout section).
+
+## 5. Settings (optional)
+
+Run `/plugin configure lean-planes@lean-planes`, or set them under `pluginConfigs` in `~/.claude/settings.json`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `openPaneOnStart` | true | Open the dashboard when a session starts |
+| `contextBudgetTokens` | 200000 | Context % is measured against this |
+| `warnPercent` | 45 | Ask for a STATE.md handoff at this share |
+| `loopLimit` | 3 | Block a command after this many failures in a row |
+| `advisorSilentSteps` | 20 | Alert if the advisor has not fired after this many requests |
+| `bigReadBytes` | 120000 | Redirect whole-file reads larger than this |
+| `mergeBase` | origin/main | Branch `/lean report` checks merges against |
+
+## 6. The grader script
+
+`scripts/grade.ps1` checks a bug-fix branch (reproducer passes, suite passes, no new skips, small diff). Find the installed copy with `claude plugin list`, or in `~/.claude/plugins/cache/lean-planes/lean-planes/<version>/scripts/grade.ps1`.
+
+**Windows:**
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File "<path>\grade.ps1" -Target "<reproducer test command>" -Suite "<suite command>" -Base origin/main
+```
+
+**macOS and Linux:** the grader currently runs commands through `cmd /c`, so it works on Windows only. Everything else in the plugin works on all three systems.
+
+## 7. Updating and removing
+
+```
+claude plugin marketplace update lean-planes
+claude plugin update lean-planes@lean-planes
+```
+
+Then restart Claude Code. To remove it:
+
+```
+claude plugin uninstall lean-planes@lean-planes
+claude plugin marketplace remove lean-planes
+```
+
+Your recorded runs stay in Claude Code's plugin store; run `/lean reset` before uninstalling if you want them gone. Grades live in `~/.claude/lean-planes/grades.jsonl`.
+
+## 8. For admins: make it available to everyone
+
+Add the marketplace to your organization's managed settings so it appears in every member's `/plugin` search, and optionally enable the plugin for everyone. The exact keys are in the Claude Code settings documentation (look for known marketplaces and enabled plugins in managed settings); use `sidart-s/lean-planes` as the GitHub source and `lean-planes@lean-planes` as the plugin.
+
+## 9. Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `/lean` is not recognized | Start a new session, or run `/reload-plugins`. Check `claude plugin list` shows lean-planes enabled. |
+| Dashboard does not open | Check `openPaneOnStart` is true; open it with `/lean pane`. A very narrow window may have no room for a pane. |
+| Install refused / marketplace not allowed | Your organization's policy blocks it: ask your admin (section 8). |
+| `Marketplace file not found` | Check the address is exactly `sidart-s/lean-planes` and github.com is reachable from your network. |
+| Advisor never fires | Run `/advisor` to see its state. The dashboard alerts if it stays silent. See section 4 for provider limits. |
+| A command you expected to run is refused | Read the reason: lean-planes guards ask before secrets files, force-push, `reset --hard` and deleting pre-existing files, and want changed files read before tests. |
+| See what the plugin is doing | Start Claude Code with `claude --debug`; plugin lines start with `lean-planes:`. |
+
+## What the plugin stores
+
+Nothing leaves your machine. Per-session numbers go to Claude Code's local plugin store (`/lean export` writes them to `~/.claude/lean-planes/runs.json`), and grades to `~/.claude/lean-planes/grades.jsonl`. It reads no secrets and sends nothing to any service.
