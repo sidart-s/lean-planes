@@ -1,8 +1,8 @@
 # Lean Planes | Implementation plan
 
-**Current milestone · M2 — Replay benchmark and observability**<br>
-**Next ticket · M2.1 — Historical replay**<br>
-**Progress · 1 of 8 milestones verified · 4 of 30 tickets completed**<br>
+**Current milestone · M3 — Prompt, context and cache efficiency**<br>
+**Next ticket · M3.1 — Profile startup context**<br>
+**Progress · 2 of 8 milestones verified · 7 of 30 tickets completed**<br>
 **Baseline reviewed · 3f65d41**
 
 Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
@@ -70,8 +70,8 @@ M1–M8 track development. The existing `/lean phase P1` through `P4` commands s
 | Milestone | State | Deliverable | Decision |
 |---|---|---|---|
 | M1 | Verified | Trustworthy task report | Can we compare runs? |
-| M2 | Current · ready to start | Replay benchmark | What costs the most? |
-| M3 | Planned | Prompt and context controls | What can we omit? |
+| M2 | Verified | Replay benchmark | What costs the most? |
+| M3 | Current · ready to start | Prompt and context controls | What can we omit? |
 | M4 | Planned | Lean Codec experiment | When does TOON pay off? |
 | M5 | Planned | Adaptive routing and retries | When is extra reasoning worth it? |
 | M6 | Planned | Executable tickets and verification | Can we trust a passing result? |
@@ -95,11 +95,11 @@ The repository already has a single writer, reviewer and explorer roles, evidenc
 
 ## M2 — Replay benchmark and observability
 
-- [ ] **M2.1** Start with one historical bug and its parent commit. Store the request, setup, allowed files and independent acceptance checks. Keep the reference fix out of model context. Expand to ten cases covering different repositories or subsystems.
-- [ ] **M2.2** Replay stock Claude Code and Lean P1 on identical snapshots. Pin model, effort, tools, permissions and budget. Record cache conditions, elapsed time, retries, test outcomes and cost coverage. Repeat noisy cases.
-- [ ] **M2.3** Add one-variable comparisons for P2–P4 where applicable. Attribute waste to exploration, repeated reads, tool output, retries and review where measurable. Label approximations.
+- [x] **M2.1** Start with one historical bug and its parent commit. Store the request, setup, allowed files and independent acceptance checks. Keep the reference fix out of model context. Expand to ten cases covering different repositories or subsystems.
+- [x] **M2.2** Replay stock Claude Code and Lean P1 on identical snapshots. Pin model, effort, tools, permissions and budget. Record cache conditions, elapsed time, retries, test outcomes and cost coverage. Repeat noisy cases.
+- [x] **M2.3** Add one-variable comparisons for P2–P4 where applicable. Attribute waste to exploration, repeated reads, tool output, retries and review where measurable. Label approximations.
 
-**Exit check** — Another contributor can reproduce one case from a clean checkout. Publish a paired baseline table for ten cases, including failures and ungraded runs. Select the first optimization from measured waste.
+**Exit check passed** — Another contributor can reproduce one case from a clean checkout. Publish a paired baseline table for ten cases, including failures and ungraded runs. Select the first optimization from measured waste.
 
 ## M3 — Prompt, context and cache efficiency
 
@@ -173,6 +173,9 @@ Compare one change at a time. Promote only when cost per verified success falls,
 | M1.2 | 2026-12-18 | hooks/lib.ts + scripts/grade.ps1 | 17/17 plugin tests passed. Isolated Windows PowerShell grader emitted all four IDs with passing test and validation commands (fixture limits 30 files, 2000 lines). | Git common directory, task branch at start, P configuration and run UUID identify each attempt. Ambiguous historical grades stay unknown. |
 | M1.3 | 2026-12-18 | [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) and tests/lean.test.ts | 19/19 tests passed. Sonnet 5.5 per million in each category gives 2 + 10 + 2.50 + 4 + 0.10 = $18.60 vs $19 engine. | Standard API rates only. Missing usage invalidates the estimate. Engine is independent and never added. |
 | M1.4 | 2026-12-18 | [Green suite](evidence/m1-green.txt) and [redacted fixture](evidence/m1-report.md) | Claude Code 2.1.337, `claude plugin test .` 23 passed, 0 failed. `claude plugin validate .` exited 0 with marketplace description and icon warnings. Isolated grader confirmed task override. | Shared report and JSON summary agree on three attempts, two tasks and one pass. 3 × $18.60 = $55.80 vs $57 engine. No live billing or savings claim. Start M2.1. |
+| M2.1 | 2026-12-18 | [Checks](evidence/m2-checks.txt) | `node bench/verify.mjs selftest` reproduced 10 failures and 10 reference passes. Fresh local clone plus harness reproduced phase on bab8beb and ec119d5. | Seven historical checks and three seeded regressions. Materialize only hooks/lib.ts as lib.ts without type import. Independent checks stay outside. |
+| M2.2 | 2026-12-18 | [Paired table](evidence/m2-results.md) and [observations](evidence/m2-runs.jsonl) | 20 first runs and two reverse-order repeats passed. All 22 have cost telemetry. Including repeats, stock cost $0.5711 and P1 $0.6230 for ten verified cases each. | No improvement established. Compare runtime configurations before selecting M3 target. |
+| M2.3 | 2026-12-18 | [Phase probes and cost attribution](evidence/m2-results.md) · [Protocol](bench/README.md) | Eight additional live runs passed on two tasks. Restricted tools isolate phase instructions and a separate P4 model change. Live advisor, delegated search and parallel execution remain unmeasured. 23 plugin tests and 3 harness tests passed. | M3.1 should measure startup rules and tool definitions first. P1 added 14,494 one-hour write tokens across ten first runs, about $0.058 at list price. Cache state varied. Test a shorter stable prefix before changing defaults. |
 
 ## Design references
 
