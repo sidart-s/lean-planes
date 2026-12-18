@@ -2,3 +2,4 @@ evidence/m2-results.md text eol=lf
 evidence/m3-*.md text eol=lf
 evidence/m4-*.md text eol=lf
 evidence/m5-*.md text eol=lf
+scripts/codex-review.sh text eol=lf
