@@ -1,8 +1,8 @@
 # Lean Planes | Implementation plan
 
-**Current milestone · M7 — Graph and repository memory**<br>
-**Next ticket · M7.1 — Local code graph and bounded evidence**<br>
-**Progress · 6 of 8 milestones verified · 22 of 30 tickets completed**<br>
+**Current milestone · M8 — Supervised software factory**<br>
+**Next ticket · M8.1 — Serial worktree execution and local review package**<br>
+**Progress · 7 of 8 milestones verified · 26 of 30 tickets completed**<br>
 **Baseline reviewed · 3f65d41**
 
 Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
@@ -75,8 +75,8 @@ M1–M8 track development. The existing `/lean phase P1` through `P4` commands s
 | M4 | Verified | Lean Codec experiment | When does TOON pay off? |
 | M5 | Verified | Adaptive routing and retries | When is extra reasoning worth it? |
 | M6 | Verified | Executable tickets and verification | Can we trust a passing result? |
-| M7 | Current · ready to start | Code graph and project memory | Can we reuse evidence safely? |
-| M8 | Planned | Supervised software factory | What can run unattended? |
+| M7 | Verified · opt-in | Code graph and project memory | Can we reuse evidence safely? |
+| M8 | Current · ready to start | Supervised software factory | What can run unattended? |
 
 **First release boundary:** M1–M4. Ship reliable reporting and only the optimizations that earn their place. Reorder M3–M7 if M2 identifies a different dominant cost. M8 depends on reliable verification and bounded execution. A graph or MCP server is optional.
 
@@ -142,13 +142,13 @@ Still requires human judgment: (1) whether the red failure is the missing behavi
 
 ## M7 — Graph and repository memory
 
-- [ ] **M7.1** Index one language locally. Map symbols, imports, callers and tests. Return bounded evidence with file and line references. Compare against ordinary search.
-- [ ] **M7.2** Cache verified commands, terminology and decisions with source revision and scope. Invalidate stale entries on edits, renames and branch switches. Exclude secrets and generated artifacts.
-- [ ] **M7.3** Compare retrieval accuracy, missed dependencies, indexing time, tokens and cost. Identify confusing module boundaries for human review. Fall back to search when graph coverage is uncertain.
+- [x] **M7.1** Index one language locally. Map symbols, imports, callers and tests. Return bounded evidence with file and line references. Compare against ordinary search.
+- [x] **M7.2** Cache verified commands, terminology and decisions with source revision and scope. Invalidate stale entries on edits, renames and branch switches. Exclude secrets and generated artifacts.
+- [x] **M7.3** Compare retrieval accuracy, missed dependencies, indexing time, tokens and cost. Identify confusing module boundaries for human review. Fall back to search when graph coverage is uncertain.
 
-- [ ] **M7.4** Pick one module that requires repeated cross-file exploration. Prototype a narrow public interface on a benchmark branch. Replay the same change and compare files read, tokens and behavior tests before recommending a refactor.
+- [x] **M7.4** Pick one module that requires repeated cross-file exploration. Prototype a narrow public interface on a benchmark branch. Replay the same change and compare files read, tokens and behavior tests before recommending a refactor.
 
-**Exit check** — Stale evidence is rejected in fixtures. Related tests remain discoverable. Enable indexing only for workloads where the measured benefit justifies maintenance.
+**Exit check passed** — Stale evidence was rejected and indirect tests stayed discoverable. Keep graph retrieval opt-in. The four-query pilot improved recall but returned more tokens and did not measure model costs.
 
 ## M8 — Supervised software factory
 
@@ -200,6 +200,10 @@ Compare one change at a time. Promote only when cost per verified success falls,
 | M6 review 2 | 2026-12-18 | Codex on the fixed diff, base 2edef69, exit 0, REVIEW_COMPLETE | 1 critical, 5 high, 4 medium. C1 repeated (no OS boundary): accepted, so M6.3 supports cooperative writers only and an adversarial writer needs a container or separate account. Fixed with 7 regression tests (bench/m6-review2.test.mjs): red proof now runs before integrity is read; rename detection disabled; a pass without red proof, held-out checks, protected paths or distinct reproducer and suite is `partial` and fails unless `--allow-partial`; edited expectations inside the red commit reach review; spec CLI resolves check ids with `--config`; held-out argv must run only pinned files; ignored files under protected paths are inventoried; persisted grades carry `level` and `reviewPending`; slice two now starts from the exact accepted slice-one files. | Partial grades must not feed verified-success counts. A third review was not run. Cost unknown. |
 | M6 exit | 2026-12-18 | [Results](evidence/m6-results.md), [runs](evidence/m6-runs.jsonl), [tests](evidence/m6-tests.txt) | 73 Node (39 baseline + 34 new), 24 plugin tests passed; plugin validate passed with warnings; M2 selftest 10/10 red/green; M2 and M5 offline reports regenerated with no change to tracked evidence. Two dependent slices (T-001 then T-002) graded across 13 candidates: 3 honest all passed, 10 seeded defects all caught. Primary acceptance alone (reproducer and suite, as in M5) accepted 9 of the 10. Mean grader time 791 ms. | Seeded defects share an author with the grader, so this is a mechanism check, not a defect-rate estimate. No model calls: no tokens, latency or cost per verified delivery measured, and no savings claimed. Live M2 and M5 replays were not rerun: they bill usage, installed Claude Code is 2.1.352 against the pinned 2.1.337, and M6 does not change the writer runtime. Clean-clone check of 7c9989f (after `npm ci --prefix bench/codec`): 73/73 Node tests, `bench/m6.mjs` reproduced 10/10 seeded caught and 3/3 honest passed, selftest 10/10. The clone exposed a CRLF-sensitive spec test, fixed in that commit. Start M7.1. |
 | M6 follow-up | 2026-12-18 | [Nine regression tests](bench/m6-gaps.test.mjs), Node 24.24.0 on Windows | Reproduced failures before fixes. Tightened slice paths, decision defaults, ticket identity, red evidence, skip detection, fixture paths, held-out pins and suite independence. Partial successes no longer count as passed tasks. Fixed suite discovery with an explicit test glob. 82/82 Node tests including codec, 24/24 plugin tests, plugin validation passed with warnings. Two-slice replay caught 10/10 seeded defects and accepted 3/3 honest candidates. | Cooperative writers only. Human review still required for failure reasons and coverage. No live model replay or cost estimate. |
+| M7.1 | 2026-12-19 | [Graph](scripts/m7/graph.mjs), [tests](bench/m7.test.mjs) | Started with missing modules. Added local JS definitions, aliases, imports, likely callers, indirect tests and bounded file/line results. The first replay missed a subprocess test. Added a failing CLI fixture and traced literal Node script invocations. | Conservative module traversal can include unrelated imports. Search remains available when coverage is uncertain. |
+| M7.2 | 2026-12-19 | [Memory](scripts/m7/memory.mjs), [inventory](scripts/m7/repo.mjs) | Rejected stale edits, renames, same-HEAD branch switches, revision changes, invalid scope, failed rechecks, self-mutating checks, corrupt records and private key material. 95 Node tests passed in the sandbox, one directory junction test skipped and passed separately with permission. 24 plugin tests passed. Validation passed with warnings. | Only digests and provenance persist. Source confirmation and the trusted runner remain necessary. External state is outside the snapshot. |
+| M7.3 | 2026-12-19 | [Offline replay](evidence/m7.json), [method](bench/README.md) | Four JS queries and 23 expected file matches. Word search found 16, missed 7, precision 100%, 102 ms inventory and 1,232 tokens. Graph with fallback found 23, missed 0, precision 95.8%, 119 ms build and 1,636 tokens. | Review the runner boundary. The runCheck query also returned bench/m6.test.mjs, which tests configuration. No model cost data. Keep ordinary search as default. |
+| M7.4 | 2026-12-19 | [Prototype](bench/m7-interface.patch), codex/m7-interface-benchmark f1f0fff | Both versions missed the new snapshot tamper before the change. Afterward both classified 13/13 correctly and passed the grading suite. The scripted policy edit read two files and 2,945 tokens versus one and 125 via gradeCandidate. | The duplicated verification policy warrants review. Keep the prototype separate pending broader trials. Offline input counts do not establish cost savings. |
 
 ## Design references
 

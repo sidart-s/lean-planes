@@ -164,3 +164,23 @@ node scripts/grade.mjs --config /outside/the/repo/runner.json --base <ref> --red
 ```
 
 Tickets name check ids, never commands. `runner.json` (version 1) maps each id to an argv array and timeout, runs without a shell and with a reduced environment, and is refused if it sits inside the working tree. Held-out checks set `heldout: true`, live in `heldoutDir` outside the tree, are pinned by sha256, and report only pass or fail so a failure cannot leak the scenario. The grader exits 0 on pass, 1 on fail and 2 on a configuration error. Review items (an edited expectation, no held-out scenarios) are printed but never decide the grade: they need a person. A sample configuration and feature are in `bench/m6/` and are exercised by `node bench/m6.mjs`.
+
+### Optional local JavaScript evidence and project memory
+
+Use Node 24 and Git. Install the pinned parser and benchmark tokenizer once with `npm ci --prefix scripts/m7 --ignore-scripts` in Lean Planes. From the target Git worktree root, replace `<plugin>` with the absolute Lean Planes path.
+
+```sh
+node <plugin>/scripts/m7/cli.mjs search sum 12
+node <plugin>/scripts/m7/cli.mjs graph sum 12
+node <plugin>/scripts/m7/cli.mjs remember term budget SPEC.md 5 --verified
+node <plugin>/scripts/m7/cli.mjs recall term budget SPEC.md 5
+node <plugin>/scripts/m7/cli.mjs remember decision refunds SPEC.md 8 --verified
+node <plugin>/scripts/m7/cli.mjs remember command suite src/budget.mjs ../trusted/runner.json
+node <plugin>/scripts/m7/cli.mjs recall command suite src/budget.mjs ../trusted/runner.json
+```
+
+Use ordinary search by default. Request the graph for JavaScript impact analysis when indirect tests matter. It parses top-level declarations, local module imports, re-exports and likely call sites without loading project code. A test that invokes a literal Node script can also appear. Results include repository-relative paths, one-based lines, a truncation flag and at most 24 hits by default (1–100). Check the source before editing. An import or dependent marks possible impact. Shadowing, runtime dispatch, package resolution, other languages and computed paths can produce misses or unrelated results. Uncertain coverage adds literal word search over eligible JS sources and labels the result `fallback`. Use repository-wide search for other languages and omitted files. Missing parser support still permits word search. No hooks, background indexing or automatic routing changes are enabled.
+
+Use `--verified` only after confirming the exact non-sensitive term or decision line. Remembering a command **executes** a visible check from an external trusted M6 configuration. Recall never executes it. A hit returns the check ID and provenance. Rerun checks for current acceptance. Exit 1 with JSON null means a miss. Exit 2 indicates an invalid request or verification failure.
+
+Records live in the worktree Git metadata directory as `lean-m7-*.json`. They hold revision, line and digests. Values are reconstructed from current evidence. Branch, revision, source or scope mismatches invalidate a record. Commands also bind the check and eligible worktree contents. External services, environment variables and excluded inputs can change independently. The inventory uses tracked and non-ignored untracked files, excluding known secret paths, generated output, held-out directories, links, binary data and files above 1 MiB. Secret detection is heuristic. Keep private material outside project sources and never confirm a sensitive line.

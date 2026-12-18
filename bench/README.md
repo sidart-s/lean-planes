@@ -100,3 +100,17 @@ node bench/m6.mjs          # add --save only to rewrite evidence/m6-runs.jsonl a
 ```
 
 Both are deterministic and make no model calls. A budget tracker is built as two dependent slices (T-001, then T-002). Thirteen candidates, three honest and ten seeded with a regression, weakened tests, a superficial implementation or fixture tampering, are laid over a red commit in a throwaway Git repository and graded. The trusted configuration and held-out files are generated outside that repository. Compare the grader with primary acceptance alone (reproducer and suite), which is what the M5 loop used. Overhead is grader wall-clock. The defects share an author with the grader, so treat the catch rate as a mechanism check, not a defect-rate estimate. Needs Git and Node 24 or later.
+
+## M7 local retrieval and interface replay
+
+Use a full clone containing `6eb951c`. Install dependencies with `npm ci --prefix scripts/m7 --ignore-scripts`. For the full Node suite also run `npm ci --prefix bench/codec --ignore-scripts`.
+
+```sh
+node --test bench/m7.test.mjs
+node scripts/m7/replay.mjs --retrieval-only
+node scripts/m7/replay.mjs --save
+```
+
+The full replay writes [measurements](../evidence/m7.json). The four queries use a fixed subset of the M6 tree, hand-labeled expected file sets, the same inventory and a 24-hit limit. Precision and recall count distinct (query, file) pairs. Build timing includes inventory. Query timing includes the freshness check. The graph arm includes fallback. Results are a pilot on one repository, with no model calls. Tokens measure serialized evidence with cl100k_base. Provider billing and cost per verified task are unknown.
+
+The interface arm reconstructs the [prototype](m7-interface.patch) from local branch `codex/m7-interface-benchmark` at `f1f0fff` using the checked-in patch. It moves the seeded tamper to tests/snapshots, requires a red miss, extends protection in each implementation, then runs all 13 candidates and the M6 grading test suite. File counts and tokens cover full source files read by the scripted policy edit, excluding common setup, discovery and test harness I/O. They cannot predict how much context a model would read.
