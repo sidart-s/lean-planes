@@ -45,7 +45,13 @@ export function verify(c, text) {
 
 if (process.argv[2] === 'check') {
   const id = process.argv[3]
-  const c = id.startsWith('holdout-') ? {check:holdouts[id.slice(8)]} : [...cases,feature].find(x=>x.id===id)
+  // Offline M8 trial only. Keep the primary cases and existing holdouts unchanged.
+  const c = id==='m8-isolation' ? {check:`
+    const left=run('shared'), right=run('shared',left.phase,'/other')
+    const grades=[grade(right,false),grade(left,true)]
+    return outcomes([left,right],grades).join()==='passed,failed' &&
+      outcomes([right,left],grades.reverse()).join()==='failed,passed'
+  `} : id.startsWith('holdout-') ? {check:holdouts[id.slice(8)]} : [...cases,feature].find(x=>x.id===id)
   try {
     const raw = readFileSync(0,'utf8')
     const js = stripTypeScriptTypes(raw).replace(/^export /gm,'')

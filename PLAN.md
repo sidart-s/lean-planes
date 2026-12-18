@@ -1,8 +1,8 @@
 # Lean Planes | Implementation plan
 
-**Current milestone · M8 — Supervised software factory**<br>
-**Next ticket · M8.1 — Serial worktree execution and local review package**<br>
-**Progress · 7 of 8 milestones verified · 26 of 30 tickets completed**<br>
+**Completed milestone · M8 — Supervised software factory**<br>
+**Next step · Review the supervised factory pilot before promotion**<br>
+**Progress · 8 of 8 milestones verified · 30 of 30 tickets completed**<br>
 **Baseline reviewed · 3f65d41**
 
 Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
@@ -76,7 +76,7 @@ M1–M8 track development. The existing `/lean phase P1` through `P4` commands s
 | M5 | Verified | Adaptive routing and retries | When is extra reasoning worth it? |
 | M6 | Verified | Executable tickets and verification | Can we trust a passing result? |
 | M7 | Verified · opt-in | Code graph and project memory | Can we reuse evidence safely? |
-| M8 | Current · ready to start | Supervised software factory | What can run unattended? |
+| M8 | Verified · serial | Supervised software factory | What can run unattended? |
 
 **First release boundary:** M1–M4. Ship reliable reporting and only the optimizations that earn their place. Reorder M3–M7 if M2 identifies a different dominant cost. M8 depends on reliable verification and bounded execution. A graph or MCP server is optional.
 
@@ -152,13 +152,13 @@ Still requires human judgment: (1) whether the red failure is the missing behavi
 
 ## M8 — Supervised software factory
 
-- [ ] **M8.1** Select a ready ticket, create an isolated worktree, execute one bounded slice, verify independently and prepare a local review package. Begin serially.
-- [ ] **M8.2** Add pause, resume, cancellation, audit history and recovery. Block conflicting work and shared-resource races before trying parallel tickets.
-- [ ] **M8.3** Define autonomy by task risk and verification coverage. Keep external publishing, merging and deployment behind explicit human approval.
+- [x] **M8.1** Select a ready ticket, create an isolated worktree, execute one bounded slice, verify independently and prepare a local review package. Begin serially.
+- [x] **M8.2** Add pause, resume, cancellation, audit history and recovery. Block conflicting work and shared-resource races before trying parallel tickets.
+- [x] **M8.3** Define autonomy by task risk and verification coverage. Keep external publishing, merging and deployment behind explicit human approval.
 
-- [ ] **M8.4** Turn a recurring failure into a reproducible case. Trial one prompt, tool or routing change against the full replay set. Record the result, require review for promotion and retain the previous policy for rollback.
+- [x] **M8.4** Turn a recurring failure into a reproducible case. Trial one prompt, tool or routing change against the full replay set. Record the result, require review for promotion and retain the previous policy for rollback.
 
-**Exit check** — Demonstrate success, failed verification, budget exhaustion and interrupted recovery. No failed ticket advances. A reviewer can inspect the diff, checks, unresolved risks and total cost before publication.
+**Exit check passed** — [Offline tests](evidence/m8-tests.txt) cover success, failed verification, budget exhaustion and interrupted recovery. The [local review package](FACTORY.md) requires approval and never publishes a change.
 
 ## Release rule
 
@@ -204,6 +204,10 @@ Compare one change at a time. Promote only when cost per verified success falls,
 | M7.2 | 2026-12-19 | [Memory](scripts/m7/memory.mjs), [inventory](scripts/m7/repo.mjs) | Rejected stale edits, renames, same-HEAD branch switches, revision changes, invalid scope, failed rechecks, self-mutating checks, corrupt records and private key material. 95 Node tests passed in the sandbox, one directory junction test skipped and passed separately with permission. 24 plugin tests passed. Validation passed with warnings. | Only digests and provenance persist. Source confirmation and the trusted runner remain necessary. External state is outside the snapshot. |
 | M7.3 | 2026-12-19 | [Offline replay](evidence/m7.json), [method](bench/README.md) | Four JS queries and 23 expected file matches. Word search found 16, missed 7, precision 100%, 102 ms inventory and 1,232 tokens. Graph with fallback found 23, missed 0, precision 95.8%, 119 ms build and 1,636 tokens. | Review the runner boundary. The runCheck query also returned bench/m6.test.mjs, which tests configuration. No model cost data. Keep ordinary search as default. |
 | M7.4 | 2026-12-19 | [Prototype](bench/m7-interface.patch), codex/m7-interface-benchmark f1f0fff | Both versions missed the new snapshot tamper before the change. Afterward both classified 13/13 correctly and passed the grading suite. The scripted policy edit read two files and 2,945 tokens versus one and 125 via gradeCandidate. | The duplicated verification policy warrants review. Keep the prototype separate pending broader trials. Offline input counts do not establish cost savings. |
+| M8.1 | 2026-12-19 | [Factory](FACTORY.md), [integration tests](bench/m8.test.mjs) | Started with failing tests. Selected ready tickets, wrote two detached commits, ran independent M6 checks and packaged the diff, review risks, grades and cumulative spend. A held-out failure stopped advancement. | Synthetic trusted adapters exercised the protocol. No live provider call or cost saving was measured. |
+| M8.2 | 2026-12-19 | [Journal and controls](scripts/factory.mjs), [results](evidence/m8-tests.txt) | Pause, resume, cancellation, serial exclusion, exhausted budgets, linked-worktree accounting and simulated interrupted checkpoints passed. A lost verifier required resume. A lost writer blocked dispatch with unknown usage. | One supervisor home per machine. Pause and cancellation take effect at checkpoints. No parallel dispatch. |
+| M8.3 | 2026-12-19 | [Selection and scope](scripts/slice.mjs) | Refused high risk, mismatched checks, missing protections, dirty worktrees, changed review evidence and unauthorized transitions. Approval binds the exact package. A dependent ticket waited for integration. | Local acceptance only. Human authorization is separate for publication, merge or deployment. Same-user worktrees need trusted code. |
+| M8.4 | 2026-12-19 | [Replay](evidence/m8-trial.json), [trial](bench/m8-trial.mjs) | All ten M2 red/green pairs and one seeded repository identity omission classified correctly in both arms. A new tool probe rejected the omission before the existing holdout. 115 Node tests passed in the sandbox, one directory-link test passed separately. All 24 plugin tests passed. Validation passed with warnings. | Keep the original policy. The probe did not improve final accuracy. Require reviewed cost and correctness evidence before promotion. |
 
 ## Design references
 

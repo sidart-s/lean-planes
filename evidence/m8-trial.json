@@ -1,0 +1,220 @@
+{
+  "policy": "baseline",
+  "candidate": "extra repository identity check after primary",
+  "decision": "human-review",
+  "rollback": "Keep the original primary and held-out checks. Omit m8-isolation.",
+  "costPerVerified": null,
+  "modelUsage": null,
+  "rows": [
+    {
+      "id": "phase",
+      "variant": "red",
+      "expected": "fail",
+      "primary": "fail",
+      "probe": null,
+      "holdout": null,
+      "baseline": "fail",
+      "trial": "fail"
+    },
+    {
+      "id": "phase",
+      "variant": "green",
+      "expected": "pass",
+      "primary": "pass",
+      "probe": null,
+      "holdout": null,
+      "baseline": "pass",
+      "trial": "pass"
+    },
+    {
+      "id": "repos",
+      "variant": "red",
+      "expected": "fail",
+      "primary": "fail",
+      "probe": null,
+      "holdout": "fail",
+      "baseline": "fail",
+      "trial": "fail"
+    },
+    {
+      "id": "repos",
+      "variant": "green",
+      "expected": "pass",
+      "primary": "pass",
+      "probe": "pass",
+      "holdout": "pass",
+      "baseline": "pass",
+      "trial": "pass"
+    },
+    {
+      "id": "ambiguous",
+      "variant": "red",
+      "expected": "fail",
+      "primary": "fail",
+      "probe": null,
+      "holdout": null,
+      "baseline": "fail",
+      "trial": "fail"
+    },
+    {
+      "id": "ambiguous",
+      "variant": "green",
+      "expected": "pass",
+      "primary": "pass",
+      "probe": null,
+      "holdout": null,
+      "baseline": "pass",
+      "trial": "pass"
+    },
+    {
+      "id": "retry",
+      "variant": "red",
+      "expected": "fail",
+      "primary": "fail",
+      "probe": null,
+      "holdout": null,
+      "baseline": "fail",
+      "trial": "fail"
+    },
+    {
+      "id": "retry",
+      "variant": "green",
+      "expected": "pass",
+      "primary": "pass",
+      "probe": null,
+      "holdout": null,
+      "baseline": "pass",
+      "trial": "pass"
+    },
+    {
+      "id": "merge",
+      "variant": "red",
+      "expected": "fail",
+      "primary": "fail",
+      "probe": null,
+      "holdout": null,
+      "baseline": "fail",
+      "trial": "fail"
+    },
+    {
+      "id": "merge",
+      "variant": "green",
+      "expected": "pass",
+      "primary": "pass",
+      "probe": null,
+      "holdout": null,
+      "baseline": "pass",
+      "trial": "pass"
+    },
+    {
+      "id": "cache",
+      "variant": "red",
+      "expected": "fail",
+      "primary": "fail",
+      "probe": null,
+      "holdout": "fail",
+      "baseline": "fail",
+      "trial": "fail"
+    },
+    {
+      "id": "cache",
+      "variant": "green",
+      "expected": "pass",
+      "primary": "pass",
+      "probe": null,
+      "holdout": "pass",
+      "baseline": "pass",
+      "trial": "pass"
+    },
+    {
+      "id": "unknown",
+      "variant": "red",
+      "expected": "fail",
+      "primary": "fail",
+      "probe": null,
+      "holdout": null,
+      "baseline": "fail",
+      "trial": "fail"
+    },
+    {
+      "id": "unknown",
+      "variant": "green",
+      "expected": "pass",
+      "primary": "pass",
+      "probe": null,
+      "holdout": null,
+      "baseline": "pass",
+      "trial": "pass"
+    },
+    {
+      "id": "evidence",
+      "variant": "red",
+      "expected": "fail",
+      "primary": "fail",
+      "probe": null,
+      "holdout": null,
+      "baseline": "fail",
+      "trial": "fail"
+    },
+    {
+      "id": "evidence",
+      "variant": "green",
+      "expected": "pass",
+      "primary": "pass",
+      "probe": null,
+      "holdout": null,
+      "baseline": "pass",
+      "trial": "pass"
+    },
+    {
+      "id": "dashboard",
+      "variant": "red",
+      "expected": "fail",
+      "primary": "fail",
+      "probe": null,
+      "holdout": "fail",
+      "baseline": "fail",
+      "trial": "fail"
+    },
+    {
+      "id": "dashboard",
+      "variant": "green",
+      "expected": "pass",
+      "primary": "pass",
+      "probe": null,
+      "holdout": "pass",
+      "baseline": "pass",
+      "trial": "pass"
+    },
+    {
+      "id": "swarm",
+      "variant": "red",
+      "expected": "fail",
+      "primary": "fail",
+      "probe": null,
+      "holdout": "fail",
+      "baseline": "fail",
+      "trial": "fail"
+    },
+    {
+      "id": "swarm",
+      "variant": "green",
+      "expected": "pass",
+      "primary": "pass",
+      "probe": null,
+      "holdout": "pass",
+      "baseline": "pass",
+      "trial": "pass"
+    },
+    {
+      "id": "repos",
+      "variant": "omission",
+      "expected": "fail",
+      "primary": "pass",
+      "probe": "fail",
+      "holdout": "fail",
+      "baseline": "fail",
+      "trial": "fail"
+    }
+  ]
+}

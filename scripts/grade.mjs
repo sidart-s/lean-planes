@@ -34,7 +34,7 @@ export function analyzeTests(before, after) {
   return { findings, review }
 }
 
-const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 })
+const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, '-c', 'core.longpaths=true', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 })
 const lines = out => out.split(/\r?\n/).filter(Boolean)
 const zlines = out => out.split('\0').filter(Boolean)   // NUL-separated: no quoting of unusual file names
 
@@ -53,7 +53,13 @@ export function grade(o) {
   // Candidate-controlled code runs first. Everything that judges the tree is read afterwards,
   // so a test that edits a protected fixture or a test file while running is still seen.
   const results = []
-  const run = c => { const r = runCheck(c, ctx); results.push(r); return r }
+  function bounded(c, context) {
+    if (o.deadline === undefined) return runCheck(c, context)
+    const ms = o.deadline - Date.now()
+    if (!Number.isSafeInteger(ms) || ms <= 0) return { id: c.id, status: 'error', reason: 'budget', ms: 0 }
+    return runCheck({ ...c, timeoutMs: Math.min(ms, c.timeoutMs) }, context)
+  }
+  const run = c => { const r = bounded(c, ctx); results.push(r); return r }
   const ran = { reproducer: run(reproducer), suite: run(suite), heldout: heldout.map(run) }
 
   // Red proof also runs candidate-authored tests, so it too happens before any integrity reading.
@@ -63,7 +69,7 @@ export function grade(o) {
     const tree = join(mkdtempSync(join(tmpdir(), 'grade-red-')), 'tree')
     git(worktree, 'worktree', 'add', '-q', '--detach', tree, red)
     try {
-      const r = runCheck(reproducer, { worktree: tree, heldoutDir: config.heldoutDir })
+      const r = bounded(reproducer, { worktree: tree, heldoutDir: config.heldoutDir })
       // A timeout, a signal or a missing executable is not a failing test. The reason is kept for a person.
       checks.reproducer_red_before = red !== base && r.status === 'fail' && !r.timedOut && !r.signal && Number.isInteger(r.exit) && r.exit !== 127
       redEvidence = { exit: r.exit, timedOut: r.timedOut, output: r.output }
