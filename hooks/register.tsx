@@ -1,3 +1,4 @@
+import { paneColors } from './skin'
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
@@ -5,6 +6,7 @@ import type { Dash, GuardState, RunRecord, SwarmAgent } from '../types'
 import {
   ACTS, DISCARD, FORCE_PUSH, PHASES, PLUGIN, bigRead, clock, emptyDash, kTokens, meter, pushLog, measure, splitWrites, usd, bucketKey, deleteTargets, emptyBucket, emptyGuard, emptyRun,
   gateFindings, joinPath, finishSwarm, namesSecret, normCommand, normPath, phaseNo, porcelainPaths, reportData, renderReport, graderText, rulesText,
+  agentBadge, gradeBadge, reportVerdict, offerReviewer, reviewRoute, reserveReview, finishReview,
 } from './lib'
 import type { Grade } from './lib'
 
@@ -14,7 +16,6 @@ const guardAtom = atom({ plugin: 'lean-planes', key: 'guard' } as const, emptyGu
 const dashAtom = atom({ plugin: 'lean-planes', key: 'dash' } as const, emptyDash(), { shape: 'dash-2' })
 
 const PANE = 'lean-dashboard'
-const C = { sonnet: '#E8915B', haiku: '#7FB3F5', rules: '#6FCF8E', opus: '#B39DDB' } as const
 type Lane = 'file' | 'tool' | 'retry'
 
 /** Counts one decision: settled by a rule in code, or left to the model. */
@@ -26,7 +27,7 @@ async function tally($: EngineInterface, lane: Lane, by: 'code' | 'model', note?
   }))
 }
 
-async function logDash($: EngineInterface, lane: 'rules' | 'advisor' | 'swarm' | 'guard', text: string): Promise<void> {
+async function logDash($: EngineInterface, lane: 'rules' | 'review' | 'advisor' | 'swarm' | 'guard', text: string): Promise<void> {
   await update($, dashAtom, d => ({ ...d, log: pushLog(d.log, { at: Date.now(), lane, text }) }))
 }
 
@@ -50,9 +51,10 @@ type Options = {
   compactRules: boolean
   warnPercent: number
   loopLimit: number
-  advisorSilentSteps: number
+  maxReviewsPerTask: number
   mergeBase: string
   bigReadBytes: number
+  cockpitSkin: string
   openPaneOnStart: boolean
 }
 
@@ -63,9 +65,10 @@ function readOptions(o: Record<string, unknown> | undefined): Options {
     compactRules: o?.compactRules === true,
     warnPercent: num(o?.warnPercent, 45),
     loopLimit: num(o?.loopLimit, 3),
-    advisorSilentSteps: num(o?.advisorSilentSteps, 20),
+    maxReviewsPerTask: Math.min(10, Math.max(1, Math.floor(num(o?.maxReviewsPerTask, 3)))),
     mergeBase: typeof o?.mergeBase === 'string' && o.mergeBase ? o.mergeBase : 'origin/main',
     bigReadBytes: num(o?.bigReadBytes, 120_000),
+    cockpitSkin: typeof o?.cockpitSkin === 'string' && /^[a-z]{1,24}$/.test(o.cockpitSkin) ? o.cockpitSkin : 'midnight',
     openPaneOnStart: typeof o?.openPaneOnStart === 'boolean' ? o.openPaneOnStart : true,
   }
 }
@@ -78,18 +81,24 @@ async function git($: EngineInterface, args: string[], cwd: string): Promise<str
   return r.exitCode === 0 ? r.stdout.replace(/\s+$/, '') : ''
 }
 
-async function advisorModel($: EngineInterface): Promise<string> {
-  if (await $.env.get('CLAUDE_CODE_DISABLE_ADVISOR_TOOL')) return ''
-  const v = await $.settings.read({ key: 'advisorModel' })
-  return typeof v === 'string' ? v : ''
+const reviewer = (name: unknown) => name === `${PLUGIN}:opus-reviewer` || name === 'opus-reviewer'
+function route(r: RunRecord, opt: Options) {
+  if (r.reviewStarted != null) return 'busy'
+  return reviewRoute(phaseNo(r.phase), r.reviewCalls ?? 0, opt.maxReviewsPerTask)
 }
 
-/** Opens a run for this session, or keeps the one a reload found. */
-async function startRun($: EngineInterface, cwd: string): Promise<RunRecord> {
+async function storedPhase($: EngineInterface) {
+  const stored = await $.store.get('phase')
+  if (stored === 'P2-advisor') return PHASES[1]
+  return PHASES.find(name => name === stored) ?? PHASES[0]
+}
+
+/** /clear replaces all session atoms without firing session.start. */
+async function startRun($: EngineInterface, cwd?: string): Promise<RunRecord> {
   const cur = await read($, runAtom)
   if (cur.id) return cur
-  const stored = await $.store.get('phase')
-  const phase = typeof stored === 'string' && (PHASES as readonly string[]).includes(stored) ? stored : PHASES[0]
+  cwd ??= await $.session.cwd()
+  const phase = await storedPhase($)
   const id = newId()
   const branch = await git($, ['branch', '--show-current'], cwd).catch(() => '')
   const repoId = await git($, ['rev-parse', '--path-format=absolute', '--git-common-dir'], cwd).catch(() => '')
@@ -101,10 +110,8 @@ async function startRun($: EngineInterface, cwd: string): Promise<RunRecord> {
     phase,
     cwd,
     branch,
-    advisorConfigured: (await advisorModel($)) !== '',
   }
-  await update($, runAtom, () => run)
-  return run
+  return update($, runAtom, r => r.id ? r : run)
 }
 
 async function flush($: EngineInterface): Promise<RunRecord> {
@@ -125,9 +132,9 @@ async function contextPercent($: EngineInterface, opt: Options): Promise<number>
 async function showStatus($: EngineInterface, opt: Options): Promise<void> {
   const run = await read($, runAtom)
   const pct = await contextPercent($, opt).catch(() => 0)
-  const adv = phaseNo(run.phase) >= 2 ? ` · adv ${run.advisorCalls}${run.advisorConfigured ? '' : ' (off)'}` : ''
+  const reviews = phaseNo(run.phase) >= 2 ? ` · reviews ${run.reviewCalls ?? 0}/${opt.maxReviewsPerTask}` : ''
   const warn = pct >= opt.warnPercent ? ' · HANDOFF: STATE.md, then /clear' : ''
-  $.ui.status(`${run.phase} · ctx ${pct}%${adv} · loops ${run.loopsBlocked}${warn}`)
+  $.ui.status(`${run.phase} · ctx ${pct}%${reviews} · loops ${run.loopsBlocked}${warn}`)
 }
 
 async function alertOnce($: EngineInterface, key: string, text: string): Promise<void> {
@@ -167,6 +174,11 @@ async function staleFiles($: EngineInterface, cwd: string): Promise<{ list: stri
 /** Our own verdict on a call, or undefined to leave it to the engine. */
 async function judge($: EngineInterface, tool: string, input: Record<string, unknown>, opt: Options) {
   const run = await read($, runAtom)
+  if (tool === 'Agent' && reviewer(input.subagent_type)) {
+    const state = route(run, opt)
+    if (state !== 'ready') return {decision:'deny' as const,
+      reason:`Review ${run.reviewStarted ? 'in progress' : state}. Report pending evidence and hand off if needed.`}
+  }
   const path = String(input.file_path ?? input.path ?? input.notebook_path ?? '')
   const cmd = SHELL.test(tool) ? String(input.command ?? '') : ''
   const pattern = String(input.pattern ?? input.glob ?? '')
@@ -208,7 +220,8 @@ async function judge($: EngineInterface, tool: string, input: Record<string, unk
   if (fails >= opt.loopLimit) {
     await update($, runAtom, r => ({ ...r, loopsBlocked: r.loopsBlocked + 1 }))
     await tally($, 'retry', 'code', `retry or stop → stop (failed ${fails}x): ${normCommand(cmd).slice(0, 40)}`)
-    const hint = phaseNo(run.phase) >= 2 ? 'consult the advisor' : `run the ${PLUGIN}:handoff skill and tell the user`
+    const hint = route(run, opt) !== 'ready' ? `run the ${PLUGIN}:handoff skill and tell the user`
+      : `consult ${PLUGIN}:opus-reviewer`
     return { decision: 'deny' as const, reason: `${PLUGIN}: this exact command has failed ${fails} times in a row. Don't retry it: ${hint}, or change approach.` }
   }
 
@@ -237,11 +250,10 @@ export const register: Register = (on, options) => {
         description: 'lean-planes: status | grader | pane | report | phase <P1..P4> | export | reset',
       })
       const run = await startRun($, e.cwd)
+      const raw = await $.fs.read(`${$.plugin.root}/themes/lean-${opt.cockpitSkin}.json`).catch(() => '')
+      await update($, dashAtom, d => ({ ...d, colors:paneColors(raw) }))
       // The dashboard opens by itself, so it never depends on typing /lean pane.
       if (opt.openPaneOnStart && e.isInteractive) void $.ui.open({ id: PANE, title: 'lean-planes' }).catch(() => undefined)
-      if (phaseNo(run.phase) >= 2 && !run.advisorConfigured) {
-        $.ui.toast(`${PLUGIN}: ${run.phase} expects an advisor and none is on. Run /advisor opus; until then the opus-reviewer agent stands in.`)
-      }
       await showStatus($, opt)
     } catch {
       // Measuring must never stop a session.
@@ -252,8 +264,8 @@ export const register: Register = (on, options) => {
   // The working rules, written for the phase this session started in.
   on('prompt.compose', async ($, e, next) => {
     const composed = await next(e)
-    const run = await read($, runAtom)
-    const section = { id: SECTION, text: rulesText(phaseNo(run.phase), run.advisorConfigured, `${$.plugin.root}/scripts/grade.ps1`, run.attemptId, opt.compactRules), scope: 'session' as const }
+    const run = await startRun($)
+    const section = { id: SECTION, text: rulesText(phaseNo(run.phase), false, `${$.plugin.root}/scripts/grade.ps1`, run.attemptId, opt.compactRules, opt.maxReviewsPerTask), scope: 'session' as const }
     return { sections: [...composed.sections.filter(s => s.id !== SECTION), section] }
   })
 
@@ -294,6 +306,12 @@ export const register: Register = (on, options) => {
     try {
       if (ran.deny !== undefined) return ran
       const failed = ran.isError === true
+      if (!failed && /^(Edit|MultiEdit|Write|NotebookEdit)$/.test(tool)) {
+        await update($, runAtom, r => r.reviewStarted ? {...r, reviewDirty:true} : r.reviewLast === 'APPROVE' ? {...r, reviewLast:'stale'} : r)
+        await update($, dashAtom, d => ({
+          ...d, lastEdit: Date.now(), grade: d.grade && d.grade !== 'unknown' ? 'stale' as const : 'unknown' as const,
+        }))
+      }
       if (path && !failed && /^(Read|Edit|MultiEdit|Write|NotebookEdit|NotebookRead)$/.test(tool)) {
         await markSeen($, path)
         if (isNew) await update($, guardAtom, g => ({ ...g, created: [...g.created, normPath(path)].slice(-500) }))
@@ -314,6 +332,25 @@ export const register: Register = (on, options) => {
   // Failures in a row per command, counted only for commands that really ran
   // (tool.run fires after every permission check, so a refusal never counts).
   on('tool.run', async ($, e, next) => {
+    // Reserve only after permission checks. Parallel tool checks can both see a free slot.
+    const input = e as unknown as Record<string,unknown>
+    if (e.tool === 'Agent' && reviewer(input.subagent_type)) {
+      let reserved = false
+      await update($, runAtom, r => {
+        const pending = reserveReview(r, opt.maxReviewsPerTask, Date.now(), String(input.description ?? ''))
+        reserved = pending !== null
+        return pending ?? r
+      })
+      if (!reserved) return {deny:'Reviewer busy or unavailable. Hand off incomplete checks.'}
+      let failed = true
+      try {
+        const result = await next(e)
+        failed = result.deny !== undefined || result.isError === true
+        return result
+      } finally {
+        if (failed) await update($, runAtom, r => finishReview(r,'failed',Date.now()))
+      }
+    }
     const ran = await next(e)
     try {
       const command = (e as unknown as Record<string, unknown>).command
@@ -367,19 +404,11 @@ export const register: Register = (on, options) => {
         }
       })
       if (key.endsWith('>100k')) await alertOnce($, 'haiku100k', 'a Haiku request went over 100k tokens and was billed at 5x. Keep explorer questions narrower.')
-      if (!isMain && advisor > 0) await alertOnce($, 'agentAdvisor', 'a subagent consulted the advisor at Opus rates. Explorers are told not to; check which one in /lean status.')
+      if (!isMain && advisor > 0) await alertOnce($, 'agentAdvisor', 'a subagent used the built-in Advisor. Check your Claude configuration for duplicate review costs.')
       if (isMain) {
         const lead = { model: usage?.model || e.model, effort: e.effort === undefined ? '' : String(e.effort) }
         const cur = (await read($, dashAtom)).lead
         if (cur.model !== lead.model || cur.effort !== lead.effort) await update($, dashAtom, d => ({ ...d, lead }))
-      }
-      if (isMain && advisor > 0) {
-        await update($, dashAtom, d => ({
-          ...d,
-          advisorRead: d.advisorRead + prompt * advisor,
-          lastAdvisorAt: Date.now(),
-          log: pushLog(d.log, { at: Date.now(), lane: 'advisor', text: `consulted · read ≈${kTokens(prompt)} tokens of transcript` }),
-        }))
       }
       if (isMain) await showStatus($, opt)
     } catch {
@@ -391,7 +420,7 @@ export const register: Register = (on, options) => {
   // At a high context share, ask for a handoff before more work piles on.
   on('prompt.submit', async ($, e, next) => {
     const pct = await contextPercent($, opt)
-    const run = await read($, runAtom)
+    const run = await startRun($)
     if (pct < opt.warnPercent) {
       if (run.lastWarnPercent) await update($, runAtom, r => ({ ...r, lastWarnPercent: 0 }))
       return next(e)
@@ -402,14 +431,19 @@ export const register: Register = (on, options) => {
     return next({ ...e, context: [...(e.context ?? []), note] })
   })
 
-  // End of each main turn: save the record, and notice a silent advisor.
+  // End of each main turn: save the record and refresh evidence.
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
     try {
       if (e.agentId !== undefined) return result
       const run = await flush($)
-      if (phaseNo(run.phase) >= 2 && run.advisorConfigured && run.advisorCalls === 0 && run.mainSteps >= opt.advisorSilentSteps) {
-        await alertOnce($, 'silentAdvisor', `the advisor is configured but hasn't fired in ${run.mainSteps} requests. The pairing may have been dropped silently: run /advisor to check.`)
+      // Read once per main turn, never during footer rendering.
+      try {
+        const home = (await $.env.get('USERPROFILE')) || (await $.env.get('HOME'))
+        const raw = home ? await $.fs.read(`${home}/.claude/lean-planes/grades.jsonl`).catch(() => '') : ''
+        await update($, dashAtom, d => ({ ...d, grade: gradeBadge(run, raw, d.lastEdit ?? 0, Date.now()) }))
+      } catch {
+        await update($, dashAtom, d => ({ ...d, grade: 'unknown' as const })).catch(() => undefined)
       }
     } catch {
       // Observation only.
@@ -420,14 +454,6 @@ export const register: Register = (on, options) => {
   on('session.end', async ($, e, next) => {
     try {
       await flush($)
-      if (e.reason === 'clear') {
-        // /clear starts a new task: a fresh record, and the guards forget.
-        const old = await read($, runAtom)
-        await update($, guardAtom, () => emptyGuard())
-        await update($, dashAtom, () => emptyDash())
-        await update($, runAtom, () => emptyRun())
-        await startRun($, old.cwd)
-      }
     } catch {
       // Observation only.
     }
@@ -444,6 +470,20 @@ export const register: Register = (on, options) => {
     } catch {
       // Observation only.
     }
+    if (reviewer(e.subagentType)) {
+      const verdict = reportVerdict(e.status,report)
+      let outcome = 'INVALID'
+      await update($, runAtom, r => {
+        const done = finishReview(r,verdict,Date.now())
+        outcome = done === r ? 'INVALID' : done.reviewLast ?? 'INVALID'
+        return done
+      })
+      await logDash($, 'review', `Opus · ${outcome}`)
+      if (report.consumed !== undefined) return report
+      if (outcome === 'INVALID' || outcome === 'stale')
+        return {...report,text:'BLOCK: missing, stale or invalid review evidence. Do not mark verified.'}
+      return report
+    }
     if (report.consumed !== undefined || !EXPLORER.test(e.subagentType) || e.status !== 'completed') return report
     const gated = gateFindings(report.text)
     if (gated.dropped === 0) return report
@@ -454,10 +494,11 @@ export const register: Register = (on, options) => {
   // Offer each agent only in the phase that uses it.
   on('agent.offer', async ($, e, next) => {
     if (!e.agent.startsWith(`${PLUGIN}:`)) return next(e)
-    const run = await read($, runAtom)
+    const current = await read($, runAtom)
+    const run = current.id ? current : {...current,phase:await storedPhase($)}
     const phase = phaseNo(run.phase)
     if (EXPLORER.test(e.agent) && phase < 3) return { isOffered: false }
-    if (e.agent === `${PLUGIN}:opus-reviewer` && (phase < 2 || run.advisorConfigured)) return { isOffered: false }
+    if (e.agent === `${PLUGIN}:opus-reviewer` && !offerReviewer(run,opt.maxReviewsPerTask)) return { isOffered: false }
     return next(e)
   })
 
@@ -466,16 +507,15 @@ export const register: Register = (on, options) => {
     const run = await read($, runAtom)
     const dash: Dash = await read($, dashAtom)
     const pct = await contextPercent($, opt).catch(() => 0)
+    const C = dash.colors ?? paneColors('')
     const wide = (e.viewport?.columns ?? 100) >= 90
     const logRows = Math.max(3, Math.min(8, (e.viewport?.rows ?? 40) - 30))
     const lanes: [string, Lane][] = [['which file', 'file'], ['which tool', 'tool'], ['retry or stop', 'retry']]
     const acted = dash.file.code + dash.tool.code + dash.retry.code
-    const cards = Object.entries(dash.swarm).slice(-3)
-    const running = Object.values(dash.swarm).filter(a => a.status === 'running').length
-    const laneColor = { rules: C.rules, advisor: C.opus, swarm: C.haiku, guard: C.sonnet } as const
+    const cards = Object.entries(dash.swarm).filter(([,a]) => !reviewer(a.type)).slice(-3)
+    const running = Object.values(dash.swarm).filter(a => !reviewer(a.type) && a.status === 'running').length
+    const laneColor = { rules: C.rules, advisor: C.opus, review: C.opus, swarm: C.haiku, guard: C.sonnet } as const
     const lead = dash.lead.model ? dash.lead.model.replace(/^claude-/, '').replace(/-(\d+)-(\d+)$/, ' $1.$2') : 'sonnet'
-    const advising = run.advisorConfigured && Date.now() - dash.lastAdvisorAt < 60_000
-
     return (
       <Box flexDirection="column" gap={1}>
         <Text bold>{`CLAUDE CODE · ${lead.toUpperCase()} BUILDS · HAIKU SWARMS`}</Text>
@@ -483,21 +523,18 @@ export const register: Register = (on, options) => {
           <Text color={C.sonnet}>■ sonnet · lead</Text>
           <Text color={C.haiku}>■ haiku · swarm</Text>
           <Text color={C.rules}>■ rules · in code</Text>
-          <Text color={C.opus}>■ opus · advisor</Text>
+          <Text color={C.opus}>■ opus · review</Text>
         </Box>
         <Text dimColor>{`${run.phase} · context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · est ${usd(measure(run).estimate)} (engine ${usd(measure(run).engine)})`}</Text>
         <Box flexDirection={wide ? 'row' : 'column'} gap={2}>
           <Box borderStyle="round" borderColor={C.opus} flexDirection="column" paddingX={1} width={wide ? '34%' : undefined}>
-            <Text color={C.opus} bold>OPUS · advisor</Text>
-            <Text color={C.opus}>{run.advisorConfigured ? (advising ? 'advising now' : 'on call') : 'off · run /advisor opus'}</Text>
-            <Text>◇ before a plan</Text>
-            <Text dimColor>reads the whole session, every tool call and every result</Text>
-            <Text>{`calls ${run.advisorCalls}`}</Text>
-            <Text>{`tokens read ≈${kTokens(dash.advisorRead)}`}</Text>
-            <Text dimColor>{dash.lastAdvisorAt ? `last advice ${clock(dash.lastAdvisorAt)}` : 'silent on every routine turn'}</Text>
-            <Text>◇ same error x2</Text>
-            <Text dimColor>never writes code itself. Sonnet applies the advice.</Text>
-            <Text bold>◆ before done</Text>
+            <Text color={C.opus} bold>OPUS · review</Text>
+            <Text color={C.opus}>{`${route(run,opt)} · ${run.reviewCalls ?? 0}/${opt.maxReviewsPerTask} used`}</Text>
+            <Text color={run.reviewLast === 'APPROVE' ? C.rules : ['BLOCK','INVALID','REVISE','failed'].includes(run.reviewLast ?? '') ? C.error : C.opus} bold>{`Review · ${run.reviewReason ?? '—'} · ${run.reviewLast ?? 'none'}`}</Text>
+            <Text>{`Approved ${run.reviewApproved ?? 0} · revise ${run.reviewRevised ?? 0}`}</Text>
+            <Text>{`Blocked or invalid ${run.reviewBlocked ?? 0}`}</Text>
+            <Text dimColor>{run.reviewMs == null ? 'Duration unavailable' : `Last report · ${(run.reviewMs/1000).toFixed(1)}s`}</Text>
+            <Text dimColor>Read-only · high risk or repeated failure</Text>
           </Box>
           <Box flexDirection="column" gap={1} flexGrow={1}>
             <Box borderStyle="round" borderColor={C.sonnet} flexDirection="column" paddingX={1}>
@@ -555,29 +592,29 @@ export const register: Register = (on, options) => {
     const dash: Dash = await read($, dashAtom)
     const { Box, Text } = $.ui.resolve(e)
     const agents = Object.values(dash.swarm)
-    const running = agents.filter(a => a.status === 'running').length
     const acted = dash.file.code + dash.tool.code + dash.retry.code
-    const opus = !run.advisorConfigured ? 'off' : Date.now() - dash.lastAdvisorAt < 60_000 ? 'advising' : 'on call'
+    const opus = run.reviewLast ?? route(run, opt)
     return (
       <Box gap="sm" flexWrap="wrap">
-        <Text color={C.haiku}>{`haiku [${running ? 'swarming' : 'idle'}]`}</Text>
-        <Text dimColor>{`subagents [${running}/${agents.length}]`}</Text>
-        <Text color={C.opus}>{`opus [${opus}]`}</Text>
-        <Text color={C.rules}>{`rules [${acted} acted]`}</Text>
+        <Text>{`agents [${agentBadge(agents, Date.now())}]`}</Text>
+        <Text bold>{`grade [${dash.grade ?? 'unknown'}]`}</Text>
+        <Text>{`opus [${opus}]`}</Text>
+        <Text>{`rules [${acted} acted]`}</Text>
         <Text dimColor>/lean pane</Text>
       </Box>
     )
   })
 
   on('command.run', { command: 'lean' }, async ($, e) => {
+    await startRun($)
     const [verb = 'status', arg = ''] = e.args.trim().split(/\s+/)
     if (verb === 'grader') {
       const run = await read($, runAtom)
       return { text: graderText(phaseNo(run.phase), `${$.plugin.root}/scripts/grade.ps1`, run.attemptId ?? '') }
     }
     if (verb === 'phase') {
-      const n = phaseNo(arg)
-      if (!arg || !/^P?[1-4]/i.test(arg)) return { text: `Phases: ${PHASES.join(', ')}. Usage: /lean phase P2` }
+      const n = phaseNo(arg.toUpperCase())
+      if (!arg || !/^P?[1-4]$/i.test(arg)) return { text: `Phases: ${PHASES.join(', ')}. Usage: /lean phase P2` }
       await $.store.set('phase', PHASES[n - 1])
       return { text: `Phase set to ${PHASES[n - 1]}. It applies from the next session, so this one's prompt cache stays intact.` }
     }
@@ -622,10 +659,10 @@ export const register: Register = (on, options) => {
     const run = await flush($)
     const pct = await contextPercent($, opt).catch(() => 0)
     const lines = [
-      `${PLUGIN} · ${run.phase} · branch ${run.branch || '(none)'} · advisor ${run.advisorConfigured ? 'on' : 'off'}`,
+      `${PLUGIN} · ${run.phase} · branch ${run.branch || '(none)'} · review ${route(run,opt)} · ${run.reviewLast ?? 'none'}`,
       `task ${run.taskId || run.branch} · grader -ExperimentId ${run.experimentId} -AttemptId ${run.attemptId}`,
       `context ${pct}% of ${Math.round(opt.contextBudgetTokens / 1000)}k · peak ${Math.round(run.peakContext / 1000)}k`,
-      `requests ${run.steps} (main ${run.mainSteps}) · advisor calls ${run.advisorCalls} (subagents ${run.agentAdvisorCalls})`,
+      `requests ${run.steps} (main ${run.mainSteps}) · reviews ${run.reviewCalls ?? 0}/${opt.maxReviewsPerTask} · legacy calls ${run.advisorCalls + run.agentAdvisorCalls}`,
       `repeat failures ${run.repeatFailures} · loops blocked ${run.loopsBlocked} · read-before-act denials ${run.readDenials} · guard asks ${run.guardAsks}`,
       `explorer findings dropped ${run.rejectedFindings} · Haiku >100k requests ${run.haikuOver100k}`,
       `engine cost estimate ${usd(measure(run).engine)}`,

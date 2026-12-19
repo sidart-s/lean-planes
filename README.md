@@ -5,10 +5,18 @@ A Claude Code mod for measuring and reducing cost per verified task. The [paired
 | Plane | Model | Role |
 |---|---|---|
 | Execution | Sonnet 5.5 (your session) | The only writer |
-| Judgment | Opus 5.5 as advisor | Consulted at exactly 3 checkpoints, read-only by design |
+| Judgment | Opus reviewer | Read-only review for risky decisions and repeated failures |
 | Exploration | Haiku 5.5 subagents | Read-only search, sweeps and docs; findings must carry evidence |
 
 It also measures every phase, so you keep only what lowers **cost per passed (or merged) task** without lowering the pass rate.
+
+## Independent review
+
+Run `/lean phase P2` once and start a new session. Saved P2-advisor preferences migrate automatically. Old attempts retain their experiment IDs. P1 remains the baseline. No Advisor setup is required.
+
+The lead handles routine checks. Ask for review before planning and finishing high-risk changes, after the same error twice or for unresolved acceptance checks. Give the read-only reviewer a short brief and label the description `plan`, `retry` or `final`. The default budget is three starts per one-task session, with one active review and up to six turns each. A failed start after permission checks consumes budget.
+
+The reviewer returns `APPROVE`, `REVISE` or `BLOCK` with risk and cited findings. Invalid reports block approval. Verify each citation and rerun affected checks. Interactive escalation is prompt-driven. The headless loop requires approval for mandatory reviews and checks citations against successful Read requests. Neither path authorizes publication. The cockpit tracks the last verdict separately from the grade. Observed edits invalidate approvals. External edits can escape detection.
 
 ## Milestone guide
 
@@ -26,6 +34,63 @@ M1–M8 track development. P1–P4 are the settings you compare on your own task
 | M8 | Run low-risk tickets one at a time in the [supervised local factory](FACTORY.md). | [Factory trial](evidence/m8-trial.json) |
 
 The factory is opt-in. It leaves promotion to a human reviewer. The M8 trial recorded no model usage data, so cost per verified task remains unknown.
+
+## Lean Cockpit preview
+
+Set `cockpitSkin` in plugin settings to a bundled slug, then restart the session. The pane loads `themes/lean-<slug>.json` once and falls back to built-in colors. Claude’s theme, the pane and the optional status line have independent settings. The status line drops the model and bar first when `COLUMNS` indicates a narrow terminal.
+
+
+After the first main request, the plugin shows activity above the prompt. It tracks up to 12 recent agents. Starts without a completion report for ten minutes show as stale on the next render. Stopped agents count as failed.
+
+At the end of each main turn the plugin checks the local grade log for the same repository, branch, task, phase and attempt. Use `/lean grader` for the command. Missing, conflicting or partial evidence shows as unknown. A subsequent Claude Edit, MultiEdit, NotebookEdit or Write marks the result stale. Shell and external changes can go undetected. Treat the grade as the last observed result and rerun checks before merging. This row works independently of the optional status line.
+
+From this checkout, run `claude --plugin-dir .` in a terminal and open `/theme`. Choose **Lean Midnight**, **Lean Stealth**, **Lean Blueprint**, **Lean Amber**, **Lean Glacier** (light) or **Lean Aviation**. Your terminal controls the overall background. The [theme files](themes) set Claude's accent, plan mode, success, error and user message colors.
+
+The optional [status line](scripts/statusline.mjs) reads Claude's JSON on stdin. Use Node 24 and keep the checkout’s `hooks/` and `themes/` directories alongside `scripts/`. Preview it from the repository root in PowerShell:
+
+```powershell
+'{"model":{"display_name":"Sonnet"},"context_window":{"used_percentage":48},"cost":{"total_cost_usd":1.42}}' | node scripts/statusline.mjs midnight
+```
+
+```text
+LP | Sonnet | ctx [####------] 48% | ~$1.42
+```
+
+To enable it, save your previous `statusLine` value and merge this entry into `~/.claude/settings.json`. Replace the sample path with the absolute path to your trusted checkout. Use forward slashes on Windows. If Node is unavailable on PATH, replace `node` with a quoted absolute path to the executable.
+
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "node \"C:/Projects/Lean Plane/lean-planes/scripts/statusline.mjs\" midnight"
+  }
+}
+```
+
+Choose the status palette separately by changing the last argument to `midnight`, `stealth`, `blueprint`, `amber`, `glacier` or `aviation`. Set `NO_COLOR=1` for plain text. The bar uses Claude's context window, which can differ from the plugin's configured warning budget. The dollar figure estimates session cost at API prices. Missing metrics display as `--`. To undo, restore the previous entry or remove the new one and select your previous theme in `/theme`.
+
+See Claude Code's [theme guide](https://code.claude.com/docs/en/terminal-config) and [status line reference](https://code.claude.com/docs/en/statusline).
+
+### Make a skin pack
+
+One native Claude theme JSON file supplies both palettes. Start with [Midnight](themes/lean-midnight.json). Save a copy under a unique filename and change the name and colors. Lean accepts UTF-8 regular files up to 16 KiB with exactly these fields.
+
+- `name` starts with a letter or digit and contains up to 48 ASCII letters, digits, spaces, underscores or hyphens.
+- `base` is `dark` or `light`. Match your terminal background.
+- `overrides` contains exactly `claude`, `planMode`, `success`, `error` and `userMessageBackground`, each a six-digit hex color beginning with `#`. The renderer uses the first two for LP and context.
+
+From the checkout in PowerShell, validate your edited file before installing it. Use a fresh filename to preserve existing themes.
+
+```powershell
+$skin = (Resolve-Path ./orchid.json).Path
+node scripts/statusline.mjs --check "$skin"
+if ($LASTEXITCODE -ne 0) { throw 'Check the palette before installing' }
+$themes = Join-Path $HOME '.claude/themes'
+New-Item -ItemType Directory -Force -Path $themes | Out-Null
+[IO.File]::Copy($skin, (Join-Path $themes 'orchid.json'), $false)
+```
+
+Open `/theme` and choose its display name. For the status line, replace the final `midnight` argument in the settings example with `--skin \"C:/Users/YOURNAME/.claude/themes/orchid.json\"` using your own absolute path. Keep shell commands in trusted settings only. Never run commands supplied by a skin author. The renderer falls back to plain text for missing or invalid files. The validator exits with code 1 on rejection. To uninstall, restore the previous theme and command before removing your copy.
 
 ## Install
 
@@ -49,7 +114,7 @@ Answer `y` to add the marketplace, then pick the **user** scope so it loads in e
 
 **Removing.** `claude plugin uninstall lean-planes`.
 
-**Requirements.** Claude Code 2.1.293 or later (tested on 2.1.352). The advisor plane needs the Anthropic API, Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed). The grader script needs Windows PowerShell 5.1 or PowerShell 7.
+**Requirements.** Claude Code 2.1.293 or later (tested on 2.1.352). Review sessions need access to an Opus model and the Agent tool. The grader script needs Windows PowerShell 5.1 or PowerShell 7.
 
 ## What it does
 
@@ -58,14 +123,14 @@ Answer `y` to add the marketplace, then pick the **user** scope so it loads in e
 | Working rules | Added to the system prompt per phase (`prompt.compose`), so your CLAUDE.md stays short |
 | Guards (fail open) | Asks before secrets files, force-push, `reset --hard`/`clean -f`, deleting files that existed before the session |
 | Read-before-act | Denies test/build/push while git-changed files haven't been read since they last changed (`git diff` counts as reading them) |
-| Loop detection | Blocks a command after it fails 3 times in a row and points at the advisor or a handoff |
+| Loop detection | Blocks a command after it fails 3 times in a row and points at the reviewer or a handoff |
 | Decision layer | Settles routine calls in code, at no token cost: *which file* (read-before-act), *which tool* (a whole-file Read over 120 KB is redirected to Grep or a ranged Read), *retry or stop* (the loop block). Each is tallied as acted in code or left to Sonnet |
-| Dashboard | Opens by itself when a session starts (setting `openPaneOnStart`); `/lean pane` reopens it. A pane inside Claude Code: the Opus advisor (calls, approximate tokens read), the Sonnet lead, the decision-layer bars, the Haiku workers with running/done status, and a timestamped session log |
+| Dashboard | Opens by itself when a session starts (setting `openPaneOnStart`); `/lean pane` reopens it. A pane inside Claude Code: the Opus reviewer (budget, verdicts and last duration), the Sonnet lead, the decision-layer bars, the Haiku workers with running/done status, and a timestamped session log |
 | Context guard | Status line shows the context %; at 45% of a 200k budget it asks for a STATE.md handoff, then `/clear` |
 | Evidence gate | Explorer findings without `path:line`, a URL or `NOT FOUND` are dropped; a report with none is rejected |
-| Usage log | Per session: tokens by model, advisor calls (main vs subagents), repeat failures, peak context, Haiku >100k requests, engine cost estimate |
-| Alerts | Advisor configured but silent after 20 requests; a subagent calling the advisor; a Haiku request over 100k tokens (5x price) |
-| Phase gating | Explorers are offered from P3; an `opus-reviewer` agent stands in when P2+ has no advisor |
+| Usage log | Per session: tokens by model, review attempts, legacy calls, repeat failures, peak context, Haiku >100k requests, engine cost estimate |
+| Alerts | Unexpected legacy Advisor use by a subagent; a Haiku request over 100k tokens (5x price) |
+| Phase gating | Explorers are offered from P3; P2 and above offer `opus-reviewer` while budget remains |
 | Spec flow | Skills `spec` (grill, SPEC.md with glossary, decisions and thin slices, structured tickets), `ticket` (red, minimal, refactor, independent grade), `handoff` (STATE.md). `scripts/spec.mjs` and `scripts/tickets.mjs` lint the shape and the dependency graph |
 | Grader | `scripts/grade.ps1`: reproducer passes, suite passes, lint, a test was touched, no new skips, no deleted tests, diff size; `-ProveRed` also checks the test fails on the base |
 | Independent grader | `scripts/grade.mjs` (portable Node): reproducer red on the red commit and green now, suite, held-out scenarios and property tests, weakened-test analysis, protected fixtures. Commands come only from a trusted runner configuration outside the working tree |
@@ -73,20 +138,20 @@ Answer `y` to add the marketplace, then pick the **user** scope so it loads in e
 ## Commands
 
 - `/lean` or `/lean status`: this session's numbers.
-- `/lean report`: one row per phase: tasks, passed, merged, est. cost, cost per passed/merged task, advisor calls and retries per task, p90 peak context.
+- `/lean report`: one row per phase: tasks, passed, merged, est. cost, cost per passed/merged task, review attempts, legacy calls and retries per task, p90 peak context.
 - `/lean phase P2`: set the phase. It applies from the next session, so the current prompt cache stays intact.
 - `/lean pane`: open the dashboard pane.
 - `/lean export`: write all runs and grades to `~/.claude/lean-planes/runs.json`.
 - `/lean reset`: delete the recorded runs, for example after trying the plugin out. Grades are kept.
 
-Settings (config menu, or `pluginConfigs.lean-planes` in settings): `contextBudgetTokens` (200000), `warnPercent` (45), `loopLimit` (3), `advisorSilentSteps` (20), `mergeBase` (origin/main), `bigReadBytes` (120000), `openPaneOnStart` (true).
+Settings (config menu, or `pluginConfigs.lean-planes` in settings): `contextBudgetTokens` (200000), `warnPercent` (45), `loopLimit` (3), `maxReviewsPerTask` (3), `cockpitSkin` (midnight), `mergeBase` (origin/main), `bigReadBytes` (120000), `openPaneOnStart` (true).
 
 ## Rollout: one phase at a time
 
 Work the same kind of task in every phase: a bug fix with a reproducer test, one branch per task. Best of all is a replay set: take 10 past merged bug-fix PRs, branch from each fix's parent, add only its test, and ask Claude to make it pass. The same 10 tasks then run in every phase.
 
-1. **P1-baseline**: `/lean phase P1`, no advisor (`/advisor off`). Work 10+ tasks. Grade each one on its branch.
-2. **P2-advisor**: `/advisor opus`, `/lean phase P2`. Same tasks. Expect 1 to 3 advisor calls per task.
+1. **P1-baseline**: `/lean phase P1`. Work 10+ tasks. Grade each one on its branch.
+2. **P2-review**. Run `/lean phase P2` and open a fresh session. Routine tasks may have zero reviews. Compare high-risk tasks against P1 using identical checks.
 3. **P3-explorers**: `/lean phase P3`. Watch the explorers' share of tokens and the main session's peak context.
 4. **P4-executors**: `/lean phase P4`. For tickets marked `parallel-safe: yes`, one worktree and one Haiku session each:
 
@@ -97,7 +162,7 @@ git worktree add ..\t-003 -b t-003
 claude --model haiku --autocompact 100000 "Use the lean-planes:ticket skill on tickets/T-003.md"
 ```
 
-To compare Haiku executors without the advisor, run the same with `$env:CLAUDE_CODE_DISABLE_ADVISOR_TOOL='1'` set first.
+Review and explorer permissions follow the active phase. Keep risk and test coverage constant across comparisons.
 
 Keep a phase only if `/lean report` shows cost per passed task down by 10% or more and no fewer passes than the previous phase on the same tasks. With 10 to 20 tasks a one-task swing is noise: rerun any task the two phases disagree on.
 
@@ -125,9 +190,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<this folder>\scripts\grade
 
 ## Facts this rests on (checked in Anthropic docs, 2026-12-18)
 
-- The advisor needs the Anthropic API, Claude Platform on AWS, or Claude Models on Google Cloud (Anthropic managed). It is not available on Bedrock, Google Cloud's Agent Platform or Foundry. It also needs feature-flag fetching (so no `DISABLE_TELEMETRY`), and no `availableModels` allowlist that excludes Opus.
-- Sonnet 5.5 can take Opus 5 or later as its advisor. Haiku 5.5 can take Opus 4.7 or later, so **Haiku subagents inherit the advisor**. There is no per-agent switch: this mod tells explorers not to call it and alerts if one does.
-- A pairing the API refuses is dropped silently. Each advisor call rereads the whole transcript uncached. Toggling `/advisor` keeps the prompt cache; switching models does not.
 - Prices per million input/output tokens: Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 up to a 100k-token prompt and $0.50/$2.50 above it (the 100k counts cache reads).
 
 ## Tested live (Claude Code 2.1.352, 2026-12-18)
@@ -140,7 +202,7 @@ On a small Node repo, in headless sessions loading this plugin:
 - P2: one advisor consultation was counted. Engine cost rose about $0.24 for it, which the estimate column leaves out.
 
 ## Known limits
-- Advisor detection reads the `advisorModel` setting, which `/advisor opus` saves. A session started with only the `--advisor` flag is treated as having no advisor.
+- A separate global Advisor configuration can still generate legacy calls. The plugin never edits account settings. Disable that feature separately when comparing costs.
 - Each session starts with its tool definitions in context (about 54k tokens in the test setup, mostly MCP servers). Fewer connected MCP servers lower every request.
 - The grader diffs the working tree against the merge base. Untracked new files aren't size-checked until they are added.
 

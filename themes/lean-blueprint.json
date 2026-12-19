@@ -1,0 +1,11 @@
+{
+  "name": "Lean Blueprint",
+  "base": "dark",
+  "overrides": {
+    "claude": "#85beff",
+    "planMode": "#e0edff",
+    "success": "#69e2ce",
+    "error": "#ff939e",
+    "userMessageBackground": "#143562"
+  }
+}

@@ -26,7 +26,16 @@ export type RunRecord = Partial<Identity> & {
   mainSteps: number
   /** Keyed by model id; Haiku 5.5 requests over 100k tokens go under `<id>>100k`. */
   models: Record<string, Bucket>
-  advisorConfigured: boolean
+  advisorConfigured?: boolean
+  reviewCalls?: number
+  reviewApproved?: number
+  reviewRevised?: number
+  reviewBlocked?: number
+  reviewLast?: string
+  reviewDirty?: boolean
+  reviewReason?: string
+  reviewStarted?: number
+  reviewMs?: number
   advisorCalls: number
   agentAdvisorCalls: number
   peakContext: number
@@ -60,15 +69,18 @@ export type Tally = { code: number; model: number }
 
 export type SwarmAgent = { type: string; description: string; status: 'running' | 'done' | 'failed'; at: number }
 
-export type DashEntry = { at: number; lane: 'rules' | 'advisor' | 'swarm' | 'guard'; text: string }
+export type DashEntry = { at: number; lane: 'rules' | 'review' | 'advisor' | 'swarm' | 'guard'; text: string }
 
 /** What the dashboard pane draws, beside RunRecord. */
 export type Dash = {
+  lastEdit?: number
+  grade?: 'unknown' | 'stale' | 'passed' | 'failed'
   log: DashEntry[]
   swarm: Record<string, SwarmAgent>
   file: Tally
   tool: Tally
   retry: Tally
+  colors?: Record<'sonnet' | 'opus' | 'haiku' | 'rules' | 'error', string>
   advisorRead: number
   lastAdvisorAt: number
   /** The main loop's model and effort, from its last request. */

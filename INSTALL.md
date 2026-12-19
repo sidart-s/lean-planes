@@ -55,17 +55,9 @@ In a new session:
 
 You may see a notice that some settings are not set and a hint to run `/plugin configure`. The defaults work; you can ignore it.
 
-## 4. Turn on the advisor (Opus)
+## 4. Enable independent reviews
 
-The advisor plane is off until you enable it. In any session:
-
-```
-/advisor opus
-```
-
-This saves `advisorModel` to your user settings. The advisor needs the Anthropic API, Claude Platform on AWS, or Claude Models on Google Cloud (Anthropic managed). It does not work on Amazon Bedrock, Google Cloud's Agent Platform or Microsoft Foundry, or when `DISABLE_TELEMETRY` is set.
-
-Then set the phase for your next session with `/lean phase P2` (see the README's rollout section).
+Run `/lean phase P2` and start a new session. Check `/lean status` or `/lean pane`. P2 through P4 offer the read-only Opus reviewer. The reviewer needs model access and the Agent tool. Old P2 preferences migrate on session start. No built-in Advisor setting is required. Turn off any separately configured Advisor in Claude Code to avoid duplicate charges.
 
 ## 5. Settings (optional)
 
@@ -77,7 +69,8 @@ Run `/plugin configure lean-planes@lean-planes`, or set them under `pluginConfig
 | `contextBudgetTokens` | 200000 | Context % is measured against this |
 | `warnPercent` | 45 | Ask for a STATE.md handoff at this share |
 | `loopLimit` | 3 | Block a command after this many failures in a row |
-| `advisorSilentSteps` | 20 | Alert if the advisor has not fired after this many requests |
+| `maxReviewsPerTask` | 3 | Review attempts per task session, clamped to 1–10 |
+| `cockpitSkin` | midnight | midnight, stealth, blueprint, amber, glacier or aviation |
 | `bigReadBytes` | 120000 | Redirect whole-file reads larger than this |
 | `mergeBase` | origin/main | Branch `/lean report` checks merges against |
 
@@ -123,7 +116,7 @@ Add the marketplace to your organization's managed settings so it appears in eve
 | Dashboard does not open | Check `openPaneOnStart` is true; open it with `/lean pane`. A very narrow window may have no room for a pane. |
 | Install refused / marketplace not allowed | Your organization's policy blocks it: ask your admin (section 8). |
 | `Marketplace file not found` | Check the address is exactly `sidart-s/lean-planes` and github.com is reachable from your network. |
-| Advisor never fires | Run `/advisor` to see its state. The dashboard alerts if it stays silent. See section 4 for provider limits. |
+| Reviewer unavailable | Check P2 or later in a fresh session, remaining review budget, Agent permissions and Opus access. Hand off if required evidence is missing. |
 | A command you expected to run is refused | Read the reason: lean-planes guards ask before secrets files, force-push, `reset --hard` and deleting pre-existing files, and want changed files read before tests. |
 | See what the plugin is doing | Start Claude Code with `claude --debug`; plugin lines start with `lean-planes:`. |
 
