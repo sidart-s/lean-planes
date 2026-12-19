@@ -6,10 +6,21 @@
 
 1. **Read-only source review completed** against 4acf83a and the 8faa739 verification line, including staged and untracked changes. Focused on supervised dispatch, review evidence, budgets and test changes. No project execution during review. No separate reviewer or live provider verification.
    - Medium · scripts/claude.mjs:13–15 accepts a string limit "2" at offset 1 as an end of 12. A successful Read can support an out-of-range line 3 citation. Validate numeric ranges.
-   - Medium · scripts/acceptance.mjs:23–25 accepts fractional counters. Set total.attempts to 0.5 plus 1 or total.input to 0.5 on a clean report. Invalid telemetry can produce review or eligibility instead of checkpoint. Observation grants no authority.
+   - Medium · scripts/acceptance.mjs:23–25 accepts fractional counters. Set total.attempts to 1.5 or total.input to 0.5 on a clean report. Invalid telemetry can produce review or eligibility instead of checkpoint. Observation grants no authority.
    - Coverage · bench/m17/release.mjs:21–25 reports paired losses even when aggregate wins qualify for inspection. Add a swapped-outcome test. Eligibility for review still requires human inspection under the release rule.
 
 2. **Consolidated locally** on codex/consolidated at 124d982, descended from 8faa739 and main ac801e1. Matched the entire 4acf83a working snapshot via a separate index before removing a trailing blank line. No tracked verification files lost. Original branch, staging and worktrees retained. Both defects reproduced before fixes. 40/40 targeted tests passed after numeric range checks and local-v3 observation validation. Preserve v1/v2 for existing bindings. Paired losses already surface for inspection.
+
+3. **Offline development benchmark completed** on Windows with Node 24.24.0. Run [node bench/history.mjs](bench/history.mjs) in a full local clone. The [raw runs](evidence/history.json) use fresh detached snapshots and identical test files per comparison. Time measures test execution only.
+
+| Repository change | Before | Historical fix | Consolidated 46f1ce7 |
+| --- | --- | --- | --- |
+| Reporting, spec, tickets, grading and runner | e84dcf0 · 0/9 · 5,437 ms | 6eb951c · 9/9 · 5,895 ms | 9/9 · 5,886 ms |
+| Citation ranges and observation counters | 124d982 · 0/2 · 142 ms | Same as consolidated | 2/2 · 140 ms |
+
+Eight historical assertions failed as expected. The ninth case rejected a pinned filename with spaces before execution, so that baseline cannot demonstrate detection of mid-run edits. Both new cases failed assertions before the fixes. These are regression cases from two changesets. Tests accompanied the fixes. No blind writer trial, independent delivery rate, model usage, savings or speedup inferred. A live paired development trial remains open. Retain fixed serial supervision.
+
+**Regression checks** — Across reruns 357 Node cases passed, 13 skipped (seven restart, four Linux, one native engine, one PTY). The initial combined command passed 350, skipped 14 and failed seven including the plugin file mistakenly run under Node. Restored locked local M7 parser dependencies and reran graph and mod tests with Windows link permissions (17/17 including the skipped junction). Claude plugin test passed 30/30 separately. No release, push or changes to acceptance authority.
 
 ## P2 terminal verification
 
