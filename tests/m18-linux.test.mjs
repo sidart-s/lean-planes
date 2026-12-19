@@ -49,7 +49,7 @@ test('Linux offline serial and parallel candidates have identical integrated tre
     git(root,'-c','user.name=Test','-c','user.email=test@example.com','commit','--no-gpg-sign','-qm','base')
     const base=git(root,'rev-parse','HEAD').trim()
     const revisions=[]
-    for(const width of [1,2]){
+    for(const width of process.env.LEAN_M18_REVERSE==='1'?[2,1]:[1,2]){
       const result=await pilot({home,root,base,writer,runner,files,protect:['protected.txt'],
         tickets:batch,limits,width,ms:180000})
       try {
