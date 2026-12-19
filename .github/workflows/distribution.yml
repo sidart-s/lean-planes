@@ -1,0 +1,46 @@
+name: Lean Planes installation and rollback
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  lifecycle:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install CLI in runner tools
+        run: |
+          npm install -g --no-audit --no-fund @anthropic-ai/claude-code@2.1.353
+          claude --version
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            echo "LP_TEST_CLAUDE=$(npm root -g)/@anthropic-ai/claude-code/bin/claude.exe" >> "$GITHUB_ENV"
+          fi
+      - name: Validate mods and exercise the JS package
+        run: |
+          node --test tests/mods.test.mjs tests/cockpit.test.mjs
+          node bench/m12/lifecycle.mjs js
+      - name: Build a local engine for this runner
+        run: |
+          rustup toolchain install 1.88.0 --profile minimal --no-self-update
+          cargo +1.88.0 test --locked --manifest-path native/Cargo.toml
+          cargo +1.88.0 build --locked --release --manifest-path native/Cargo.toml
+          exe=native/target/release/lean-engine
+          if [[ "$RUNNER_OS" == Windows ]]; then exe="$exe.exe"; fi
+          node scripts/m9/pack.mjs "$exe"
+      - name: Require native parity and test the packaged engine
+        run: |
+          LEAN_M9_REQUIRED=1 node --test bench/m9.test.mjs
+          node bench/m12/lifecycle.mjs rust

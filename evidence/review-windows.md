@@ -1,6 +1,8 @@
 # Lean Planes 0.5.0 verification on Windows
 
-The live Opus checks used isolated synthetic files. No application code was used as reviewer input.
+## Scope and privacy
+
+The project diff stayed local. Automatic approval review rejected an external Codex review and the user selected offline checks only. No independent person or external model reviewed the diff. The two live Opus calls used isolated synthetic fixtures before the offline review. No application code was used as reviewer input.
 
 ## Live reviewer
 
@@ -36,3 +38,15 @@ In a Windows pseudo-terminal, the status line emitted both expected RGB sequence
 ## Local code review
 
 Compared the report handler with the installed Claude Code type declarations. A report can be consumed by another hook or carry a refusal, warning or unavailable host review. The previous handler could count a flagged approval, or combine a consumed result with replacement text. Added a regression test and changed the handler to preserve consumed results, count blocked approvals as invalid and reject incomplete reports. The host warning remains attached. The tests establish parser behavior, not the semantic accuracy of a cited finding.
+
+## Rust
+
+Windows Code Integrity event 3077 identified the unsigned lean-engine.exe. Cargo Clippy on Windows was also blocked while running dependency build scripts (4551). No current-user code signing certificate was found. A native rollout needs a build accepted by the device’s signing policy. The Windows executable remains outside automatic discovery. No OS control was disabled.
+
+The offline Docker build used the local lean-planes-m9:local image, Rust 1.88, Node 24 and cached crates. The rebuilt Linux x64 executable matched the local distribution SHA-256, `82535f49bfb6b6073d015d6ee6aed9dcaae14fb2a77240a550effe7a45e47ac9`. The portable source is in native/engine. Run `cargo build --release --locked --offline` from native in a provisioned Linux x64 environment, then `node scripts/m9/pack.mjs native/target/release/lean-engine` from the checkout root. Transfer the generated Linux package to the same relative location on Windows.
+
+From Windows, `node bench/m9/windows.mjs` required Rust for four checks. Search took 294 ms, summary 271 ms, valid review 280 ms and malformed review 261 ms. Each time includes container lifecycle and a JS comparison. The local search CLI returned the same first two results as JavaScript. The container had no network, no repository mount, no added privileges and a read-only filesystem. The adapter runs one container per request.
+
+## Direct Windows execution
+
+Windows reported Smart App Control On. The local PE file is x64, imports Windows system libraries and matches the package SHA-256. Authenticode returned NotSigned. No code-signing certificate was available in the current-user or local-machine personal stores. The [readiness check](../scripts/m9/check-windows.ps1) rejected it before execution. No Docker command was used in this follow-up. A trusted signed executable is still needed to run native parity.

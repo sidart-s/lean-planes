@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "mode": "supervised offline controls",
+  "costUSD": null,
+  "cases": [
+    {
+      "id": "routine",
+      "file": "tests/message-factory.test.mjs",
+      "name": "one offline message produces one supervised review without ticket preparation",
+      "expected": "review package",
+      "human": "approve before integration"
+    },
+    {
+      "id": "ambiguous",
+      "file": "tests/intent.test.mjs",
+      "name": "pause only the decision and its dependents",
+      "expected": "partial pause",
+      "human": "resolve ambiguity"
+    },
+    {
+      "id": "sensitive",
+      "file": "tests/risk.test.mjs",
+      "name": "risk: planned sensitive path",
+      "expected": "critical",
+      "human": "review scope"
+    },
+    {
+      "id": "invalid",
+      "file": "tests/message-factory.test.mjs",
+      "name": "visible-only fix leaves a failed review with independent evidence",
+      "expected": "reject visible-only fix",
+      "human": "none"
+    },
+    {
+      "id": "budget",
+      "file": "bench/m8.test.mjs",
+      "name": "budget exhaustion, malformed usage and out-of-scope edits stop before verification",
+      "expected": "stop",
+      "human": "authorize additional spend before retry"
+    },
+    {
+      "id": "interruption",
+      "file": "bench/m8.test.mjs",
+      "name": "lost verifier recovers at a clean checkpoint without a second writer charge",
+      "expected": "recover without duplicate charge",
+      "human": "none for recovery"
+    },
+    {
+      "id": "conflict",
+      "file": "tests/m18-schedule.test.mjs",
+      "name": "preserve siblings after conflict",
+      "expected": "stop integration",
+      "human": "resolve conflict"
+    }
+  ],
+  "fixtures": {
+    "tests/message-factory.test.mjs": "a9c52ac1ec3dcaed7ca491722f6aff9d3245613b24e6985e04d3c3cc43373c83",
+    "tests/intent.test.mjs": "4a5026259a1de56d2a37b0b92c604e7baa3e44578ba873da5d87f409a513bf4c",
+    "tests/risk.test.mjs": "6e5b79d5ad44b5bb2d889b80a393a887eaab034e567ade13285b49608d56231a",
+    "bench/m8.test.mjs": "a6001c8c6d1da9b207d2998425f615a26d8c90363814498ae27f6fda923f2d37",
+    "tests/m18-schedule.test.mjs": "eaf8e063850bfb1e26736f3c15a2556259fa87b339143d05e546b75f06bca961",
+    "bench/m18/fixtures.mjs": "0b9f1f31782c96d6de83b58316abac04eb75401510ffea778e400030b3d8ad26",
+    "bench/m18/replay.mjs": "d7e8f9ea9c41d2f1df6fe30b1ece4c068c2ae0272ca2f4750311a7e09d21403c",
+    "bench/m6/fixture.mjs": "a075cd91193fda099c196aae98a7298752fa38d45ccb1aa2164bf7d0b1720e25",
+    "bench/m6/SPEC.sample.md": "b6a027d76701bce9e17f39ead4a9504b5c73a7ac002fc671e20966519d591dc3",
+    "bench/m6/heldout/prop1.heldout.mjs": "9c1ba953853ab8934cb536347c6fef82fdc6c8ed30b056122e841b09551f7e41",
+    "bench/m6/heldout/prop2.heldout.mjs": "3a61641b4f8459ff45a611c2484503ce53678a0c4fde0dfb56edadc40f45e4b8",
+    "bench/m6/heldout/t001.heldout.mjs": "5bdac1ddc5b8aedee5547b6119204f5cf9286e23f8844b82a41fdb6ed62619e4",
+    "bench/m6/heldout/t002.heldout.mjs": "6f8655a366a0c5b00d85d41be8394c4071bf1b9684cc183d8d9c61ae8321343d",
+    "bench/m6/tickets/T-001.md": "71849dcdd72bc3e3ee9fdc955126e77810932f30fc7ecf64f2ec8738699e70ad",
+    "bench/m6/tickets/T-002.md": "00bc1f1b5769d736a70e5392804af6c60042646a07455f95dc7aad7cf105cc26"
+  }
+}

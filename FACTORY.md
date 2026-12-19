@@ -139,3 +139,8 @@ New message jobs include an observation in `review.json`. The controller compare
 | authorization | A separate action requires explicit permission for its destination. |
 
 The normal grader flags the reason for the red test for human review. An ordinary edit can therefore predict review. Declare semantic risks in the trusted catalog, including breaking contracts and destructive operations. The path classifier cannot infer those reliably from source contents. Local approval never merges, publishes, deploys or authorizes spending.
+
+
+### Observation rollback
+
+In the trusted external message configuration, set `"acceptanceMode": "supervised"` to omit predictions for new jobs. Omit the field or set it to `"observe"` to record advisory predictions. Both modes require explicit approval. Changes apply at job creation. Reuse the original supervisor home and request ID to reopen a pending job. Its sealed evidence, review requirements and journal remain in force. Do not edit stored reports or resubmit with a new ID.

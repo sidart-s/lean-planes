@@ -15,9 +15,9 @@ import { observe, current } from './acceptance.mjs'
 import { combine, proof, visible } from './independent.mjs'
 import { assessVerdict } from './verdict.mjs'
 
-function observation(s,report) {
+function observation(s,report,policy) {
   const names=git(s.tree,'diff','--no-renames','--name-only','-z',s.base,s.head)
-  return observe(report,names.split('\0').filter(Boolean),hash)
+  return observe(report,names.split('\0').filter(Boolean),hash,'local',policy)
 }
 
 const closed = new Set(['accepted','failed','cancelled','exhausted'])
@@ -72,7 +72,7 @@ function alive(pid) {
 
 // One global active slot, including paused jobs and pending reviews. Each process
 // claims its phase durably before any side effect. Never hold a DB lock over a child.
-export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
+export function factory(dir,home=join(homedir(),'.lean-planes','factory'),acceptanceMode='observe') {
   const root = realpathSync(dir)
   const repo = realpathSync(git(root,'rev-parse','--path-format=absolute','--git-common-dir').trim())
   mkdirSync(home,{recursive:true,mode:0o700})
@@ -124,7 +124,7 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
       else if (intent==='pause' && !closed.has(next)) {s.resume=next; next='paused'}
       if (s.grade) {
         const report = {...evidence(s),request:s.request,outcome:next}
-        if (s.request) {
+        if (s.request && s.acceptanceMode!=='supervised') {
           report.observation=observation(s,report)
           s.observed=true
         }
@@ -202,6 +202,7 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
         if (history.some(r=>r.pins!==plan.pins || JSON.stringify(r.options)!==JSON.stringify(plan.options)))
           throw Error('request id conflict')
         plan.request=generated
+        plan.acceptanceMode=acceptanceMode
         if(!generated.slices.find(x=>x.ticket===plan.ticket.id)?.design)
           throw Error('missing independent design')
         plan.independent=true
@@ -217,10 +218,11 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
     const state=run(s)
     return generated ? drive({act},state) : state
   }
-  function act(id,action,digest,verdict) {
+  function act(id,action,digest,verdict,expectedRevision) {
     let dispatch=false
     const selected=transaction(()=>{
       const s=get(id)
+      if (expectedRevision!==undefined && expectedRevision!==s.audit.length) throw Error('stale job')
       if (closed.has(s.status)) throw Error('job is closed')
       if (busy.has(s.status)) {
         if (action==='recover') {
@@ -279,7 +281,7 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
           throw Error('changed evidence')
         if (s.observed && !current(report.observation,observation(s,{
           ...evidence(s),request:s.request,outcome:report.outcome
-        }))) throw Error('stale observation')
+        },report.observation?.binding?.version))) throw Error('stale observation')
         if(s.independent){
           const required=s.request.slices.find(x=>x.ticket===s.ticket.id).design.requireReview
           const changed=new Set(git(s.tree,'diff','--no-renames','--name-only','-z',s.base,s.head).split('\0'))

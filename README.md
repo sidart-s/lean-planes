@@ -18,22 +18,42 @@ The lead handles routine checks. Ask for review before planning and finishing hi
 
 The reviewer returns `APPROVE`, `REVISE` or `BLOCK` with risk and cited findings. Invalid reports block approval. Verify each citation and rerun affected checks. Interactive escalation is prompt-driven. The headless loop requires approval for mandatory reviews and checks citations against successful Read requests. Neither path authorizes publication. The cockpit tracks the last verdict separately from the grade. Observed edits invalidate approvals. External edits can escape detection.
 
-## Milestone guide
+## Optional native engine
 
-M1–M8 track development. P1–P4 are the settings you compare on your own tasks. Start with a baseline and keep the acceptance checks fixed across runs.
+The [M9 adapter](scripts/m9/index.mjs) supports incremental search frames, telemetry summaries and review validation. The M7 search command and headless reviewer use a local package when available. The interactive hook runs TypeScript. Missing, incompatible or corrupt packages fall back to JavaScript. Install only trusted builds. A colocated checksum detects corruption but cannot authenticate a publisher.
 
-| Milestone | What you can do | Evidence |
-|---|---|---|
-| M1 | Group retries by task and identify missing token prices. | [Measurement report](evidence/m1-report.md) |
-| M2 | Compare baseline and P1 on paired tasks. | [Pilot results](evidence/m2-results.md) |
-| M3 | Measure startup context and compare session strategies. | [Context experiments](evidence/m3-results.md) |
-| M4 | Compare projected JSON and TOON on verified tasks. | [Codec replay](evidence/m4-replay.md) |
-| M5 | Route tickets by budget and use failure details to guide retries. | [Routing replay](evidence/m5-replay.md) |
-| M6 | Turn a spec into tickets and grade changes independently. | [Verification results](evidence/m6-results.md) |
-| M7 | Trace JavaScript dependencies and recheck saved repository facts. | [Search and memory replay](evidence/m7.json) |
-| M8 | Run low-risk tickets one at a time in the [supervised local factory](FACTORY.md). | [Factory trial](evidence/m8-trial.json) |
+From the checkout, build on the target platform with `cargo build --locked --release --manifest-path native/Cargo.toml` and package with `node scripts/m9/pack.mjs native/target/release/lean-engine` (append `.exe` on Windows). Use Node 24. Set `LEAN_M9_REQUIRED=1` for native verification with `node --test bench/m9.test.mjs bench/review.test.mjs`. Run `node bench/m9/measure.mjs` on Linux with GNU time. Never disable OS controls to load an unsigned package.
 
-The factory is opt-in. It leaves promotion to a human reviewer. The M8 trial recorded no model usage data, so cost per verified task remains unknown.
+### Native Rust on Windows
+
+The [M12 Windows build and SignPath guide](signpath/README.md) covers the local MSVC build, manual signing workflow, required environment protections and signed-package checks. Signing is off by default. No release or publication step is configured.
+
+Use a trusted x64 Windows build. If Smart App Control rejects the unsigned executable, obtain a build signed by an approved publisher. See [Microsoft’s signing guidance](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/code-signing-for-smart-app-control). Signing changes the file hash. Package the signed file in a separate staging directory before testing it.
+
+In PowerShell from the checkout, use Node 24 and an independently verified publisher certificate thumbprint. The example assumes the signed executable is already available at the specified location.
+
+```powershell
+$engine = 'C:/trusted-release/lean-engine.exe'
+$staging = Join-Path $PWD 'native/dist/windows-candidate'
+node scripts/m9/pack.mjs $engine $staging
+if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
+./scripts/m9/check-windows.ps1 -PackageDir $staging -RunParity -SignerThumbprint $expectedPublisherThumbprint
+```
+
+The script checks package integrity, Authenticode and the expected signer before running four native checks. A JavaScript fallback fails the test. Only after successful checks, install the verified candidate with `node scripts/m9/pack.mjs native/dist/windows-candidate/lean-engine.exe`. Default search discovers the resulting win32-x64 package. No Docker service is involved. Run `./scripts/m9/check-windows.ps1` without arguments to inspect the original local windows-build package without executing it.
+
+### Rust on Windows with Docker Desktop
+
+Leave Windows App Control enabled. When the unsigned executable is blocked, the default search uses JavaScript. To opt into Rust for one search from PowerShell, run the following commands from this trusted checkout with Docker Desktop running in Linux container mode.
+
+```powershell
+node bench/m9/windows.mjs
+node scripts/m7/cli.mjs search-docker searchRepo 2
+```
+
+The smoke test requires Rust and checks results against JavaScript. The CLI warns and falls back if Docker is unavailable. Both require the locally built `lean-planes-m9:local` image and the matching Linux x64 package under `native/dist/linux-x64`. Those local artifacts are excluded from Git. The [offline test record](evidence/review-windows.md) describes this machine’s setup and limitations.
+
+The adapter accepts `{native:'docker'}` for search, summary and review validation. It uses the local Docker Desktop named pipe, with image pulls and container networking disabled. Only the Linux engine file is mounted, read-only. JSON passes over stdin. A fresh container costs roughly 260–300 ms here, so batch work when possible. Interactive Claude hooks stay on TypeScript.
 
 ## Lean Cockpit preview
 
@@ -72,6 +92,8 @@ Choose the status palette separately by changing the last argument to `midnight`
 See Claude Code's [theme guide](https://code.claude.com/docs/en/terminal-config) and [status line reference](https://code.claude.com/docs/en/statusline).
 
 ### Make a skin pack
+
+For a shareable, versioned mod, follow the [v1 skin pack specification](scripts/m12/SKINS.md) and try the [Orchid example](themes/packs/orchid.json). The following instructions cover plain native themes.
 
 One native Claude theme JSON file supplies both palettes. Start with [Midnight](themes/lean-midnight.json). Save a copy under a unique filename and change the name and colors. Lean accepts UTF-8 regular files up to 16 KiB with exactly these fields.
 
@@ -263,3 +285,37 @@ Use ordinary search by default. Request the graph for JavaScript impact analysis
 Use `--verified` only after confirming the exact non-sensitive term or decision line. Remembering a command **executes** a visible check from an external trusted M6 configuration. Recall never executes it. A hit returns the check ID and provenance. Rerun checks for current acceptance. Exit 1 with JSON null means a miss. Exit 2 indicates an invalid request or verification failure.
 
 Records live in the worktree Git metadata directory as `lean-m7-*.json`. They hold revision, line and digests. Values are reconstructed from current evidence. Branch, revision, source or scope mismatches invalidate a record. Commands also bind the check and eligible worktree contents. External services, environment variables and excluded inputs can change independently. The inventory uses tracked and non-ignored untracked files, excluding known secret paths, generated output, held-out directories, links, binary data and files above 1 MiB. Secret detection is heuristic. Keep private material outside project sources and never confirm a sensitive line.
+
+## Terminal dashboard
+
+The optional Ratatui companion reads local data and leaves approval in the supervised factory. Build from the plugin root with Rust 1.88+ using `cargo build --locked --release --manifest-path native/dashboard/Cargo.toml`. Live mode also needs Git and Node 24. The Windows launcher supports the local build in `native/dist/dashboard` and the Cargo release build.
+
+From PowerShell in this checkout, try the read-only sample, then connect to the current repository.
+
+```powershell
+.\scripts\dashboard.ps1 -Replay
+.\scripts\dashboard.ps1
+```
+
+On Linux or macOS, set LP to the absolute path of your trusted installation. Run live mode from the repository that owns the factory jobs.
+
+```sh
+"$LP/native/dashboard/target/release/lean-dashboard" --replay "$LP/native/dashboard/replay.json"
+"$LP/native/dashboard/target/release/lean-dashboard" --bridge "$LP/scripts/dashboard.mjs"
+```
+
+Use `/lean export` in Claude Code to populate the activity charts. The dashboard rereads `~/.claude/lean-planes/runs.json` every three seconds. Set `LEAN_DASH_EXPORT` to another trusted export if needed. The charts show up to 80 recorded runs across the export, oldest first, with independent scales. Dots indicate missing values and underscores mark zero. Request counts group the latest run by model family. Estimated USD comes from the plugin price table. A new export updates this snapshot. Factory status updates independently from `~/.lean-planes/factory/factory.db` for the current repository.
+
+| Key | Action |
+|---|---|
+| ↑ / ↓ | Select a job from the latest 80 |
+| Tab or Enter | Toggle ticket history, checks, package paths and diff preview |
+| Page Up / Page Down / Home | Scroll or return to the top |
+| t / f | Cycle six palettes or refresh data |
+| p / r / x / i | Request pause, resume, cancellation or recovery of an interrupted job |
+| Shift+Y / Esc | Confirm a pending action or back out |
+| q or Ctrl+C | Close without changing the job |
+
+Busy workers process queued pause or cancellation at a checkpoint. Recovery checks the original owner and journal. Resume returns control to the factory checkpoint. The companion cannot approve, merge or publish. Read the full patch before approving through the existing factory. The preview verifies stored digests and shows at most 60 lines of 200 characters from packages up to 1 MiB per file.
+
+For development, run `cargo test --locked --manifest-path native/dashboard/Cargo.toml`. On Linux build the debug binary, then run `sh terminal-test.sh` from native/dashboard. For the live integration test set LEAN_DASH_BIN to the absolute binary path and run `node --test tests/dashboard.test.mjs` from the plugin root. The PTY checks require util-linux script.

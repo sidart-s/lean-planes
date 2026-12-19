@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "type": "skin",
+  "id": "orchid",
+  "skin": {
+    "name": "Lean Orchid",
+    "base": "dark",
+    "overrides": {
+      "claude": "#ddb7ff",
+      "planMode": "#80dfff",
+      "success": "#68e7b5",
+      "error": "#ff8999",
+      "userMessageBackground": "#30213f"
+    }
+  }
+}

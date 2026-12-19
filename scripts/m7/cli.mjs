@@ -1,12 +1,20 @@
+import { searchRepo } from '../m9/index.mjs'
 import { indexRepo, query } from './graph.mjs'
 import { remember, recall } from './memory.mjs'
 
-const usage = 'Expected search|graph SYMBOL [LIMIT], or remember|recall term|decision KEY FILE LINE [--verified], or remember|recall command CHECK FILE CONFIG'
+const usage = 'Expected search|search-docker|graph SYMBOL [LIMIT], or remember|recall term|decision KEY FILE LINE [--verified], or remember|recall command CHECK FILE CONFIG'
 function main([action,kind,key,scope,arg,confirm,...extra]) {
   const dir = process.cwd()
-  if (action === 'search' || action === 'graph') {
+  if (action === 'search' || action === 'search-docker' || action === 'graph') {
     if (!kind || scope !== undefined) throw Error(usage)
-    return query(indexRepo(dir,{search:action==='search'}),kind,{limit:Number(key ?? 24)})
+    const limit = Number(key ?? 24)
+    if (action === 'search-docker') {
+      const result = searchRepo(dir,[kind],{limit,native:'docker'})
+      if (result.engine !== 'rust') console.error('Docker unavailable. Using JS:',result.reason)
+      return result.value[0]
+    }
+    if (action === 'search') return searchRepo(dir, [kind], {limit}).value[0]
+    return query(indexRepo(dir),kind,{limit})
   }
   if (!['remember','recall'].includes(action) || !['term','decision','command'].includes(kind) || !arg || extra.length) throw Error(usage)
   const command = kind === 'command'

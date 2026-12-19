@@ -1,0 +1,15 @@
+{
+  "notice":"",
+  "runs":[
+    {"usd":0.38,"context":22000,"cache":9200},
+    {"usd":0.22,"context":19000,"cache":12100},
+    {"usd":null,"context":null,"cache":null},
+    {"usd":0.12,"context":15600,"cache":13400},
+    {"task":"Budget totals","phase":"P2-review","execution":5,"judgment":1,"exploration":3,"reviews":1,"usd":0.19,"context":18500,"cache":15200}
+  ],
+  "jobs":[
+    {"id":"sample-1","ticket":"T-003","status":"review","history":["prepared","written","verifying","review"],"checks":["PASS suite","PASS heldout"],"package":"sample/review.json","patch":"sample/change.patch","diff":["- return a - b","+ return a + b"]},
+    {"id":"sample-2","ticket":"T-002","status":"failed","history":["written","verifying","failed"],"checks":["PASS suite","FAIL heldout"]},
+    {"id":"sample-3","ticket":"T-001","status":"paused","history":["written","verifying","interrupted","paused"],"checks":[]}
+  ]
+}

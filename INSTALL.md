@@ -123,3 +123,23 @@ Add the marketplace to your organization's managed settings so it appears in eve
 ## What the plugin stores
 
 Nothing leaves your machine. Per-session numbers go to Claude Code's local plugin store (`/lean export` writes them to `~/.claude/lean-planes/runs.json`), and grades to `~/.claude/lean-planes/grades.jsonl`. It reads no secrets and sends nothing to any service.
+
+## Local distribution checks
+
+Use these checks before promoting a build. They create a temporary local marketplace and Claude profile, install an isolated copy of the runtime files, change a package version and a marker file, roll back, uninstall with `--keep-data`, then remove the temporary profile. They check settings and a [v1 custom skin](scripts/m12/SKINS.md) at each stage. The temporary version is a test fixture. This does not publish a release or modify the active installation.
+
+With Node 24, Git, Claude Code 2.1.353 and Rust 1.88 available, run from the source root on Linux or macOS. Use a clean checkout for the native build so an existing engine is never replaced.
+
+```sh
+node --test tests/mods.test.mjs tests/cockpit.test.mjs
+node bench/m12/lifecycle.mjs js
+cargo +1.88.0 test --locked --manifest-path native/Cargo.toml
+cargo +1.88.0 build --release --locked --manifest-path native/Cargo.toml
+node scripts/m9/pack.mjs native/target/release/lean-engine
+LEAN_M9_REQUIRED=1 node --test bench/m9.test.mjs
+node bench/m12/lifecycle.mjs rust
+```
+
+Use the [Windows signing guide](signpath/README.md) for the MSVC track. To test a previously built package, pass its directory explicitly, for example `node bench/m12/lifecycle.mjs rust native/dist/windows-build`. The native test requires the Rust engine at every stage. JavaScript fallback fails that case. The JS test copies no binary. The [manual OS matrix](.github/workflows/distribution.yml) runs the two cases on Windows, macOS and Linux without signing or releasing anything.
+
+For an actual rollback, keep a known-good local marketplace checkout and its versioned plugin files. Restore that checkout at the same local marketplace path, run `claude plugin marketplace update MARKETPLACE` and `claude plugin update PLUGIN@MARKETPLACE`, then restart Claude Code and check the installed version. Use `claude plugin uninstall PLUGIN@MARKETPLACE --keep-data` to retain plugin data. These steps were tested with an isolated local marketplace. Hosted marketplace behavior remains unverified.

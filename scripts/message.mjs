@@ -18,6 +18,8 @@ export function submit(root,home,configPath,request,after) {
   let controller,phase='configuration'
   try {
     const config=JSON.parse(readFileSync(external(configPath,'configuration'),'utf8'))
+    if(config.acceptanceMode!==undefined && !['observe','supervised'].includes(config.acceptanceMode))
+      return blocked('invalid acceptance mode')
     const writer=external(config.writer,'writer')
     const runner=external(config.runner,'runner')
     phase='runner'
@@ -37,7 +39,7 @@ export function submit(root,home,configPath,request,after) {
         !Array.isArray(config.worker.files)) return blocked('invalid or unavailable Linux worker')
       spec.worker=config.worker
     }
-    controller=factory(root,home)
+    controller=factory(root,home,config.acceptanceMode)
     return controller.start({writer,runner,limits:spec.budget,protect:config.protect},spec,after)
   } catch(error) {
     return blocked(/^(?:(?:missing|unsafe) (?:configuration|writer|runner)|request id conflict|factory busy|unsupported intent|missing dependency|dependency cycle|unknown continuation|integration required|budget exhausted or unknown)$/.test(error.message)

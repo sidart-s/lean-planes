@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {reviewDecision} from '../scripts/m9/index.mjs'
 import {rulesText, reviewRoute, parseReview} from '../hooks/lib.ts'
 const valid = {verdict:'APPROVE', risk:'low', findings:[{file:'src/foo.ts',line:3,reason:'Matches acceptance tests'}]}
 test('only a complete cited review can approve', () => {
@@ -9,9 +10,13 @@ test('only a complete cited review can approve', () => {
     ...[{line:0},{line:1.2},{file:'../secret'},{reason:' '},{file:'/root'}].map(change=>[
       {...valid,findings:[{...valid.findings[0],...change}]},'INVALID'])
   ]) {
-    assert.equal(parseReview(JSON.stringify(report)),expected)
+    const raw=JSON.stringify(report)
+    const result=reviewDecision(raw)
+    assert.equal(result.value,expected)
+    assert.equal(reviewDecision(raw,{native:false}).value,expected)
+    if(process.env.LEAN_M9_REQUIRED==='1') assert.equal(result.engine,'rust',result.reason)
   }
-  assert.equal(parseReview('APPROVE foo:1'),'INVALID')
+  assert.equal(reviewDecision('APPROVE foo:1').value,'INVALID')
 })
 test('review is risk gated, budgeted and independent of saved advisor state',()=>{
   assert.equal(reviewRoute(1,0,3),'off')

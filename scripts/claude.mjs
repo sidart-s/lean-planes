@@ -1,12 +1,13 @@
 import { spawnSync } from 'node:child_process'
 import { performance } from 'node:perf_hooks'
 import { resolve } from 'node:path'
-import { gateFindings, parseReview } from '../hooks/lib.ts'
+import { reviewDecision } from './m9/index.mjs'
+import { gateFindings } from '../hooks/lib.ts'
 
 export const models={explorer:'claude-haiku-5-5',writer:'claude-sonnet-5-5',reviewer:'claude-opus-5-5'}
 
 export function reviewEvidence(note, reads, cwd) {
-  if (parseReview(note) !== 'APPROVE') return false
+  if (reviewDecision(note).value !== 'APPROVE') return false
   return JSON.parse(note).findings.every(({file,line}) => reads.some(({name,input}) => {
     if (name !== 'Read' || typeof input?.file_path !== 'string') return false
     const start = Math.max(1, input.offset ?? 1)
