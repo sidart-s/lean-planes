@@ -16,6 +16,7 @@ test('writer mounts no worktree and inherits no supervisor environment',()=>{
     '--new-session','--die-with-parent','--disable-userns','--cpu=3:3','--core=0:0'])
     assert.ok(args.includes(flag))
   assert.ok(!args.includes('--bind'))
+  assert.ok(args.includes('--jitless'))
   assert.deepEqual(args.slice(-2),['--','/task/writer.mjs'])
 })
 
@@ -37,4 +38,3 @@ for(const [name,bad] of [
   ['injected flag',{...check,script:'--eval'}],['preload',{...check,args:['--require','bad']}],
   ['directory script',{script:'/snapshot'}],['host root',{script:'/'}],['relative snapshot',{...check,cwd:'elsewhere'}]
 ]) test('reject '+name,()=>assert.throws(()=>plan(bad)))
-

@@ -64,7 +64,7 @@ The budget persists across retries. Each attempt spends from the same allowance.
 
 Keep this file at the repository root. At the start of a session, pick the first unchecked ticket in the current milestone. Load only that ticket and its relevant files into Claude. At the end, tick completed work with `[x]`, append evidence to the log and update the header and table together. If blocked, record the blocker and next action. Advance only when the exit check passes. Reopen a milestone if its evidence stops holding.
 
-M1–M12 track development. Pick the first open ticket in the relevant track. The existing `/lean phase P1` through `P4` commands select runtime experiments (baseline, review, explorers, executors). They do not advance this plan. Tracking here is manual.
+M1–M19 track development. Pick the first open ticket in the relevant track. The existing `/lean phase P1` through `P4` commands select runtime experiments (baseline, review, explorers, executors). They do not advance this plan. Tracking here is manual.
 
 | Milestone | State | Deliverable | Decision |
 |---|---|---|---|
@@ -80,13 +80,13 @@ M1–M12 track development. Pick the first open ticket in the relevant track. Th
 | M10 | Active | Lean Cockpit | Can users see session state at a glance? |
 | M11 | Planned | Companion terminal dashboard | Can users supervise M8 runs interactively? |
 | M12 | Planned | Distribution and mods | Can users install, extend and roll back safely? |
-| M13 | Ready to plan | Message intake | Can one request produce runnable slices? |
+| M13 | Experimental | Message intake | Can one request produce runnable slices? |
 | M14 | Experimental | Risk and permissions | Which actions require judgment? |
 | M15 | Experimental | Independent acceptance | Can a wrong patch pass? |
 | M16 | Experimental | Recovery and isolation | Can a job resume without duplicate effects? |
 | M17 | Experimental | Adaptive routing | Does extra context or review earn its cost? |
 | M18 | Experimental | Concurrent work | Can independent writers finish safely? |
-| M19 | Experimental | Autonomy evaluation | Should local acceptance be enabled? |
+| M19 | Proposed | Autonomy evaluation | Should local acceptance be enabled? |
 
 **First release boundary:** M1–M4. Ship reliable reporting and only the optimizations that earn their place. Reorder M3–M7 if M2 identifies a different dominant cost. M8 depends on reliable verification and bounded execution. A graph or MCP server is optional.
 

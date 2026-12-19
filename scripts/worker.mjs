@@ -36,6 +36,7 @@ export function workerPlan({node,script,cwd,args=[],ms,mode},
   if(check) argv.push('--ro-bind',cwd,'/work','--setenv','LEAN_WORKTREE','/work')
   if(external) argv.push('--ro-bind',script,target)
   argv.push('--chdir',check?'/work':'/task','--remount-ro','/','--',
-    '/runtime/node','--max-old-space-size=256',...args,'--',external?target:script)
+    // Node 24's JIT code reservation exceeds the data limit before user code runs.
+    '/runtime/node','--jitless','--max-old-space-size=256',...args,'--',external?target:script)
   return {command:'/usr/bin/prlimit',args:argv,env:{}}
 }
