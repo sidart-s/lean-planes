@@ -1,9 +1,12 @@
 // Trusted boundary for a single detached worktree. Tickets contain data, never commands.
 import { execFileSync, spawnSync } from 'node:child_process'
+import { visible } from './independent.mjs'
+import { manifest } from './snapshot.mjs'
+import { workerPlan } from './worker.mjs'
 import { createHash } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { loadTickets, validateTickets, readyTickets } from './tickets.mjs'
+import { loadTickets, parseTicket, validateTickets, readyTickets } from './tickets.mjs'
 import { loadRunnerConfig, outside } from './runner.mjs'
 import { route, safePath } from './routing.ts'
 import { namesSecret } from '../hooks/lib.ts'
@@ -25,7 +28,8 @@ const pathOK = f => safePath(f) && !namesSecret(f) &&
 const ancestry = (root,commit) => {
   try { git(root,'merge-base','--is-ancestor',commit,'HEAD'); return true } catch {return false}
 }
-export function select(root,options,history) {
+export function select(root,options,history,generated) {
+  if(options.worker!==undefined) throw Error('worker profile requires the message controller')
   if (git(root,'rev-parse','--show-prefix').trim() || !clean(root)) throw Error('clean repository root required')
   const {limits,protect} = options
   if (!['attempts','ms','input','output','usd'].every(k=>Number.isFinite(limits?.[k]) && limits[k]>0 &&
@@ -39,9 +43,10 @@ export function select(root,options,history) {
     throw Error('protected paths must contain tracked fixtures')
   const cfg = loadRunnerConfig(o.runner,{worktree:root})
   const ticketDir = join(root,'tickets')
-  if (lstatSync(ticketDir).isSymbolicLink()) throw Error('unsafe ticket directory')
+  if (!generated && lstatSync(ticketDir).isSymbolicLink()) throw Error('unsafe ticket directory')
   const tracked = git(root,'ls-files','-z','--','tickets').split('\0')
-  const tickets = loadTickets(ticketDir)
+  const tickets = generated ? generated.documents.map(parseTicket) : loadTickets(ticketDir)
+  if (generated && tickets.some(t=>t.errors.length || !t.files.every(pathOK))) throw Error('invalid generated ticket')
   const graph = validateTickets(tickets,{checks:cfg.checks})
   if (!graph.ok) throw Error('invalid ticket graph')
   const done = []
@@ -52,7 +57,7 @@ export function select(root,options,history) {
   }
   for (const t of tickets) {
     const path = 'tickets/'+t.id+'.md'
-    if (!tracked.includes(path) || !lstatSync(join(root,path)).isFile()) throw Error('canonical tracked tickets required')
+    if (!generated && (!tracked.includes(path) || !lstatSync(join(root,path)).isFile())) throw Error('canonical tracked tickets required')
     const approved = history.findLast(r=>r.status==='accepted' && r.ticket.id===t.id && r.spec===specs.get(t.id))
     if (approved) {
       if (!ancestry(root,approved.head)) throw Error('approved work awaits human integration')
@@ -74,6 +79,16 @@ export function select(root,options,history) {
     JSON.stringify(cfg.checks.get(reproducer).argv)===JSON.stringify(cfg.checks.get(suite).argv))
     throw Error('insufficient verification coverage')
   const base = head(root)
+  if(generated?.worker!==undefined){
+    const worker=generated.worker
+    if(worker?.profile!=='linux-offline' || process.platform!=='linux' || process.getuid()===0)
+      throw Error('unsupported worker')
+    const inputs=manifest(worker.files,ticket.files,o.protect)
+    if(!inputs.every(pathOK) || worker.files.some(f=>!trackedPaths.includes(f)) ||
+      trackedPaths.some(f=>/([._-](test|spec)s?\.[a-z]+$|^tests?\/.*\.[cm]?js$)/i.test(f) &&
+        !inputs.includes(f))) throw Error('incomplete worker inputs')
+    o.worker=worker
+  }
   const spec = specs.get(ticket.id)
   const prior = history.filter(r=>r.ticket.id===ticket.id && r.base===base)
   const total = prior.at(-1)?.total ?? {input:0,output:0,usd:0,ms:0,attempts:0}
@@ -100,7 +115,8 @@ function checkedPath(tree,file) {
 }
 
 export function askWriter(s,remaining) {
-  const files = Object.fromEntries(s.ticket.files.map(f=>{
+  const ticket=s.independent ? visible(s) : s.ticket
+  const files = Object.fromEntries(ticket.files.map(f=>{
     const path = checkedPath(s.tree,f)
     if (!existsSync(path)) return [f,null]
     if (!lstatSync(path).isFile() || lstatSync(path).size>256*1024) throw Error('unsupported source')
@@ -109,8 +125,11 @@ export function askWriter(s,remaining) {
     return [f,text]
   }))
   const env = Object.fromEntries(['PATH','Path','SystemRoot','TEMP','TMP','HOME','USERPROFILE'].filter(k=>process.env[k]).map(k=>[k,process.env[k]]))
-  const r = spawnSync(process.execPath,[s.options.writer],{cwd:dirname(s.options.writer),
-    input:JSON.stringify({ticket:s.ticket,files,remaining}),env,encoding:'utf8',timeout:remaining.ms,
+  const isolated=s.options.worker && workerPlan({mode:'writer',node:process.execPath,
+    script:s.options.writer,cwd:s.tree,ms:remaining.ms})
+  const r = spawnSync(isolated?.command??process.execPath,isolated?.args??[s.options.writer],{
+    cwd:isolated?'/':dirname(s.options.writer),
+    input:JSON.stringify({ticket,files,remaining}),env:isolated?.env??env,encoding:'utf8',timeout:remaining.ms,
     killSignal:'SIGKILL',maxBuffer:1<<20,shell:false,windowsHide:true})
   if (r.error || r.status!==0) throw Error('adapter did not complete')
   return JSON.parse(r.stdout)

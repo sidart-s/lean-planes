@@ -6,7 +6,7 @@ import type { Failure } from './failures.ts'
 export type Ticket = Classification & {id:string, goal:string, hypothesis:string}
 export type Usage = {usd:number,input:number,output:number}
 export type Limits = Usage & {ms:number,retries:number}
-export type Config = {policy:Policy, limits:Limits, protectedPaths?:string[]}
+export type Config = {policy:Policy, limits:Limits, protectedPaths?:string[], priorFailures?:number}
 type Context = {goal:string, hypothesis:string, exploration:string, remaining:Limits}
 type Response = {ok:boolean, usage:Usage|null, approved?:boolean, note?:string}
 export type Check = {passed:boolean, changed:string[], failures:Failure[], hypothesis?:string}
@@ -115,5 +115,9 @@ export function execute(ticket:Ticket, config:Config, host:Host) {
     if(hypotheses.has(key)) return finish('hypothesis')
     hypotheses.add(key)
     retries++
+    if(config.priorFailures!==undefined && retries+config.priorFailures>=2 && !plan.steps.includes('reviewer')){
+      plan.steps.push('reviewer')
+      plan.reason+=', repeated failure'
+    }
   }
 }

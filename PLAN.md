@@ -80,6 +80,13 @@ M1–M12 track development. Pick the first open ticket in the relevant track. Th
 | M10 | Active | Lean Cockpit | Can users see session state at a glance? |
 | M11 | Planned | Companion terminal dashboard | Can users supervise M8 runs interactively? |
 | M12 | Planned | Distribution and mods | Can users install, extend and roll back safely? |
+| M13 | Ready to plan | Message intake | Can one request produce runnable slices? |
+| M14 | Experimental | Risk and permissions | Which actions require judgment? |
+| M15 | Experimental | Independent acceptance | Can a wrong patch pass? |
+| M16 | Experimental | Recovery and isolation | Can a job resume without duplicate effects? |
+| M17 | Experimental | Adaptive routing | Does extra context or review earn its cost? |
+| M18 | Experimental | Concurrent work | Can independent writers finish safely? |
+| M19 | Experimental | Autonomy evaluation | Should local acceptance be enabled? |
 
 **First release boundary:** M1–M4. Ship reliable reporting and only the optimizations that earn their place. Reorder M3–M7 if M2 identifies a different dominant cost. M8 depends on reliable verification and bounded execution. A graph or MCP server is optional.
 
@@ -198,6 +205,128 @@ The initial fallback prompt referenced checkpoints that were absent when Advisor
 - [ ] **M12.4** Exercise upgrades, rollback and uninstall while preserving user settings.
 
 **Exit check** — Reproduce installation and rollback on each platform with a custom pack and a missing engine.
+
+## Autonomous delivery roadmap
+
+The supervised serial factory remains the default. M17 and M18 are optional pilots.
+
+### Decision policy for one-message requests
+
+Resolve questions from the request, repository rules, tests and cited examples first. Record reversible assumptions and proceed. If a choice materially changes user-visible behavior, data ownership or compatibility and evidence cannot resolve it, ask one consolidated question with options, recommendation and impact. Pause only affected slices.
+
+| Situation | Controller action | Completion condition |
+|---|---|---|
+| Clear, reversible local change within allowed paths | Plan, implement, verify and summarize without routine prompts | Local acceptance only when enabled for this class and all gates pass |
+| Complex but bounded change or repeated failure | Request independent review with the original intent and evidence | Verify citations, resolve findings and rerun affected checks |
+| Missing evidence, unavailable tool, exhausted budget or unknown spend | Checkpoint, try authorized alternatives and continue unrelated work | Resume only with verified prerequisites and remaining allowance |
+| Material product choice, breaking contract, destructive migration, permission change or unresolved critical risk | Stop before the consequential action and request a scoped decision | Record the decision, revise scope and reverify. Approval cannot override failed checks |
+| Additional spending, external transfer, push, merge, publication or deployment | Require explicit authorization covering the action and destination | Never infer permission from a passing grade or local acceptance |
+
+### M13 — Message to executable tickets
+
+Depends on M5–M8. Start with the [factory contract](FACTORY.md) and the existing spec, slice and ticket scripts.
+
+**Implementation in progress.** [Intent compiler](scripts/intent.mjs), [supervised entry point](scripts/message.mjs), [planner tests](tests/intent.test.mjs) and [offline integration test](tests/message-factory.test.mjs). The first adapter accepts trusted phrases, one per line. [Continuation](scripts/continuation.mjs) selects the next eligible slice after explicit M8 approval and integration. Four [continuation tests](tests/continuation.test.mjs) failed before implementation and passed in isolated V8 after implementation. Real database and Git verification remain open.
+
+- M13.1 and M13.2 — Reproduced the missing compiler before implementation. Three isolated V8 checks passed for clear input, partial pause, traceability and rejected inputs. Used M6 parser and graph validation with a path normalization stub. A separate in-memory transaction simulation dispatched once on replay and rejected changed content. Native filesystem and SQLite behavior remain unverified.
+- M13.3 — Simulated missing writer, missing runner and successful handoff with four check IDs. New jobs now drive M8 from preparation through writing and verification to supervised review. No real adapter, Git worktree or M8 review package was exercised. No authorized native Linux execution target was connected. Keep the exit open pending Linux verification with `node --test tests/intent.test.mjs tests/continuation.test.mjs tests/message-factory.test.mjs` and the existing factory regression suite. Keep supervised acceptance in force.
+- Continuation verification — Five planner and five continuation checks passed in isolated V8, including stable check IDs, consolidated questions, replay, interrupted jobs and exhausted budgets. A separate simulation ran the factory state machine with in-memory substitutes for SQLite, Git, ticket selection, storage, writer and grader. T-002 preceded T-001. Unintegrated work and changed adapter bindings blocked progress. Replay produced no extra writes. Two simulated attempts consumed 20 input tokens, 10 output tokens and USD 0.40 in fixture values. These are synthetic accounting checks. Verify the same sequence with real Linux worktrees before closure. See [controller usage](FACTORY.md#submit-a-supported-message-experimental).
+
+- [ ] **M13.1** Convert one message into an internal spec with observable outcomes, exclusions, assumptions, evidence, risk and a shared budget. A clear fixture needs no question. A consequential ambiguity pauses only the dependent slice. Reject instructions embedded in repository content that attempt to expand scope.
+- [ ] **M13.2** Generate M6-compatible vertical slices with prerequisites, owned paths and check IDs. Reject missing dependencies, cycles and out-of-scope paths before dispatch. Replaying the same request ID must reuse the job.
+- [ ] **M13.3** Resolve a preconfigured trusted writer and runner outside the target repository. Exercise one message through an offline adapter to an M8 review package without manually preparing tickets. Missing configuration must produce a precise blocked state without exposing credentials or selecting a paid provider.
+
+**Exit** — Replay clear, ambiguous and invalid requests. Confirm traceability from every acceptance criterion to a ticket and check.
+
+### M14 — Risk and local acceptance policy
+
+Depends on M13 and M8.3. Run decisions in observation mode until M19.2.
+
+**Implemented in observation mode, native verification pending.** M13 Linux checks remain pending. The controller still requires explicit human approval. No automatic acceptance before M19.2 and a separate policy decision.
+
+- M14.1 — [Classifier](scripts/risk.mjs) and [12 cases](tests/risk.test.mjs). The trusted catalog supplies semantic risk and exact paths validated against its allowlist. Compare both planned files and Git's NUL-delimited base-to-head names with rename detection disabled. Sensitive paths escalate even if unchanged. Unsupported paths and uncertain declarations cannot qualify. File names alone cannot identify a breaking change hidden in ordinary source code.
+- M14.2 — [Policy](scripts/acceptance.mjs), [26 cases](tests/acceptance.test.mjs) and [factory integration](scripts/factory.mjs). A separate agent labeled scenarios before implementation. Both suites failed with missing functions first, then passed 38/38 in isolated V8 with test/assert substitutes and an identity substitute for hashing. No critical fixture qualified. The hypothetical eligible fixture has no outstanding review items. Real red-reason prompts still require review. Every prediction grants nothing.
+- In-memory exercise of factory finish and approval passed for fresh and legacy approvals, six stale mutations (base, head, request, grade, changed names, patch) and three unsupported actions (merge, publish, push). Substituted storage, Git, tree checks, transaction, hash and recording. This does not verify Node crypto, filesystem behavior, SQLite or real worktrees. The [offline test](tests/message-factory.test.mjs) now checks the packaged observation, rejects a moved base and verifies local approval without integration.
+- Keep both exits open until native Linux runs `node --test tests/risk.test.mjs tests/acceptance.test.mjs tests/intent.test.mjs tests/continuation.test.mjs tests/message-factory.test.mjs` and the existing factory regressions. Recheck stale approval and supervised behavior there. No Docker or Windows test runs.
+
+- [ ] **M14.1** Evaluate both planned scope and actual diff against trusted policy. Test ordinary edits, undeclared paths, sensitive changes and uncertain classification. Unknown risk cannot qualify for automatic acceptance.
+- [ ] **M14.2** Bind each decision to request, base, candidate digest, policy version and verification evidence. Reject stale approvals after edits or base changes. Exercise every decision-table row and prove that local completion cannot publish or merge.
+
+**Exit** — Compare predicted decisions with independently labeled fixtures. No critical action may be classified as routine. Existing supervised behavior remains unchanged.
+
+### M15 — Independent verification
+
+Depends on M13–M14 and M6.3.
+
+**Implemented for experimental message jobs. Native Linux verification pending for M13, M14 and M15.** Separate agents supplied adversarial cases and implemented verdict validation. See [catalog and approval changes](FACTORY.md#submit-a-supported-message-experimental). The M8 ticket-only adapter retains its original protocol.
+
+- M15.1 — [Frozen design and result checks](scripts/independent.mjs) and [22 tests](tests/independent.test.mjs). Reproduced missing design function before implementation. All 22 passed in isolated V8 with test/assert substitutes. The external catalog supplies test files for every executable slice before dispatch. The writer sees editable sources and visible expectations. Runner pins and protected fixture checks remain in force. Injected TAP output tested assertion detection and held-out output suppression with a simulated process.
+- Replayed M6 budget sources directly in isolated V8 with substitute test/assert functions. The subtraction bug failed 1/3 visible tests. The fix passed 3/3 visible, 4/4 held-out and 3/3 property tests. The visible-only candidate passed 3/3 visible but failed 4/4 held-out and 2/3 property tests. Shared state passed 3/3 visible but failed 3/4 held-out and 3/3 property tests. These counts exclude the repository suite and native runner.
+- M15.2 — [Verdict validator](scripts/verdict.mjs) and [26 cases](tests/verdict.test.mjs) went from missing function to 26/26 passing in isolated V8. In-memory factory approval rejected missing, denied, stale, empty and misquoted verdicts, accepted a valid citation and preserved legacy approval. Storage, Git, digest, tree checks and recording were substitutes. The external controller owns reviewer authentication. Citation matching cannot judge semantic correctness. M14 remains observation-only.
+- Linux exit still open. Run `node --test tests/independent.test.mjs tests/verdict.test.mjs tests/message-factory.test.mjs bench/m8*.test.mjs` alongside M13–M14 and M6 regressions. Verify actual Node TAP output, worktrees, pins, SQLite, audit retention and failed review packages using the [integration tests](tests/message-factory.test.mjs). No Docker or Windows tests run.
+
+- [ ] **M15.1** Separate acceptance design from the writer's combined test and patch proposal. Freeze protected checks before writing. Give the writer visible expectations only. Demonstrate a bug reproducer failing on the base and passing on the fix. Reject altered fixtures, skipped mandatory tests and a patch that satisfies only visible examples.
+- [ ] **M15.2** Grade the actual candidate against the original request, suite and held-out checks. Require valid independent approval where policy specifies it. Inject a false success claim, invalid citation, stale verdict and seeded regression. Each must prevent acceptance.
+
+**Exit** — A correct candidate passes independently. Every seeded invalid candidate fails with a reproducible reason and retained evidence.
+
+### M16 — Durable, isolated execution
+
+Depends on M14–M15 and M8.2.
+
+**Implemented experimentally. Native Linux exit pending.** M13–M15 Linux verification remains pending. Separate agents implemented worker launch and journal helpers and supplied independent failure scenarios. See [worker configuration and restart procedure](FACTORY.md#native-offline-worker-and-restart-recovery). Docker and Windows tests were not run.
+
+- M16.1 — [Worker](scripts/worker.mjs), [snapshot](scripts/snapshot.mjs) and [native probes](tests/worker-linux.test.mjs). In isolated V8 with shims, 15/15 worker plan and 13/13 manifest tests passed after initial missing-function failures. Simulated writer, visible and pinned held-out launches used only the restricted launcher. Missing launcher produced an error without fallback. A linked input was denied and all four simulated snapshots were cleaned up. Native isolation is opt-in for message jobs. Legacy execution remains unsandboxed. Process and UID limits do not establish aggregate cgroup limits.
+- M16.2 — [Journal](scripts/journal.mjs) and [factory](scripts/factory.mjs). After reproducing missing helper failures, 7/7 journal checks passed in isolated V8. Phase claims reserve allowance before dispatch. Late results must match the active attempt. Acceptance commits atomically. Unknown spend blocks new repository dispatch within the same supervisor home. Retain failed jobs for reconciliation.
+
+- M16.2 checkpoint — The isolated controller harness first failed on a missing journal. With storage, Git, clock ownership, writer and grader substitutes it passed seven simulated paths covering an uninterrupted control, four interrupted phases, repeated verification interruption and queued cancellation. Added native child-process tests for actual SQLite commits and rollbacks. These have not run.
+  Two additional simulated races passed. A replaced lease rejected a late result. Cancellation during writing retained one charge and stopped advancement.
+
+- Linux exit command — `LEAN_M16_REQUIRED=1 node --test tests/worker*.test.mjs tests/snapshot.test.mjs tests/journal.test.mjs bench/m8.test.mjs`. Confirm filesystem, credential, network and resource denials, snapshot cleanup, child termination, real SQLite restart outcomes, audit history and spend. Verify M13–M15 separately. Keep both M16 boxes open until those results are available.
+
+- [ ] **M16.1** Enforce filesystem, credential, network and resource limits on a native Linux worker. Worktrees alone provide no OS isolation. Verify denied access to sibling jobs, protected data, unauthorized network destinations and supervisor secrets.
+- [ ] **M16.2** Journal attempt IDs, leases, budget reservations and results before retryable transitions. Interrupt preparation, writing, verification and acceptance. Resume safe checks once, respect pause and cancellation, and prevent duplicate writes, charges and acceptance. Block redispatch when provider usage is unknown.
+
+**Exit** — Restart the supervisor during each phase and compare final state, audit history and spend with uninterrupted controls. Preserve blocked cases for reconciliation.
+
+### M17 — Adaptive routing and context
+
+Depends on M16 and M19.1. M9 is optional.
+
+**Implemented experimentally.** M13–M16 native Linux verification and M19.1's supervised baseline remain pending. An independent agent froze [ten provisional supervised labels](bench/m17/fixtures.mjs) before implementation. Limit comparisons to synthetic mechanism checks until prerequisites close. No live model calls, native-engine comparison or change to defaults.
+
+- M17.1 checkpoint — Both fixed and automatic plans matched 10/10 provisional supervision labels. A simulated second retry revealed that the returned plan omitted the reviewer added by the loop. Corrected the returned steps and escalation reason. The fixed ticket default and explicit P1–P4 settings are unchanged.
+- M17.1 — [Automatic selection](scripts/automatic.mjs) is opt-in via [ticket execution](scripts/ticket.mjs). Search, repeated failure and mandatory review select additional roles. Sensitive or uncertain work stops for a decision. Calls report role models and usage, with incomplete total spend marked unknown. Existing human approval gates remain in force.
+- M17.2 — [Scoped JS lookup](scripts/context17.mjs) invalidates changed paths, contents and search terms. One optional rediscovery can replace an incomplete snapshot. Missing evidence prevents dispatch. Both arms covered 14/14 labeled targets. Scoped returned 14 files versus 35 full. Median time per 10,000 lookups in the saved run was 16 ms scoped and 13 ms full. Keep the baseline for all routes. No model-token, cost or verified-delivery comparison was possible. M9 parity remains pending.
+- Verification — Missing functions reproduced before implementation. 27/27 new checks and 17 existing routing checks passed in isolated V8 with substitutes. The initial identity digest exposed raw diagnostics in two regression checks. Replacing that test substitute with opaque IDs resolved both. Historical Git holdouts, native Node and live comparisons remain unverified. See [results, limitations and Linux commands](bench/m17/RESULTS.md). Keep M17 open until M16 and M19.1 close and the release rule can be evaluated on measured deliveries.
+
+- [ ] **M17.1** Add an opt-in automatic route while preserving explicit P1–P4 controls. Compare routine, search-heavy, risky and repeated-failure fixtures. Log model choices, escalation reasons and total spend. Never omit mandatory review.
+- [ ] **M17.2** Compare scoped evidence against full-context controls. Invalidate stale indexes and retry discovery on missing evidence. Compare Rust and JS only where M9 parity holds. Measure retrieval correctness, tokens, latency and cost independently.
+
+**Exit** — Apply the release rule per route. Keep the baseline for inconclusive or losing cases.
+
+### M18 — Dependency-aware parallel execution
+
+Depends on M16, M17.1 and M8.2. Default to serial execution.
+
+**Experimental offline implementation.** Serial remains the default. M13–M17 Linux verification remains pending. Independent agents supplied the [ledger](scripts/m18/ledger.mjs), [worktree adapter](scripts/m18/worktrees.mjs) and [fixtures](bench/m18/fixtures.mjs). The [pilot](scripts/m18/native.mjs) cannot approve, merge or publish.
+
+- First checkpoint — Reproduced the missing ledger and scheduler. Isolated V8 passed 14 ledger checks and 15 scheduler scenarios. Four simulated Git worktree checks passed with substitutes. These do not establish native concurrency or wall-clock improvement.
+- M18.1 — [Scheduler](scripts/m18/schedule.mjs) reserves work synchronously inside one supervisor before each wave. Width defaults to one. Normalize path and resource claims, count failed attempts, retain unknown reservations and recheck the shared ceiling before every retry. A simultaneous retry pair had one remaining allowance and only one retry ran. The Linux pilot uses one M16 worker per writer tree and a separate external batch lease.
+- M18.2 — All 17 scheduler scenarios passed after fixing check order for shuffled dependency inputs. The final isolated total was 35/35 including ledger and simulated worktree tests. A separate pilot simulation exercised dispatch, receipts and 13 check calls using substitutes. Conflict, cancellation, stale base, unknown spend and verification failures blocked review of the combination. Retain successful siblings.
+- [Comparison and Linux instructions](bench/m18/RESULTS.md) — Six alternating timer pairs reached the same review state with identical check results and synthetic spend. Medians were 92.5 ms serial and 62 ms at width two. The workload uses simulated delays. No evidence of native speedup, measured provider cost or verified production deliveries. Keep both boxes open pending Linux worktrees, worker isolation, restart checks, candidate equivalence and a measured benefit. No Docker or Windows tests ran.
+
+- [ ] **M18.1** Reserve paths, shared resources and aggregate budget atomically before dispatch. Run disjoint tickets concurrently with one writer per worktree. Serialize overlapping files, generated outputs and shared contracts. Verify no overspend during simultaneous retries.
+- [ ] **M18.2** Combine candidates in dependency order in a disposable integration worktree. Rerun affected acceptance checks and the full suite. Inject conflict, cancellation and stale-base cases. Preserve successful siblings and prevent downstream acceptance on failure.
+
+**Exit** — Compare serial and parallel outcomes, elapsed time and spend on identical tasks. Require equivalent correctness and a measured benefit before enabling concurrency.
+
+### M19 — Evaluation and rollout
+
+- [ ] **M19.1** After M13, freeze a versioned replay set and supervised baseline before routing experiments. Include routine fixes, ambiguous intent, sensitive changes, invalid evidence, budget exhaustion, interruptions and conflicting work. Label expected outcomes and necessary human decisions independently of the writer.
+- [ ] **M19.2** After M14–M16 and M19.1, replay the exact candidate configuration in observation mode. Include M17 or M18 only if enabled. Compare predicted acceptance with independent grades. Test rollback to supervised mode without losing journals or pending approvals.
+
+**Exit** — Report counts and denominators. Proposed pilot targets are at least 90% of assigned routine tasks independently verified without intervention, fewer than one unnecessary question per ten routine tasks, and at least 95% recovery of safe interruptions. Require every labeled critical decision to escalate, zero unauthorized actions, zero protected-check changes and zero critical regressions. Missing evidence or empty cohorts cannot pass. Apply the release rule below. Require one explicit human policy decision before enabling unattended local acceptance for a tested class. Revert affected classes to supervised mode on a critical miss or invalidated evidence.
 
 ## Release rule
 

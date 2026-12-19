@@ -1,4 +1,7 @@
 import { createHash } from 'node:crypto'
+import { counts } from './independent.mjs'
+import { withSnapshot } from './snapshot.mjs'
+import { workerPlan } from './worker.mjs'
 import { readFileSync, realpathSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
@@ -74,8 +77,19 @@ export function runCheck(check, { worktree, heldoutDir, cwd = worktree }) {
   const env = Object.fromEntries(ENV_KEEP.filter(k => process.env[k]).map(k => [k, process.env[k]]))
   env.LEAN_WORKTREE = worktree
   if (heldoutDir && check.heldout) env.LEAN_HELDOUT = heldoutDir   // visible tests never learn where scenarios live
-  const r = spawnSync(check.argv[0], check.argv.slice(1).map(sub), { cwd, env, shell: false, windowsHide: true,
-    timeout: check.timeoutMs, encoding: 'utf8', maxBuffer: 8 << 20 })
+  const options={shell:false,windowsHide:true,timeout:check.timeoutMs,encoding:'utf8',maxBuffer:8<<20}
+  let r
+  if(check.workerFiles){
+    const script=check.argv.at(-1)
+    if(check.heldout ? !script.startsWith('${HELDOUT}/') : isAbsolute(script) || script.includes('${'))
+      return {id:check.id,status:'error',reason:'unsupported worker script'}
+    r=withSnapshot(worktree,check.workerFiles,dir=>{
+      const ms=check.timeoutMs-(Date.now()-started)
+      const plan=workerPlan({mode:'check',node:process.execPath,cwd:dir,ms,
+        script:sub(script),args:check.argv.slice(1,-1)})
+      return spawnSync(plan.command,plan.args,{...options,timeout:ms,cwd:'/',env:plan.env,killSignal:'SIGKILL'})
+    })
+  } else r=spawnSync(check.argv[0],check.argv.slice(1).map(sub),{...options,cwd,env})
   const after = verifyPins()
   if (after) return after
   const ms = Date.now() - started
@@ -83,5 +97,8 @@ export function runCheck(check, { worktree, heldoutDir, cwd = worktree }) {
   const timedOut = r.error?.code === 'ETIMEDOUT'
   const status = !timedOut && r.status === 0 ? 'pass' : 'fail'
   const tail = (r.stdout + r.stderr).split(/\r?\n/).filter(Boolean).slice(-12).join('\n').slice(-1500)
-  return { id: check.id, status, exit: r.status, signal: r.signal, timedOut, ms, ...(check.heldout ? {} : { output: tail }) }
+  return { id: check.id, status, exit: r.status, signal: r.signal, timedOut, ms,
+    ...(check.independent ? {counts:counts(r.stdout ?? ''),
+      assertion:/^\s+code: ['"]?ERR_ASSERTION['"]?\r?$/m.test(r.stdout)} : {}),
+    ...(check.heldout ? {} : { output: tail }) }
 }

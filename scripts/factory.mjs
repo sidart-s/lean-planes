@@ -1,4 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
+import { existsSync } from 'node:fs'
+import { begin, finishAttempt, interrupted } from './journal.mjs'
+import { manifest } from './snapshot.mjs'
 import { randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, realpathSync, writeFileSync, renameSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -7,9 +10,18 @@ import { pathToFileURL } from 'node:url'
 import { select, checkTree, askWriter, applyProposal, patch, hash, git } from './slice.mjs'
 import { grade } from './grade.mjs'
 import { outside } from './runner.mjs'
+import { advance, drive } from './continuation.mjs'
+import { observe, current } from './acceptance.mjs'
+import { combine, proof, visible } from './independent.mjs'
+import { assessVerdict } from './verdict.mjs'
+
+function observation(s,report) {
+  const names=git(s.tree,'diff','--no-renames','--name-only','-z',s.base,s.head)
+  return observe(report,names.split('\0').filter(Boolean),hash)
+}
 
 const closed = new Set(['accepted','failed','cancelled','exhausted'])
-const busy = new Set(['preparing','writing','verifying'])
+const busy = new Set(['preparing','writing','verifying','accepting'])
 const dimensions = ['input','output','usd']
 function remaining(s) {
   const active = s.since ? Math.max(0,Date.now()-s.since) : 0
@@ -35,7 +47,14 @@ function lostUsage(s) {
 function verify(s) {
   const [reproducer,suite,...heldout] = s.ticket.verify
   const result = grade({worktree:s.tree,configPath:s.options.runner,base:s.base,red:s.red,
-    reproducer,suite,heldout,protect:s.options.protect,proveRed:true,deadline:Date.now()+remaining(s).ms})
+    workerFiles:s.options.worker && manifest(s.options.worker.files,s.ticket.files,s.options.protect),
+    reproducer,suite,heldout,protect:s.options.protect,proveRed:true,independent:s.independent,
+    deadline:Date.now()+remaining(s).ms})
+  if(s.independent){
+    result.rejection=proof(s,result)
+    result.checks.independent=!result.rejection
+    if(result.rejection) result.pass=false
+  }
   checkTree(s)
   s.grade = result
   return result.pass && result.level==='full'
@@ -72,6 +91,7 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
     return JSON.parse(row.data)
   }
   function record(s,status,reason) {
+    if(!busy.has(status)) finishAttempt(s,status,reason)
     s.status=status
     s.audit.push({at:new Date().toISOString(),status,reason})
     db.prepare('UPDATE jobs SET data=?, active=?, intent=NULL WHERE id=?').run(JSON.stringify(s),closed.has(status)?null:1,s.id)
@@ -80,6 +100,10 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
   function claim(s,status) {
     s.pid=process.pid
     s.since=Date.now()
+    const reserve=remaining(s)
+    reserve.ms=Math.max(0,reserve.ms)
+    reserve.attempts=status==='writing'?1:0
+    begin(s,randomUUID(),status,reserve)
     return record(s,status)
   }
   function stopClock(s) {
@@ -89,13 +113,21 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
   }
   function finish(s,next,reason) {
     return transaction(()=>{
+      const persisted=get(s.id)
+      const lease=persisted.journal?.at(-1)
+      if(!lease || lease.result || lease.id!==s.journal.at(-1).id || persisted.status!==s.status)
+        throw Error('stale attempt')
       const {intent} = db.prepare('SELECT intent FROM jobs WHERE id=?').get(s.id)
       stopClock(s)
       if (s.total.ms>=s.options.limits.ms) next='exhausted'
       if (intent==='cancel') next='cancelled'
       else if (intent==='pause' && !closed.has(next)) {s.resume=next; next='paused'}
       if (s.grade) {
-        const report = {...evidence(s),outcome:next}
+        const report = {...evidence(s),request:s.request,outcome:next}
+        if (s.request) {
+          report.observation=observation(s,report)
+          s.observed=true
+        }
         s.digest=hash(JSON.stringify(report))
         save(join(s.dir,'change.patch'),patch(s))
         save(join(s.dir,'review.json'),JSON.stringify({...report,digest:s.digest},null,2))
@@ -107,8 +139,12 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
     let next,reason
     try {
       if (s.status==='preparing') {
-        mkdirSync(s.dir,{mode:0o700})
-        git(root,'worktree','add','--detach','-q',s.tree,s.base)
+        if(!existsSync(s.dir)) mkdirSync(s.dir,{mode:0o700})
+        if(realpathSync(s.dir)!==s.dir) throw Error('stale inputs')
+        if(!existsSync(s.tree)) git(root,'worktree','add','--detach','-q',s.tree,s.base)
+        if(realpathSync(s.tree)!==s.tree ||
+          realpathSync(git(s.tree,'rev-parse','--path-format=absolute','--git-common-dir').trim())!==repo)
+          throw Error('stale inputs')
         checkTree(s)
         next='prepared'
       } else {
@@ -123,7 +159,7 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
           if (Object.values(remaining(s)).some(n=>n<=0)) next='exhausted'
           else {
             checkTree(s)
-            applyProposal(s,proposal)
+            applyProposal(s,s.independent ? combine(s,proposal) : proposal)
             next='written'
           }
         } else {
@@ -135,26 +171,53 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
       if (s.status==='writing' && !s.usage && s.total.attempts>s.priorAttempts) lostUsage(s)
       next='failed'
       // Keep arbitrary child output, filenames and command lines out of the journal.
-      const known=['missing usage','invalid scope','missing changes','stale inputs','adapter did not complete',
+      const known=['missing usage','invalid scope','invalid independent proposal','missing changes','stale inputs','adapter did not complete',
         'unsupported source','binary source','link in scope','unexpected changes']
       reason=s.status+' failed: '+(known.includes(err.message)?err.message:'inspect inputs, scope and worktree')
     }
     return finish(s,next,reason)
   }
-  function start(options) {
+  function start(options,generated,after) {
+    let reused=false
     const s=transaction(()=>{
+      let history=db.prepare('SELECT data FROM jobs WHERE root=? ORDER BY rowid').all(repo).map(r=>JSON.parse(r.data))
+      const unresolved=history.some(r=>dimensions.some(k=>r.total?.[k]===null))
+      let step
+      if (generated) {
+        step=advance(generated,history,after,head=>{
+          try { git(root,'merge-base','--is-ancestor',head,'HEAD'); return true }
+          catch { return false }
+        })
+        if(step.result) {
+          reused=true
+          return step.result
+        }
+        history=step.rows
+        options={...options,ticket:step.ticket}
+      } else history=history.filter(r=>!r.request)
+      if(unresolved) throw Error('budget exhausted or unknown')
       if (db.prepare('SELECT id FROM jobs WHERE active=1').get()) throw Error('factory busy')
-      const history=db.prepare('SELECT data FROM jobs WHERE root=? ORDER BY rowid').all(repo).map(r=>JSON.parse(r.data))
-      const plan=select(root,options,history)
+      const plan=select(root,options,history,generated)
+      if (generated) {
+        if (history.some(r=>r.pins!==plan.pins || JSON.stringify(r.options)!==JSON.stringify(plan.options)))
+          throw Error('request id conflict')
+        plan.request=generated
+        if(!generated.slices.find(x=>x.ticket===plan.ticket.id)?.design)
+          throw Error('missing independent design')
+        plan.independent=true
+        if(step.total) plan.total=step.total
+      }
       const id=randomUUID(), dir=join(home,id)
       const prior=history.filter(r=>r.ticket.id===plan.ticket.id && r.base===plan.base).map(r=>r.id)
       db.prepare('INSERT INTO jobs(id,root,active) VALUES(?,?,1)').run(id,repo)
       return claim({...plan,id,dir,tree:join(dir,'tree'),head:plan.base,audit:[],prior,
         priorAttempts:plan.total.attempts},'preparing')
     })
-    return run(s)
+    if(reused) return s
+    const state=run(s)
+    return generated ? drive({act},state) : state
   }
-  function act(id,action,digest) {
+  function act(id,action,digest,verdict) {
     let dispatch=false
     const selected=transaction(()=>{
       const s=get(id)
@@ -163,14 +226,22 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
         if (action==='recover') {
           if (alive(s.pid)) throw Error('owner still running')
           const phase=s.status
+          const target=interrupted(s)
           stopClock(s)
-          if (phase==='writing') lostUsage(s)
+          if (phase==='writing') {
+            s.total.attempts=Math.max(s.total.attempts,(s.priorAttempts??0)+1)
+            lostUsage(s)
+          }
           const intent=db.prepare('SELECT intent FROM jobs WHERE id=?').get(id).intent
           if (intent==='cancel') return record(s,'cancelled','interrupted')
-          if (phase!=='verifying') return record(s,'failed','interrupted '+phase)
+          if (target==='blocked') return record(s,'failed','interrupted '+phase+' requires reconciliation')
+          if (target==='retry') {
+            s.resume='retry'
+            return record(s,'paused','interrupted preparation')
+          }
           try {checkTree(s)} catch {return record(s,'failed','stale checkpoint')}
-          s.resume='written'
-          return record(s,'paused','interrupted verification')
+          s.resume=target
+          return record(s,'paused','interrupted '+phase)
         }
         if (action==='pause'||action==='cancel') {
           db.prepare("UPDATE jobs SET intent=? WHERE id=? AND COALESCE(intent,'')!='cancel'").run(action,id)
@@ -184,6 +255,11 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
         return record(s,'paused')
       }
       if (action==='resume' && s.status==='paused') {
+        if(s.resume==='retry'){
+          if(remaining(s).ms<=0) return record(s,'exhausted','preparation budget spent')
+          dispatch=true
+          return claim(s,'preparing')
+        }
         checkTree(s)
         return record(s,s.resume)
       }
@@ -192,11 +268,27 @@ export function factory(dir,home=join(homedir(),'.lean-planes','factory')) {
         return claim(s,s.status==='prepared'?'writing':'verifying')
       }
       if (action==='approve' && s.status==='review' && digest && s.digest===digest) {
+        // No external effect. Lease and result commit together or both roll back.
+        s.journal??=[]
+        begin({...s,pid:process.pid,since:Date.now()},
+          randomUUID(),'accepting',{input:0,output:0,usd:0,attempts:0,ms:0})
         checkTree(s)
         const {digest:stored,...report}=JSON.parse(readFileSync(join(s.dir,'review.json'),'utf8'))
         if (!s.grade?.pass || s.grade.level!=='full' || stored!==digest || hash(JSON.stringify(report))!==digest ||
             report.patchHash!==hash(patch(s)) || report.patchHash!==hash(readFileSync(join(s.dir,'change.patch'))))
           throw Error('changed evidence')
+        if (s.observed && !current(report.observation,observation(s,{
+          ...evidence(s),request:s.request,outcome:report.outcome
+        }))) throw Error('stale observation')
+        if(s.independent){
+          const required=s.request.slices.find(x=>x.ticket===s.ticket.id).design.requireReview
+          const changed=new Set(git(s.tree,'diff','--no-renames','--name-only','-z',s.base,s.head).split('\0'))
+          const paths=Object.fromEntries(visible(s).files.filter(f=>changed.has(f))
+            .map(f=>[f,git(s.tree,'show',s.head+':'+f)]))
+          const result=assessVerdict({digest,required,verdict,paths})
+          if(!result.ok) return record(s,'review',result.reason+' '+digest)
+          if(verdict) s.verdict=verdict
+        }
         return record(s,'accepted','human approved local review '+digest)
       }
       throw Error('unsupported transition or incorrect approval digest')
@@ -215,7 +307,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
     const r=action==='start'?f.start(JSON.parse(readFileSync(arg,'utf8'))):
       action==='list'?f.list():action==='status'?f.get(arg):f.act(arg,action,digest)
     console.log(JSON.stringify(r,null,2))
-    if (['failed','exhausted','cancelled'].includes(r.status)) process.exitCode=1
+    if (['failed','exhausted','cancelled'].includes(r.status) ||
+      (action==='approve' && r.status!=='accepted')) process.exitCode=1
   } catch(err) { console.error(err.message); process.exitCode=2 }
   finally {f.close()}
 }

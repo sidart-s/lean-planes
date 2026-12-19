@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { cpSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
@@ -269,3 +270,42 @@ test('queued cancellation overrides pause and only a dead verifier can be recove
   interrupt(home,a.id,'verifying')
   assert.equal(f.act(a.id,'recover').status,'cancelled')
 })
+
+for(const boundary of ['control','after-preparing','before-prepared','before-written',
+  'before-review','before-accepted','after-accepted']){
+  test('native journal restart '+boundary,{skip:process.env.LEAN_M16_REQUIRED!=='1'},t=>{
+    const {repo,home,opts,f}=setup(t)
+    let state
+    if(boundary==='control') state=f.start(opts)
+    else {
+      const child=spawnSync(process.execPath,[fileURLToPath(new URL('./m16-crash.mjs',import.meta.url)),
+        repo,home,boundary,JSON.stringify(opts)],{timeout:90000,encoding:'utf8'})
+      assert.equal(child.status,86,child.stderr)
+      state=f.get(f.list()[0].id)
+    }
+    const act=action=>state=f.act(state.id,action,state.digest)
+    if(['preparing','writing','verifying'].includes(state.status)){
+      act('recover')
+      if(boundary==='before-written'){
+        assert.equal(state.status,'failed')
+        assert.equal(state.total.usd,null)
+        assert.equal(state.journal.at(-1).interrupted,true)
+        assert.throws(()=>f.start(opts),/budget/)
+        return
+      }
+      assert.equal(state.status,'paused')
+      act('resume')
+    }
+    if(state.status==='prepared') act('step')
+    if(state.status==='written') act('step')
+    if(state.status==='review') act('approve')
+    assert.equal(state.status,'accepted')
+    assert.equal(state.total.attempts,1)
+    for(const k of ['input','output','usd']) assert.equal(state.total[k],usage[k])
+    assert.equal(state.journal.filter(a=>a.phase==='writing').length,1)
+    assert.equal(state.journal.filter(a=>a.result.status==='accepted').length,1)
+    assert.equal(state.audit.filter(a=>a.status==='accepted').length,1)
+    assert.equal(new Set(state.journal.map(a=>a.id)).size,state.journal.length)
+    assert.throws(()=>act('approve'),/closed/)
+  })
+}

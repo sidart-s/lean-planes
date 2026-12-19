@@ -3,6 +3,8 @@ import { pathToFileURL } from 'node:url'
 import { route } from './routing.ts'
 import { execute } from './loop.ts'
 import { namesSecret } from '../hooks/lib.ts'
+import { choose, accounting } from './automatic.mjs'
+import { retrieve } from './context17.mjs'
 
 const budgets = {
   small: {retries:1,usd:1,ms:180000,input:200000,output:12000},
@@ -39,18 +41,41 @@ export function preflight(text,options={}) {
     limits:{...budgets[broad?'broad':'small'],...options.limits}}
   if(!Array.isArray(config.protectedPaths) || config.protectedPaths.some(x=>typeof x!=='string'||!x.trim()))
     throw Error('Invalid protected path configuration')
-  const plan=route(ticket,config.policy,config.protectedPaths)
+  const plan=config.policy==='auto'?choose(ticket,options.signals,config.protectedPaths):
+    route(ticket,config.policy,config.protectedPaths)
   return {ticket,plan,config}
 }
 
 export function runTicket(text,options,host) {
-  const {ticket,config}=preflight(text,options)
-  return execute(ticket,config,host)
+  const {ticket,config,plan}=preflight(text,options)
+  if(config.policy!=='auto') return execute(ticket,config,host)
+  const start=host.now()
+  const stop=reason=>({id:ticket.id,status:'handoff',reason,plan,calls:[],checks:[],
+    spent:accounting([]),total:accounting([]),elapsedMs:host.now()-start,firstPass:false,retries:0})
+  if(plan.state!=='review') return stop(plan.reason)
+  let evidence
+  if(options.evidence!==undefined){
+    evidence=retrieve(options.evidence)
+    if(!evidence.ok) return stop('missing evidence')
+  }
+  const limits={...config.limits,ms:config.limits.ms-(host.now()-start)}
+  const result=execute(ticket,{...config,limits,policy:plan.selected,priorFailures:options.signals?.failures??0},{
+    now:()=>host.now(),verify:ms=>host.verify(ms),
+    call:(role,context)=>host.call(role,role==='writer' && evidence?
+      {...context,evidence:evidence.files}:context)
+  })
+  if(result.plan.steps.includes('reviewer') && !plan.steps.includes('reviewer')){
+    plan.steps=[...result.plan.steps]
+    plan.reason+=', repeated failure'
+  }
+  return {...result,plan,elapsedMs:host.now()-start,total:accounting(result.calls),
+    calls:result.calls.map(c=>({...c,model:host.models?.[c.role]??null})),
+    retrieval:evidence && {paths:Object.keys(evidence.files),retried:evidence.retried,invalidated:evidence.invalidated}}
 }
 
 if(process.argv[1] && pathToFileURL(process.argv[1]).href===import.meta.url) {
   const [path,policy='fixed']=process.argv.slice(2)
-  if(!path) throw Error('Usage: node scripts/ticket.mjs ticket.md [fixed|adaptive]')
+  if(!path) throw Error('Usage: node scripts/ticket.mjs ticket.md [fixed|adaptive|auto]')
   const {ticket,plan,config}=preflight(readFileSync(path,'utf8'),{policy})
   console.log(JSON.stringify({id:ticket.id,plan,config},null,2))
   if(plan.steps.includes('human')) process.exitCode=2

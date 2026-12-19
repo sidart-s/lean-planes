@@ -54,6 +54,12 @@ export function grade(o) {
   // so a test that edits a protected fixture or a test file while running is still seen.
   const results = []
   function bounded(c, context) {
+    if(o.independent){
+      const [node,flag,...args]=c.argv
+      if(!/(^|[\\/])node(?:\.exe)?$/i.test(node) || flag!=='--test')
+        return {id:c.id,status:'error',reason:'Node test runner required'}
+      c={...c,independent:true,workerFiles:o.workerFiles,argv:[node,flag,'--test-reporter=tap',...args]}
+    }
     if (o.deadline === undefined) return runCheck(c, context)
     const ms = o.deadline - Date.now()
     if (!Number.isSafeInteger(ms) || ms <= 0) return { id: c.id, status: 'error', reason: 'budget', ms: 0 }
@@ -73,6 +79,7 @@ export function grade(o) {
       // A timeout, a signal or a missing executable is not a failing test. The reason is kept for a person.
       checks.reproducer_red_before = red !== base && r.status === 'fail' && !r.timedOut && !r.signal && Number.isInteger(r.exit) && r.exit !== 127
       redEvidence = { exit: r.exit, timedOut: r.timedOut, output: r.output }
+      if(o.independent) Object.assign(redEvidence,{counts:r.counts,assertion:r.assertion})
       review.push({ code: 'red-reason', message: 'Confirm the red failure is the missing behavior, not an unrelated error: ' + (r.output ?? '').split('\n').slice(-3).join(' | ').slice(0, 300) })
     } finally { try { git(worktree, 'worktree', 'remove', '--force', tree) } catch { /* leave for prune */ } }
   }
