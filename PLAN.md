@@ -2,6 +2,13 @@
 
 **P3 Windows and Linux lifecycle verified. macOS, trusted signing and release remain open. Keep acceptance supervised and execution serial. Live delivery economics and unattended rollout remain unverified.**
 
+## Handoff for the next session
+
+- Resume on `codex/consolidated` from the current branch tip. It includes main at ac801e1, four M13–M18 verification commits through 8faa739, and the engine, dashboard, packaging and supervised rollout work. The older M9 worktree is preserved separately.
+- Read-only review found two defects. Commit 46f1ce7 validates citation ranges and observation counters. Commit 2cb7681 records the offline replay. All 11 regression cases passed after fixes. Across reruns 357 Node tests and 30 plugin tests passed, with 13 Node skips. See details below.
+- Next, review the branch against main and rerun the skipped platform checks. For live development benchmarks, agree on a provider budget, freeze tasks and independent checks, then compare fixed serial execution with one change at a time. Record failures, retries, cost and time per verified delivery. Keep explicit approval enabled.
+- Windows and Linux lifecycle checks passed previously. macOS verification, trusted signing and release remain open. Earlier milestone notes below are chronological and may predate these results.
+
 ## Independent review and consolidation
 
 1. **Read-only source review completed** against 4acf83a and the 8faa739 verification line, including staged and untracked changes. Focused on supervised dispatch, review evidence, budgets and test changes. No project execution during review. No separate reviewer or live provider verification.
