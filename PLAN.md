@@ -1,8 +1,7 @@
 # Lean Planes | Implementation plan
 
-**Completed milestone · M8 — Supervised software factory**<br>
-**Next step · Review the supervised factory pilot before promotion**<br>
-**Progress · 8 of 8 milestones verified · 30 of 30 tickets completed**<br>
+**Current milestone · M10 — Lean Cockpit**<br>
+**Next checks · Verify cockpit readability and settings restoration across supported terminals**<br>
 **Baseline reviewed · 3f65d41**
 
 Make Claude Code cheaper per verified engineering task while preserving correctness. Start with a reproducible bug fix. Grow toward a workflow that can take a well-specified ticket through implementation, independent checks and a reviewable patch.
@@ -26,8 +25,8 @@ flowchart TD
   Plan --> Writer[Sonnet writes changes]
   Plan -->|Search needed| Explorer[Haiku gathers evidence]
   Explorer --> Writer
-  Plan -->|Judgment needed| Advisor[Opus reviews read-only]
-  Advisor --> Writer
+  Plan -->|Judgment needed| Reviewer[Opus reviews read-only]
+  Reviewer --> Writer
   Writer --> Verify[Independent checks M6]
   Verify -->|Pass| Review[Reviewable patch and evidence M8]
   Verify -->|Fail| Diagnose[Compare failure and progress M5]
@@ -54,7 +53,7 @@ The budget persists across retries. Each attempt spends from the same allowance.
 | Graph engineering | M6.2, M7.1 | Use ticket dependencies for scheduling and code dependencies for impact analysis. |
 | Memory engineering | M7.2 | Reject stale facts after repository changes. |
 | Harness engineering | M3.2, M6.3 | Use deterministic runners that preserve failures and exit codes. |
-| Agent engineering | M5.1, M5.4 | Explain why each task used a writer, explorer or advisor. |
+| Agent engineering | M5.1, M5.4 | Explain why each task used a writer, explorer or reviewer. |
 | Cache engineering | M3.1, M3.3 | Measure cache reuse and total cost across session strategies. |
 | Architecture engineering | M7.4 | Test whether simpler module interfaces reduce exploration. |
 | Software factories | M8.1–M8.3 | Resume isolated work safely and stop failed tickets. |
@@ -65,7 +64,7 @@ The budget persists across retries. Each attempt spends from the same allowance.
 
 Keep this file at the repository root. At the start of a session, pick the first unchecked ticket in the current milestone. Load only that ticket and its relevant files into Claude. At the end, tick completed work with `[x]`, append evidence to the log and update the header and table together. If blocked, record the blocker and next action. Advance only when the exit check passes. Reopen a milestone if its evidence stops holding.
 
-M1–M8 track development. The existing `/lean phase P1` through `P4` commands select runtime experiments (baseline, advisor, explorers, executors). They do not advance this plan. Tracking here is manual.
+M1–M12 track development. Pick the first open ticket in the relevant track. The existing `/lean phase P1` through `P4` commands select runtime experiments (baseline, review, explorers, executors). They do not advance this plan. Tracking here is manual.
 
 | Milestone | State | Deliverable | Decision |
 |---|---|---|---|
@@ -77,6 +76,10 @@ M1–M8 track development. The existing `/lean phase P1` through `P4` commands s
 | M6 | Verified | Executable tickets and verification | Can we trust a passing result? |
 | M7 | Verified · opt-in | Code graph and project memory | Can we reuse evidence safely? |
 | M8 | Verified · serial | Supervised software factory | What can run unattended? |
+| M9 | Reserved | Separate workstream | Outside the scope of this release. |
+| M10 | Active | Lean Cockpit | Can users see session state at a glance? |
+| M11 | Planned | Companion terminal dashboard | Can users supervise M8 runs interactively? |
+| M12 | Planned | Distribution and mods | Can users install, extend and roll back safely? |
 
 **First release boundary:** M1–M4. Ship reliable reporting and only the optimizations that earn their place. Reorder M3–M7 if M2 identifies a different dominant cost. M8 depends on reliable verification and bounded execution. A graph or MCP server is optional.
 
@@ -160,6 +163,42 @@ Still requires human judgment: (1) whether the red failure is the missing behavi
 
 **Exit check passed** — [Offline tests](evidence/m8-tests.txt) cover success, failed verification, budget exhaustion and interrupted recovery. The [local review package](FACTORY.md) requires approval and never publishes a change.
 
+## Independent review migration · v0.5.0
+
+The initial fallback prompt referenced checkpoints that were absent when Advisor was disabled. The P1 direct-call test and old dashboard assertion then exposed missing gating and presentation. P2-review through P4 now use a budgeted read-only reviewer. The original P2-advisor name remains readable in historical data. Validation covers malformed reports, missing reads, concurrent reservations, stale approvals and attempt exports. The interactive policy relies on the lead to request review. The [Windows test record](evidence/review-windows.md) covers two headless Opus calls, a failed interactive dispatch followed by three successful nested reviews, the six skin previews and offline checks.
+
+## M10 — Lean Cockpit
+
+**M10.5 evidence.** Six automated tests cover the bundled palettes, shared pane colors, plain fallback, custom packs and 24-column output. A regression test first showed the full status bar overflowing at 24 columns. See [skin instructions](README.md#make-a-skin-pack). All six Claude theme previews and 12 terminal status line checks passed. The original theme and P1 phase were retained.
+
+
+- [x] **M10.1** Define shared native theme tokens for accent, plan mode, success, error and message background.
+- [x] **M10.2** Bundle Midnight, Stealth, Blueprint, Amber, Glacier and Aviation in the plugin.
+- [x] **M10.3** Render an opt-in status line with model, context usage and estimated session cost. Support plain text and missing data.
+- [x] **M10.4** Connect agent activity and verification results to session-scoped evidence. Distinguish unknown, stale and failed states.
+- [x] **M10.5** Document and validate user-created skin packs with safe fallbacks.
+
+**Exit check** — Try all six themes in a live terminal, including narrow windows. Confirm readable diffs, accurate indicators, no extra model calls and restoration of prior settings.
+
+## M11 — Interactive terminal dashboard
+
+- [ ] **M11.1** Build a Ratatui companion with resize and terminal restoration tests.
+- [ ] **M11.2** Show activity across all three planes from recorded events.
+- [ ] **M11.3** Chart cost, context and cache usage with explicit units and gaps.
+- [ ] **M11.4** Link ticket history to checks and local review packages.
+- [ ] **M11.5** Connect pause, resume and cancellation through M8.2 controls.
+
+**Exit check** — Replay success, failure and interruption. Closing the dashboard must preserve the run and all M8 approval gates.
+
+## M12 — Cross-platform distribution and mods
+
+- [ ] **M12.1** Test clean installs on Windows, macOS and Linux with and without native binaries.
+- [ ] **M12.2** Publish a versioned skin format, compatibility rules and example pack.
+- [ ] **M12.3** Validate data-only mods and reject invalid paths and unsupported versions.
+- [ ] **M12.4** Exercise upgrades, rollback and uninstall while preserving user settings.
+
+**Exit check** — Reproduce installation and rollback on each platform with a custom pack and a missing engine.
+
 ## Release rule
 
 Use **total measured cost across all attempts divided by distinct verified successes** within the same experiment and task set. Include failed work. Report N/A for zero successes and incomplete coverage when costs are missing. Show pass rate over all assigned cases, first-pass rate, regressions, latency and token categories alongside cost. Keep subscription usage separate from estimated API dollars.
@@ -209,7 +248,14 @@ Compare one change at a time. Promote only when cost per verified success falls,
 | M8.3 | 2026-12-19 | [Selection and scope](scripts/slice.mjs) | Refused high risk, mismatched checks, missing protections, dirty worktrees, changed review evidence and unauthorized transitions. Approval binds the exact package. A dependent ticket waited for integration. | Local acceptance only. Human authorization is separate for publication, merge or deployment. Same-user worktrees need trusted code. |
 | M8.4 | 2026-12-19 | [Replay](evidence/m8-trial.json), [trial](bench/m8-trial.mjs) | All ten M2 red/green pairs and one seeded repository identity omission classified correctly in both arms. A new tool probe rejected the omission before the existing holdout. 115 Node tests passed in the sandbox, one directory-link test passed separately. All 24 plugin tests passed. Validation passed with warnings. | Keep the original policy. The probe did not improve final accuracy. Require reviewed cost and correctness evidence before promotion. |
 
+| M10.1–M10.3 | 2026-12-19 | [Themes](themes), [renderer](scripts/statusline.mjs), [tests](tests/cockpit.test.mjs) | Three tests failed before implementation and passed afterward. Checked six palettes, color output, zero usage, cost rounding, missing values, control characters and malformed JSON. Claude Code 2.1.352 plugin validation passed with warnings. | Live theme selection and terminal readability still need verification. No cost savings measured. |
+
+| M10.4 | 2026-12-19 | [Footer](hooks/register.tsx), [tests](tests/lean.test.ts) | Missing helper exports reproduced first. 26 plugin tests passed, including current attempt, conflicts, partial grades, stale edits and agent timeouts. | Last observed grades refresh at main turn completion. External and shell edits may escape invalidation. All six Claude theme previews and 12 terminal status line checks passed. The original theme and P1 phase were retained. |
+
 ## Design references
+
+- [Thariq Shihipar on tool design](https://claude.dev/blog/seeing-like-an-agent/) informs how we present review instructions. Show the lead only the active review route and keep detailed inspection instructions in the reviewer agent.
+- For changes to review routing, reproduce one failure through the public rules or hook first. Check both compact and full prompts. Compare the reviewer’s findings with the ticket’s acceptance evidence before granting more autonomy.
 
 - [Matt Pocock's engineering skills](https://github.com/mattpocock/skills) inform M6's clarification, vertical slicing and test-first workflow.
 - [Lauren Tan on verification and software factories](https://www.youtube.com/watch?v=7_kbBlaCQ9k) informs M6–M8's feedback loops and graduated autonomy.

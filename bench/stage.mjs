@@ -10,7 +10,7 @@ export function stage(dir, arm) {
     let contents = arm==='compact' && /^hooks\/(lib.ts|register.tsx)$/.test(name)
       ? readFileSync(join(root,name),'utf8').replaceAll('\r\n','\n') : git('show',pin+':'+name)
     if (name==='hooks/register.tsx') {
-      const phase = ['P1-baseline','P2-advisor','P3-explorers','P4-executors'][arm==='compact'?0:Number(arm[1])-1]
+      const phase = ['P1-baseline','P2-review','P3-explorers','P4-executors'][arm==='compact'?0:Number(arm[1])-1]
       if (arm==='compact') {
         if (!contents.includes('opt.compactRules)')) throw Error('Missing compact policy')
         contents = contents.replace('opt.compactRules)', 'true)')

@@ -1,0 +1,11 @@
+{
+  "name": "Lean Glacier",
+  "base": "light",
+  "overrides": {
+    "claude": "#005d87",
+    "planMode": "#65469d",
+    "success": "#126440",
+    "error": "#b32642",
+    "userMessageBackground": "#e0f2fc"
+  }
+}

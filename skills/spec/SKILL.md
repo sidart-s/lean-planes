@@ -26,7 +26,7 @@ Use exactly these `##` sections, in this order. Keep each short.
 Run `node <lean-planes>/scripts/spec.mjs SPEC.md`. Fix every reported error before going on. It checks shape only. Whether the slices are the right ones is your judgment.
 
 ## 3. Checkpoint 1
-If an advisor is on, consult it on SPEC.md before slicing. Otherwise ask the lean-planes:opus-reviewer agent for a review, if it is offered.
+For risky designs, request a read-only lean-planes:opus-reviewer review of SPEC.md before slicing if offered. Flag unverified decisions.
 
 ## 4. Slice into tickets/T-###.md
 One ticket per slice, about 150 changed lines at most, in this shape. Every field is required.

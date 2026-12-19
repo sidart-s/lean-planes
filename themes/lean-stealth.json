@@ -1,0 +1,11 @@
+{
+  "name": "Lean Stealth",
+  "base": "dark",
+  "overrides": {
+    "claude": "#a6e3bc",
+    "planMode": "#c1cad2",
+    "success": "#86df96",
+    "error": "#ff998e",
+    "userMessageBackground": "#202524"
+  }
+}

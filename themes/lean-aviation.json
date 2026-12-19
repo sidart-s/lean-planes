@@ -1,0 +1,11 @@
+{
+  "name": "Lean Aviation",
+  "base": "dark",
+  "overrides": {
+    "claude": "#ff9f47",
+    "planMode": "#52dcda",
+    "success": "#9de85e",
+    "error": "#ff7777",
+    "userMessageBackground": "#243238"
+  }
+}

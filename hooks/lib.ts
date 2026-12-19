@@ -3,10 +3,11 @@ import type { Bucket, Identity, Dash, DashEntry, GuardState, RunRecord, SwarmAge
 
 export const PLUGIN = 'lean-planes'
 
-export const PHASES = ['P1-baseline', 'P2-advisor', 'P3-explorers', 'P4-executors'] as const
+export const PHASES = ['P1-baseline', 'P2-review', 'P3-explorers', 'P4-executors'] as const
 
 /** 1..4 from a phase name or number; anything else is phase 1. */
 export function phaseNo(phase: string): number {
+  if (phase === 'P2-advisor') return 2
   const i = PHASES.findIndex(p => p === phase || p.startsWith(`${phase}-`) || p.startsWith(`P${phase}-`))
   return i < 0 ? 1 : i + 1
 }
@@ -14,7 +15,7 @@ export function phaseNo(phase: string): number {
 export function emptyRun(): RunRecord {
   return {
     id: '', startedAt: 0, phase: PHASES[0], cwd: '', branch: '', steps: 0, mainSteps: 0, models: {},
-    advisorConfigured: false, advisorCalls: 0, agentAdvisorCalls: 0, peakContext: 0, repeatFailures: 0,
+    reviewCalls: 0, reviewApproved: 0, reviewRevised: 0, reviewBlocked: 0, advisorCalls: 0, agentAdvisorCalls: 0, peakContext: 0, repeatFailures: 0,
     loopsBlocked: 0, readDenials: 0, guardAsks: 0, rejectedFindings: 0, haikuOver100k: 0, engineCostUsd: null, agentCalls: 0, observedAgents: [],
     alerts: [], lastWarnPercent: 0,
   }
@@ -179,7 +180,7 @@ export function graderText(phase: number, grader: string, attemptId: string): st
   return `- Grader for bug-fix tasks (run on the task branch): powershell -NoProfile -ExecutionPolicy Bypass -File "${grader}"${attemptId ? ` -ExperimentId ${PHASES[phase - 1]} -AttemptId ${attemptId}` : ""} -Target "<reproducer test command>" -Suite "<suite command>" [-Lint "<lint command>"]`
 }
 
-export function rulesText(phase: number, advisorOn: boolean, grader = "", attemptId = "", compact = false): string {
+export function rulesText(phase: number, _legacy: boolean, grader = "", attemptId = "", compact = false, limit = 3): string {
   const r = compact ? [
     'Lean explorers follow their own instructions. Main session: only writer, one task. Never switch models mid-session.',
     'Never print, copy or log secrets. Re-read possibly changed files before acting. If a command fails twice, change approach.',
@@ -197,14 +198,8 @@ export function rulesText(phase: number, advisorOn: boolean, grader = "", attemp
     "- Never print, copy or log a secret's value.",
   ]
   if (grader && !compact) r.push(graderText(phase, grader, attemptId))
-  if (phase >= 2 && advisorOn) {
-    r.push(
-      '- Advisor: consult it at exactly three points, and not otherwise: (1) before locking the plan for a non-trivial change, (2) after the same error has appeared twice, (3) before declaring done.',
-      '- The advisor rereads the whole transcript uncached, so keep logs out of the chat: summarize them before you consult. The advisor only advises; you make every change.',
-    )
-  }
-  if (phase >= 2 && !advisorOn) {
-    r.push(`- No advisor is configured: at the same three checkpoints, ask the ${PLUGIN}:opus-reviewer agent for a short review instead.`)
+  if (phase >= 2) {
+    r.push(`- Use ${PLUGIN}:opus-reviewer read-only for security, architecture, data loss or broad changes before locking the plan and before declaring done. Escalate when the same error has appeared twice or acceptance checks remain unresolved. For routine work verify locally. Limit ${limit} review attempts per session. Start the agent description with plan, retry or final. Send checkpoint, acceptance criteria, paths and evidence gaps only. Verify citations. REVISE needs fixes and retesting. BLOCK, invalid or unavailable review means report unverified and hand off. Never use the built-in advisor.`)
   }
   if (phase >= 3) {
     r.push(
@@ -232,6 +227,36 @@ const modern = (x: Partial<Identity>) =>
 function identity(x: Partial<Identity>) {
   if (x.repoId && x.taskId && x.experimentId && x.attemptId)
     return JSON.stringify([repoKey(x.repoId), x.taskId, x.experimentId, x.attemptId])
+}
+
+export function gradeBadge(run: RunRecord, raw: string, edit: number, now: number): NonNullable<Dash['grade']> {
+  const key = identity(run)
+  if (!key) return 'unknown'
+  let verdict: boolean | undefined
+  let latest = 0
+  for (const line of raw.split(/\r?\n/)) {
+    if (!line.trim()) continue
+    try {
+      const g = JSON.parse(line.trim()) as Grade
+      if (g?.attemptId !== run.attemptId || identity(g) !== key || g.branch !== run.branch) continue
+      const at = typeof g.ts === 'string' ? Date.parse(g.ts) : NaN
+      if (!Number.isFinite(at) || at > now || typeof g.pass !== 'boolean' ||
+          (g.level !== undefined && g.level !== 'full') ||
+          (verdict !== undefined && verdict !== g.pass)) return 'unknown'
+      latest = Math.max(latest, at)
+      verdict = g.pass
+    } catch { return 'unknown' }
+  }
+  if (verdict === undefined) return 'unknown'
+  if (latest < run.startedAt || latest <= edit) return 'stale'
+  return verdict ? 'passed' : 'failed'
+}
+
+export function agentBadge(agents: SwarmAgent[], now: number): string {
+  const open = agents.filter(a => a.status === 'running')
+  const stale = open.filter(a => now - a.at >= 600_000).length
+  const failed = agents.filter(a => a.status === 'failed').length
+  return [`${open.length - stale} running`, stale && `${stale} stale`, failed && `${failed} failed`].filter(Boolean).join(' · ')
 }
 
 /** Never infer a modern attempt from a branch. Conflicting evidence fails closed. */
@@ -280,6 +305,11 @@ export function reportData(runs: RunRecord[], grades: Grade[], merged: Set<strin
   const active = runs.filter(r => r.steps > 0)
   const results = outcomes(active, grades)
   const attempts = active.map((r, i) => ({
+    review: {
+      calls:r.reviewCalls ?? 0, approved:r.reviewApproved ?? 0, revised:r.reviewRevised ?? 0,
+      blocked:r.reviewBlocked ?? 0, last:r.reviewLast ?? null, lastMs:r.reviewMs ?? null,
+      checkpoint:r.reviewReason ?? null,
+    },
     repoId: r.repoId || r.cwd, taskId: r.taskId || r.branch || r.id,
     experimentId: r.experimentId || r.phase, attemptId: r.attemptId || r.id,
     branch: r.branch, outcome: results[i]!, ...measure(r),
@@ -320,6 +350,7 @@ export function reportData(runs: RunRecord[], grades: Grade[], merged: Set<strin
       estimate, engine, delta: estimate === null || engine === null ? null : engine - estimate,
       gaps: [...new Set(rows.flatMap(a => a.gaps))], families,
       costPerPassed: per(successes.size), costPerMerged: per(merges.size),
+      reviewsPerTask: rs.reduce((s, r) => s + (r.reviewCalls ?? 0), 0) / tasks.size,
       advisorPerTask: rs.reduce((s, r) => s + r.advisorCalls, 0) / tasks.size,
       retriesPerTask: (rows.length - tasks.size) / tasks.size,
       repeatFailures: rs.reduce((s, r) => s + r.repeatFailures, 0),
@@ -337,13 +368,13 @@ export function reportText(...args: Parameters<typeof reportData>): string {
 export function renderReport({ summary, attempts }: ReturnType<typeof reportData>): string {
   if (!summary.length) return 'No sessions recorded yet. Work a task, then run /lean report again.'
   const out = [
-    '| Phase | Sessions | Tasks | Passed | Merged | Est. cost | Engine cost | Cost/passed | Cost/merged | Advisor/task | Retries/task | p90 peak ctx | Haiku >100k |',
-    '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+    '| Phase | Sessions | Tasks | Passed | Merged | Est. cost | Engine cost | Cost/passed | Cost/merged | Reviews/task | Legacy advisor/task | Retries/task | p90 peak ctx | Haiku >100k |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
   ]
   for (const r of summary) {
     const cells = [r.phase, r.sessions, r.tasks, r.passed, r.merged, usd(r.estimate), usd(r.engine),
       r.passed ? usd(r.costPerPassed) : 'n/a', r.merged ? usd(r.costPerMerged) : 'n/a',
-      r.advisorPerTask.toFixed(1), r.retriesPerTask.toFixed(1), k(r.p90Peak), r.haikuOver100k]
+      r.reviewsPerTask.toFixed(1), r.advisorPerTask.toFixed(1), r.retriesPerTask.toFixed(1), k(r.p90Peak), r.haikuOver100k]
     out.push(`| ${cells.join(' | ')} |`)
   }
   out.push('', 'Observed tokens and cost coverage', '')
@@ -402,4 +433,53 @@ export function finishSwarm(swarm: Record<string, SwarmAgent>, type: string, end
   if (!first) return undefined
   const [id, agent] = first
   return { id, agent: { ...agent, status: ended === 'completed' ? 'done' : 'failed', at: now } }
+}
+
+export function reviewRoute(phase: number, calls: number, limit: number) {
+  return phase < 2 ? 'off' : calls >= limit ? 'limit' : 'ready'
+}
+
+export function parseReview(raw: string) {
+  if (typeof raw !== 'string' || raw.length > 8192) return 'INVALID'
+  try {
+    const v = JSON.parse(raw)
+    const printable = (s: unknown) => typeof s === 'string' && /^[ -~]{1,240}$/.test(s) && s.trim().length > 0
+    if (!v || Object.keys(v).length !== 3 || !['APPROVE','REVISE','BLOCK'].includes(v.verdict) ||
+        !['low','medium','high'].includes(v.risk) || !Array.isArray(v.findings) ||
+        v.findings.length < 1 || v.findings.length > 3) return 'INVALID'
+    for (const f of v.findings) {
+      if (!f || Object.keys(f).length !== 3 || !printable(f.file) || !printable(f.reason) ||
+          /[:\\]/.test(f.file) || f.file.split('/').some((p: string) => !p.trim() || p === '.' || p === '..') ||
+          !Number.isSafeInteger(f.line) || f.line < 1) return 'INVALID'
+    }
+    return v.verdict as 'APPROVE' | 'REVISE' | 'BLOCK'
+  } catch { return 'INVALID' }
+}
+
+export function reserveReview(run: RunRecord, limit: number, now: number, description = ''): RunRecord | null {
+  if (run.reviewStarted != null || reviewRoute(phaseNo(run.phase),run.reviewCalls ?? 0,limit) !== 'ready') return null
+  return {...run, reviewStarted:now, reviewDirty:false, reviewCalls:(run.reviewCalls ?? 0)+1,
+    reviewReason:/^(plan|retry|final)\b/i.exec(description)?.[1]?.toLowerCase() ?? 'other', reviewLast:'running'}
+}
+
+export function finishReview(run: RunRecord, verdict: string, now: number): RunRecord {
+  if (run.reviewStarted == null) return run
+  const last = run.reviewDirty && verdict === 'APPROVE' ? 'stale' : verdict
+  return {...run, reviewLast:last, reviewMs:Math.max(0,now-run.reviewStarted), reviewStarted:undefined,
+    reviewApproved:(run.reviewApproved ?? 0)+Number(last === 'APPROVE'),
+    reviewRevised:(run.reviewRevised ?? 0)+Number(last === 'REVISE'),
+    reviewBlocked:(run.reviewBlocked ?? 0)+Number(['BLOCK','INVALID','failed'].includes(last))}
+}
+
+// An upstream hook can consume a report. The host can also withhold clearance.
+export function reportVerdict(status: string, report: {text?:string, review?:string, consumed?:string}) {
+  if (status !== 'completed' || report.consumed !== undefined || !report.text) return 'INVALID'
+  if (report.review !== undefined && !['cleared','none','off'].includes(report.review)) return 'INVALID'
+  return parseReview(report.text)
+}
+
+// Claude lists agents and resolves a named agent at dispatch through the same
+// hook. Keep the reserved agent visible. reserveReview rejects a second caller.
+export function offerReviewer(r: RunRecord, limit: number) {
+  return phaseNo(r.phase) >= 2 && (r.reviewStarted != null || (r.reviewCalls ?? 0) < limit)
 }

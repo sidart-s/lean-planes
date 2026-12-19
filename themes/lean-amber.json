@@ -1,0 +1,11 @@
+{
+  "name": "Lean Amber",
+  "base": "dark",
+  "overrides": {
+    "claude": "#ffc45a",
+    "planMode": "#ffdf99",
+    "success": "#bddd83",
+    "error": "#ff876e",
+    "userMessageBackground": "#392911"
+  }
+}

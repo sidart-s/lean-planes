@@ -1,0 +1,11 @@
+{
+  "name": "Lean Midnight",
+  "base": "dark",
+  "overrides": {
+    "claude": "#52dcff",
+    "planMode": "#bba2ff",
+    "success": "#61e6ad",
+    "error": "#ff8295",
+    "userMessageBackground": "#192343"
+  }
+}

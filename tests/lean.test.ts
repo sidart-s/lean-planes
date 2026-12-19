@@ -1,9 +1,30 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, test, mock } from 'claude-code/testing'
 
 import {
+  gradeBadge, agentBadge,
   ACTS, DISCARD, FORCE_PUSH, bigRead, bucketCost, bucketKey, meter, measure, splitWrites, outcomes, deleteTargets, emptyBucket, emptyRun, gateFindings,
   emptyDash, finishSwarm, namesSecret, phaseNo, porcelainPaths, reportData, reportText, rulesText,
 } from '../hooks/lib'
+
+test('footer scopes grades to the current attempt and invalidates edits', async () => {
+  const run = { ...emptyRun(), startedAt: 100, repoId: '/r', taskId: 'T', attemptId: 'A', experimentId: 'P1', branch: 'fix' }
+  const row = (extra = {}) => JSON.stringify({ ...run, ts: new Date(200).toISOString(), pass: true, ...extra })
+  const grade = (raw: string, edit = 0) => gradeBadge(run, raw, edit, 300)
+  expect(grade(row())).toBe('passed')
+  expect(grade(row({pass:false}))).toBe('failed')
+  expect(grade(row(), 250)).toBe('stale')
+  expect(grade(row({attemptId:'B'}))).toBe('unknown')
+  expect(grade(row({level:'partial'}))).toBe('unknown')
+  expect(grade(row({ts:'bad'}))).toBe('unknown')
+  expect(grade(row() + '\n' + row({pass:false}))).toBe('unknown')
+  expect(grade('{')).toBe('unknown')
+})
+
+test('agent counts distinguish old starts from failures', async () => {
+  const agent = { type:'explorer', description:'', status:'running' as const, at:1 }
+  expect(agentBadge([agent], 2)).toBe('1 running')
+  expect(agentBadge([agent, {...agent,status:'failed'}], 999999)).toBe('0 running · 1 stale · 1 failed')
+})
 
 test('secrets are recognized, examples are not', async () => {
   expect(namesSecret('cat .env')).toBe(true)
@@ -64,8 +85,16 @@ test('the rules grow with the phase', async () => {
   expect(phaseNo('P2-advisor')).toBe(2)
   expect(phaseNo('nonsense')).toBe(1)
   expect(rulesText(1, true).includes('Advisor')).toBe(false)
-  expect(rulesText(2, true).includes('exactly three points')).toBe(true)
-  expect(rulesText(2, false).includes('opus-reviewer')).toBe(true)
+  expect(rulesText(2, true).includes('opus-reviewer')).toBe(true)
+  for (const compact of [false, true]) {
+    expect(rulesText(1, false, '', '', compact).includes('opus-reviewer')).toBe(false)
+    for (const phase of [2, 3, 4]) {
+      const rules = rulesText(phase, false, '', '', compact)
+      for (const cue of ['opus-reviewer', 'before locking the plan', 'same error has appeared twice', 'before declaring done', 'acceptance criteria']) {
+        expect(rules.includes(cue)).toBe(true)
+      }
+    }
+  }
   expect(rulesText(3, true).includes('haiku-search')).toBe(true)
 })
 
@@ -212,7 +241,7 @@ const PANE = { plugin: 'lean-planes', component: 'Pane', requestId: 'lean-dashbo
 test('the dashboard draws its four planes on every surface', async $ => {
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    expect(await ui.find({ type: 'Text', text: /OPUS · advisor/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /OPUS · review/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /RULES · decision layer/ })).toBeDefined()
     expect(await ui.find({ type: 'Text', text: /delegate to subagents/ })).toBeDefined()
     await ui.unmount()
@@ -239,7 +268,7 @@ test('linked worktrees and renamed branches keep an explicit task identity', asy
   expect(data.attempts.map(r => r.outcome).join()).toBe('failed,passed')
   expect(data.summary[0]!.tasks).toBe(1)
   expect(data.summary[0]!.costPerPassed).toBe(37.2)
-  expect(rulesText(2, true, 'grade.ps1', 'b').includes('-ExperimentId P2-advisor -AttemptId b')).toBe(true)
+  expect(rulesText(2, true, 'grade.ps1', 'b').includes('-ExperimentId P2-review -AttemptId b')).toBe(true)
 })
 
 test('a new run leaves a unique historical outcome intact', async () => {
@@ -257,4 +286,33 @@ test('compact policy is stable and retains safety, acceptance and phase rules', 
     'commands','results','acceptance','unverified','/lean grader']) expect(compact.includes(term)).toBe(true)
   expect(rulesText(3,true,'','',true).includes('NOT FOUND')).toBe(true)
   expect(rulesText(4,false,'','',true).includes('Do not start')).toBe(true)
+})
+
+test('baseline cannot invoke a reviewer directly', async ($, on) => {
+  on('tool.check', () => ({ decision: 'allow' as const }))
+  const v = await $.tool.check({tool:'Agent',input:{subagent_type:'lean-planes:opus-reviewer',prompt:'check',description:'review'}})
+  expect(v.decision).toBe('deny')
+})
+
+test('review export distinguishes current reviews from historical advisor usage',async()=>{
+  const r={...emptyRun(),id:'r',steps:1,phase:'P2-review',reviewCalls:2,reviewRevised:1,reviewApproved:1,reviewLast:'APPROVE',reviewMs:402}
+  const data=reportData([r],[],new Set())
+  expect(data.summary[0]!.reviewsPerTask).toBe(2)
+  expect(data.summary[0]!.advisorPerTask).toBe(0)
+  expect(data.attempts[0]!.review.approved).toBe(1)
+  expect(data.attempts[0]!.review.lastMs).toBe(402)
+})
+
+import {offerReviewer,reserveReview} from '../hooks/lib'
+const offer = {agent:'lean-planes:opus-reviewer',description:'review',source:'plugin',provider:{plugin:'lean-planes',tier:'user' as const}}
+test('the final reserved slot still resolves at dispatch while a second check is denied',async($,on)=>{
+  const active=reserveReview({...emptyRun(),phase:'P2-review',reviewCalls:2},3,42)!
+  expect(offerReviewer(active,3)).toBe(true)
+  expect(reserveReview(active,3,43)).toBe(null)
+  expect(offerReviewer({...active,reviewStarted:undefined},3)).toBe(false)
+})
+test('fresh session atoms after clear recover the stored phase',async($,on)=>{
+  on('agent.offer',()=>({isOffered:true}))
+  mock.store(on,{phase:'P2-review'})
+  expect((await $.agent.offer(offer)).isOffered).toBe(true)
 })
