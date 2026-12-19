@@ -64,3 +64,20 @@ test('freshness requires the complete original observation',()=>{
     assert.ok(!current(original,observe(r,files,hash)))
   }
 })
+
+test('fractional counters cannot qualify for observation',()=>{
+  for(const field of ['input','output','attempts']){
+    const report=fixture()
+    report.total[field]+=0.5
+    assert.equal(observe(report,files,hash).prediction,'checkpoint')
+  }
+})
+
+test('pending v2 reports retain mandatory review and original bindings',()=>{
+  const report=fixture()
+  report.request.slices[0].design={requireReview:true}
+  const saved=observe(report,files,hash,'local','local-v2')
+  assert.equal(saved.prediction,'review')
+  assert.equal(current(saved,observe(report,files,hash,'local','local-v2')),true)
+  assert.equal(current(saved,observe(report,files,hash)),false)
+})

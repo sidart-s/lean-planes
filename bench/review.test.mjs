@@ -68,3 +68,10 @@ test('withheld, incomplete or flagged reports never count as approvals',()=>{
   assert.equal(reportVerdict('completed',{consumed:'intercepted'}),'INVALID')
   assert.equal(reportVerdict('stopped',{text}),'INVALID')
 })
+
+test('citation ranges reject malformed read arguments',()=>{
+  const check=input=>reviewEvidence(JSON.stringify(valid),[{name:'Read',input:{file_path:'src/foo.ts',...input}}],process.cwd())
+  assert.equal(check({offset:1,limit:'2'}),false)
+  assert.equal(check({offset:1,limit:2}),false)
+  assert.equal(check({offset:2,limit:2}),true)
+})

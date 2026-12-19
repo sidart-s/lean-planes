@@ -9,6 +9,8 @@
    - Medium · scripts/acceptance.mjs:23–25 accepts fractional counters. Set total.attempts to 0.5 plus 1 or total.input to 0.5 on a clean report. Invalid telemetry can produce review or eligibility instead of checkpoint. Observation grants no authority.
    - Coverage · bench/m17/release.mjs:21–25 reports paired losses even when aggregate wins qualify for inspection. Add a swapped-outcome test. Eligibility for review still requires human inspection under the release rule.
 
+2. **Consolidated locally** on codex/consolidated at 124d982, descended from 8faa739 and main ac801e1. Matched the entire 4acf83a working snapshot via a separate index before removing a trailing blank line. No tracked verification files lost. Original branch, staging and worktrees retained. Both defects reproduced before fixes. 40/40 targeted tests passed after numeric range checks and local-v3 observation validation. Preserve v1/v2 for existing bindings. Paired losses already surface for inspection.
+
 ## P2 terminal verification
 
 - **M10** Earlier Claude theme previews and status checks are recorded below. The new companion cycles the same six bundled palettes at 24 and 96 columns in Linux PTYs. The [terminal check](native/dashboard/terminal-test.sh) exercises both diff signs and passing checks and verifies alternate screen exit and identical terminal settings on quit and Ctrl+C. Theme selection is local to the process. No model APIs or Claude settings are used.

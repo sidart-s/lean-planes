@@ -10,9 +10,11 @@ export function reviewEvidence(note, reads, cwd) {
   if (reviewDecision(note).value !== 'APPROVE') return false
   return JSON.parse(note).findings.every(({file,line}) => reads.some(({name,input}) => {
     if (name !== 'Read' || typeof input?.file_path !== 'string') return false
-    const start = Math.max(1, input.offset ?? 1)
+    const {offset=1,limit=2000}=input
+    if (!Number.isSafeInteger(offset) || offset<0 || !Number.isSafeInteger(limit) || limit<1) return false
+    const start = Math.max(1, offset)
     return resolve(cwd, input.file_path) === resolve(cwd, file) &&
-      line >= start && line < start + (input.limit ?? 2000)
+      line >= start && line - start < limit
   }))
 }
 

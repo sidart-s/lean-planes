@@ -69,7 +69,7 @@ for(const c of candidates.filter(c=>c.slice===1)) test('serial observation and r
   assert.deepEqual(pending.journal,job.journal)
   assert.equal(pending.digest,job.digest)
   assert.deepEqual(pending.total,job.total)
-  assert.equal(report.observation.binding.version,'local-v2')
+  assert.equal(report.observation.binding.version,'local-v3')
   assert.equal(pending.status,job.status)
   if(!valid)return
   const f=factory(repo,home)

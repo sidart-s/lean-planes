@@ -23,3 +23,8 @@ test('no baseline change on incomplete, losing or unsafe comparisons',()=>{
   assert.equal(compare([],[]).decision,'retain baseline')
   assert.equal(compare(rows(),rows()).decision,'retain baseline')
 })
+
+test('aggregate improvement keeps individual losses visible',()=>{
+  const trial=rows(.5).reverse().map((r,i)=>({...r,id:String(i)}))
+  assert.deepEqual(compare(rows(),trial).losses,['0'])
+})
