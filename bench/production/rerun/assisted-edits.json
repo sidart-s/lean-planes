@@ -1,0 +1,57 @@
+{
+  "fbd5513": {
+    "contract": "This generator takes integer chunk sizes. A zero size yields no items without touching the input. Negative sizes raise ValueError on iteration before consuming input. Keep the positive-size algorithm lazy.",
+    "edits": [
+      {
+        "target": "chunked_even",
+        "old": "    iterator = iter(iterable)",
+        "new": "    if n == 0:\n        return\n    if n < 0:\n        raise ValueError('n must be at least 0')\n\n    iterator = iter(iterable)"
+      }
+    ]
+  },
+  "71b46b0": {
+    "contract": "Window width is strictly positive. Both zero and negative widths must raise ValueError when the generator is iterated. Keep valid windows, padding, and step behavior unchanged.",
+    "edits": [
+      {
+        "target": "windowed",
+        "old": "    if n < 0:\n        raise ValueError('n must be >= 0')\n    if n == 0:\n        yield ()\n        return",
+        "new": "    if n <= 0:\n        raise ValueError('window width must be positive')"
+      }
+    ]
+  },
+  "1fd388b": {
+    "contract": "The module already imports operator.index as _index. Normalize window sizes using this protocol before validating positivity or reporting a size. Leave None behavior intact.",
+    "edits": [
+      {
+        "target": "running_mean",
+        "old": "    if maxlen <= 0:",
+        "new": "    maxlen = _index(maxlen)\n    if maxlen <= 0:"
+      },
+      {
+        "target": "running_min",
+        "old": "    if maxlen <= 0:",
+        "new": "    maxlen = _index(maxlen)\n    if maxlen <= 0:"
+      },
+      {
+        "target": "running_max",
+        "old": "    if maxlen <= 0:",
+        "new": "    maxlen = _index(maxlen)\n    if maxlen <= 0:"
+      },
+      {
+        "target": "running_statistics",
+        "old": "    # fmt: off",
+        "new": "    if maxlen is not None:\n        maxlen = _index(maxlen)\n        if maxlen <= 0:\n            raise ValueError('Window size should be positive')\n\n    # fmt: off"
+      }
+    ]
+  },
+  "43decdd": {
+    "contract": "For general iterables match Python half-open slice bounds, including negative start and stop. Return original positions. Keep the existing sequence fast path. The module imports operator.index as _index.",
+    "edits": [
+      {
+        "target": "iter_index",
+        "old": "        iterator = islice(iterable, start, stop)\n        for i, element in enumerate(iterator, start):\n            if element is value or element == value:\n                yield i",
+        "new": "        from collections import deque\n        start = _index(start)\n        if stop is not None:\n            stop = _index(stop)\n        if start < 0:\n            # Only the last -start elements can qualify.\n            pending = deque()\n            length = 0\n            for element in iterable:\n                length += 1\n                pending.append(element)\n                if len(pending) > -start:\n                    pending.popleft()\n            lo, hi, _ = slice(start, stop).indices(length)\n            pairs = islice(enumerate(pending, lo), max(0, hi - lo))\n        elif stop is not None and stop < 0:\n            # Delay by -stop items without exhausting the source up front.\n            def delayed():\n                pending = deque()\n                for pair in enumerate(iterable):\n                    if pair[0] >= start:\n                        pending.append(pair)\n                        if len(pending) > -stop:\n                            yield pending.popleft()\n            pairs = delayed()\n        else:\n            pairs = enumerate(islice(iterable, start, stop), start)\n        for i, element in pairs:\n            if element is value or element == value:\n                yield i"
+      }
+    ]
+  }
+}

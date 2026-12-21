@@ -1,0 +1,8 @@
+{"id":"fbd5513","attempt":1,"role":"reviewer","model":"opus","usd":0.032592,"input":2,"read":0,"write":3898,"output":70}
+{"id":"fbd5513","assisted":true,"digest":"0da62d769e4ec02205cd303227250704144632c9c51cdb470e98e37ffd31542e","passed":true,"correct":10,"expected":10,"verdict":"APPROVE","reviewFormat":true,"focusedPass":true,"reason":"passed","attempt":1,"ms":5951}
+{"id":"71b46b0","attempt":1,"role":"reviewer","model":"opus","usd":0.0239758,"input":2,"read":979,"write":2954,"output":7}
+{"id":"71b46b0","assisted":true,"digest":"31b29a1d4ff4ec67f04bb8a91560240f49f7fe472410a5c5cd5d2adf001660de","passed":true,"correct":7,"expected":7,"verdict":"APPROVE","reviewFormat":true,"focusedPass":true,"reason":"passed","attempt":1,"ms":7603}
+{"id":"1fd388b","attempt":1,"role":"reviewer","model":"opus","usd":0.0396918,"input":2,"read":979,"write":4691,"output":98}
+{"id":"1fd388b","assisted":true,"digest":"1a5f8a54c0aa90569192005aa017c7d4fa521edd8992140e6ffef9d2e6ea677a","passed":true,"correct":3,"expected":3,"verdict":"APPROVE","reviewFormat":true,"focusedPass":true,"reason":"passed","attempt":1,"ms":5946}
+{"id":"43decdd","attempt":1,"role":"reviewer","model":"opus","usd":0.0313118,"input":2,"read":979,"write":2931,"output":383}
+{"id":"43decdd","assisted":true,"digest":"223d88f280db2f7b9ec70d64594d9843fafc06b48af7a55e22f1b07793cfe8c1","passed":true,"correct":4,"expected":4,"verdict":"APPROVE","reviewFormat":true,"focusedPass":true,"reason":"passed","attempt":1,"ms":8791}

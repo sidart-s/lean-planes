@@ -8,14 +8,18 @@ def blocks(source,names):
 
 def patch(source,names,answer):
     original=source
+    answer=answer.strip()
+    if answer.startswith('```json\n') and answer.endswith('\n```'):
+        answer=answer[8:-4]
     edits=json.loads(answer)
     if not isinstance(edits,list) or not 1<=len(edits)<=16:raise ValueError('format')
     parts=blocks(source,names)
     for edit in edits:
-        if not isinstance(edit,dict) or set(edit)!= {'old','new'}:raise ValueError('format')
+        if not isinstance(edit,dict) or set(edit) not in ({'old','new'},{'target','old','new'}):raise ValueError('format')
         old,new=edit['old'],edit['new']
         if not isinstance(old,str) or not isinstance(new,str) or not old.strip() or old==new:raise ValueError('edit')
-        matches=[key for key,s in parts.items() if s.count(old)]
+        matches=[key for key,s in parts.items() if edit.get('target',key)==key and s.count(old)]
+        if not matches:raise ValueError('missing target or exact substring')
         if len(matches)!=1 or parts[matches[0]].count(old)!=1:raise ValueError('ambiguous')
         key=matches[0]
         body=parts[key]
@@ -51,4 +55,6 @@ if __name__=='__main__':
             print(''.join(blocks(source,t['targets']).values()))
         elif sys.argv[1]=='apply':
             try: path.write_bytes(patch(source,t['targets'],sys.stdin.buffer.read().decode()).encode())
-            except (SyntaxError,ValueError,TypeError):sys.exit(2)
+            except (SyntaxError,ValueError,TypeError) as exc:
+                print(str(exc)[:160],file=sys.stderr)
+                sys.exit(2)

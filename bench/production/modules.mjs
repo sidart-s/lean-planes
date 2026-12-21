@@ -21,15 +21,25 @@ async function check(t,dir,digest){
   const r=await run('docker',args,{windowsHide:true,timeout:90000}).catch(e=>e)
   if(![undefined,1,124,137].includes(r.code))throw Error('Docker unavailable')
   const count=Number(r.stderr.match(/^Ran (\d+) tests? in /m)?.[1]??0)
+  if(r.code===1&&!count&&!r.stderr.includes('Traceback (most recent call last)'))throw Error('Container did not start unittest')
   const failed=[...r.stderr.matchAll(/^(?:FAIL|ERROR): ([^\r\n]+)/gm)].map(m=>m[1])
-  return {digest,count,passed:r.code===undefined&&count>=t.count&&/\nOK\s*$/.test(r.stderr),failed}
+  const skipped=Number(r.stderr.match(/skipped=(\d+)/)?.[1]??0)
+  return {digest,count,passed:r.code===undefined&&count>=t.count&&/\nOK\s*$/.test(r.stderr),failed,skipped}
 }
 async function worker(){
   while(cursor<tasks.length){
     const t=tasks[cursor++],id=t.id
     if(done.has(id))continue
-    const receipt=lines(join(dest,'receipts.jsonl')).find(r=>r.id===id&&r.passed)
-    if(!receipt)continue
+    const file=join(dest,'receipts.jsonl')
+    const final=()=>lines(file).find(r=>r.id===id&&r.reason)
+    let receipt=final()
+    const deadline=Date.now()+300000
+    while(!receipt&&process.argv.includes('--follow')){
+      if(Date.now()>deadline)throw Error('Timed out waiting for '+id)
+      await new Promise(resolve=>setTimeout(resolve,2500))
+      receipt=final()
+    }
+    if(!receipt?.passed)continue
     const ref=join(src,id,'reference')
     const candidate=await check(t,join(dest,id),receipt.digest)
     const reference=await check(t,ref,sha(join(ref,t.file)))

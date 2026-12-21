@@ -1,0 +1,44 @@
+{"id": "c629214", "base": {"status": "fail", "tests": 25, "failed": ["test_eq_above_maxsize", "test_eq_above_maxsize", "test_eq_above_maxsize", "test_eq_above_maxsize", "test_eq_above_maxsize", "test_eq_above_maxsize", "test_hash_above_maxsize", "test_hash_above_maxsize", "test_hash_above_maxsize"]}, "reference": {"status": "pass", "tests": 25, "failed": []}}
+{"id": "fbd5513", "base": {"status": "fail", "tests": 10, "failed": ["test_zero_chunk_size", "test_negative_chunk_size"]}, "reference": {"status": "pass", "tests": 10, "failed": []}}
+{"id": "af341af", "base": {"status": "fail", "tests": 10, "failed": ["test_empty_iterable_window_size", "test_empty_iterable_window_size", "test_empty_iterable_window_size_match"]}, "reference": {"status": "pass", "tests": 10, "failed": []}}
+{"id": "e6ce1b0", "base": {"status": "fail", "tests": 21, "failed": ["test_slicing_negative_step_omitted_stop"]}, "reference": {"status": "pass", "tests": 21, "failed": []}}
+{"id": "71e070b", "base": {"status": "fail", "tests": 6, "failed": ["test_falsey_key_is_honoured"]}, "reference": {"status": "pass", "tests": 6, "failed": []}}
+{"id": "67fcf64", "base": {"status": "fail", "tests": 10, "failed": ["test_falsey_validator_is_honoured"]}, "reference": {"status": "pass", "tests": 10, "failed": []}}
+{"id": "f89d7a3", "base": {"status": "fail", "tests": 8, "failed": ["test_zero_nonempty", "test_negative"]}, "reference": {"status": "pass", "tests": 8, "failed": []}}
+{"id": "2b8d5cd", "base": {"status": "fail", "tests": 9, "failed": ["test_getitem_miss_does_not_add_key", "test_in_does_not_add_key", "test_in_does_not_add_key_with_validator", "test_keys_are_only_those_seen"]}, "reference": {"status": "pass", "tests": 9, "failed": []}}
+{"id": "def2dab", "base": {"status": "fail", "tests": 12, "failed": ["test_falsy_custom_exception", "test_too_long_does_not_evaluate_repr", "test_falsy_custom_exception", "test_too_long_does_not_evaluate_repr"]}, "reference": {"status": "pass", "tests": 12, "failed": []}}
+{"id": "e426d25", "base": {"status": "fail", "tests": 3, "failed": ["test_single_use_iterable", "test_single_use_iterable", "test_single_use_iterable", "test_single_use_iterable"]}, "reference": {"status": "pass", "tests": 3, "failed": []}}
+{"id": "752799b", "base": {"status": "fail", "tests": 23, "failed": ["test_reversed_datetime_limits", "test_reversed_datetime_limits", "test_reversed_preserves_float_values", "test_reversed_preserves_float_values", "test_reversed_preserves_float_values"]}, "reference": {"status": "pass", "tests": 23, "failed": []}}
+{"id": "6b1907d", "base": {"status": "fail", "tests": 16, "failed": ["test_maxlen_zero_bool_does_not_drop_items", "test_maxlen_zero_peek_does_not_drop_items"]}, "reference": {"status": "pass", "tests": 16, "failed": []}}
+{"id": "ce676d2", "base": {"status": "fail", "tests": 25, "failed": ["test_empty_collection", "test_empty_collection", "test_empty_iterable"]}, "reference": {"status": "pass", "tests": 25, "failed": []}}
+{"id": "7847d43", "base": {"status": "fail", "tests": 7, "failed": ["test_type_error_while_iterating"]}, "reference": {"status": "pass", "tests": 7, "failed": []}}
+{"id": "0e6acdf", "base": {"status": "fail", "tests": 7, "failed": ["test_negative"]}, "reference": {"status": "pass", "tests": 7, "failed": []}}
+{"id": "958990e", "base": {"status": "fail", "tests": 6, "failed": ["test_negative"]}, "reference": {"status": "pass", "tests": 6, "failed": []}}
+{"id": "f51a53b", "base": {"status": "fail", "tests": 11, "failed": ["test_no_iterables"]}, "reference": {"status": "pass", "tests": 11, "failed": []}}
+{"id": "edb3346", "base": {"status": "fail", "tests": 19, "failed": ["test_empty_reversed"]}, "reference": {"status": "pass", "tests": 19, "failed": []}}
+{"id": "71b46b0", "base": {"status": "fail", "tests": 7, "failed": ["test_invalid_n"]}, "reference": {"status": "pass", "tests": 7, "failed": []}}
+{"id": "d71c4ad", "base": {"status": "pass", "tests": 21, "failed": []}, "reference": {"status": "pass", "tests": 21, "failed": []}}
+{"id": "be5793a", "base": {"status": "fail", "tests": 13, "failed": ["test_repeat_with_iterators", "test_repeat_with_iterators"]}, "reference": {"status": "pass", "tests": 13, "failed": []}}
+{"id": "06f3181", "base": {"status": "fail", "tests": 4, "failed": ["test_basic", "test_invalid_index"]}, "reference": {"status": "pass", "tests": 4, "failed": []}}
+{"id": "073d234", "base": {"status": "fail", "tests": 14, "failed": ["test_repeat", "test_repeat"]}, "reference": {"status": "pass", "tests": 14, "failed": []}}
+{"id": "5e6ae76", "base": {"status": "fail", "tests": 7, "failed": ["test_repeat"]}, "reference": {"status": "pass", "tests": 7, "failed": []}}
+{"id": "867798d", "base": {"status": "fail", "tests": 4, "failed": ["test_repeat"]}, "reference": {"status": "pass", "tests": 4, "failed": []}}
+{"id": "b0106ba", "base": {"status": "fail", "tests": 9, "failed": ["test_repeat"]}, "reference": {"status": "pass", "tests": 9, "failed": []}}
+{"id": "37ae0d6", "base": {"status": "fail", "tests": 5, "failed": ["test_repeat"]}, "reference": {"status": "pass", "tests": 5, "failed": []}}
+{"id": "cca3294", "base": {"status": "fail", "tests": 4, "failed": ["test_reversed_is_none"]}, "reference": {"status": "pass", "tests": 4, "failed": []}}
+{"id": "ae37eb3", "base": {"status": "fail", "tests": 11, "failed": ["test_error_cases"]}, "reference": {"status": "pass", "tests": 11, "failed": []}}
+{"id": "e733192", "base": {"status": "fail", "tests": 1, "failed": ["test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic"]}, "reference": {"status": "pass", "tests": 1, "failed": []}}
+{"id": "fb95291", "base": {"status": "fail", "tests": 5, "failed": ["test_steps_negative", "test_steps_positive"]}, "reference": {"status": "pass", "tests": 5, "failed": []}}
+{"id": "080fb13", "base": {"status": "fail", "tests": 12, "failed": ["test_relative_seek"]}, "reference": {"status": "pass", "tests": 12, "failed": []}}
+{"id": "4bd0bd8", "base": {"status": "pass", "tests": 6, "failed": []}, "reference": {"status": "pass", "tests": 6, "failed": []}}
+{"id": "ab72fc8", "base": {"status": "fail", "tests": 3, "failed": ["test_basic", "test_basic"]}, "reference": {"status": "pass", "tests": 3, "failed": []}}
+{"id": "cd0a3a8", "base": {"status": "fail", "tests": 3, "failed": ["test_func_controls_iteration_stop"]}, "reference": {"status": "pass", "tests": 3, "failed": []}}
+{"id": "9245cd0", "base": {"status": "fail", "tests": 4, "failed": ["test_max_split"]}, "reference": {"status": "pass", "tests": 4, "failed": []}}
+{"id": "db4630b", "base": {"status": "pass", "tests": 6, "failed": []}, "reference": {"status": "pass", "tests": 6, "failed": []}}
+{"id": "cfea57a", "base": {"status": "fail", "tests": 1, "failed": ["test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic", "test_basic"]}, "reference": {"status": "pass", "tests": 1, "failed": []}}
+{"id": "8208096", "base": {"status": "fail", "tests": 4, "failed": ["test_empty"]}, "reference": {"status": "pass", "tests": 4, "failed": []}}
+{"id": "355f590", "base": {"status": "pass", "tests": 6, "failed": []}, "reference": {"status": "pass", "tests": 6, "failed": []}}
+{"id": "1fd388b", "base": {"status": "fail", "tests": 3, "failed": ["test_index_protocol", "test_index_protocol", "test_index_protocol", "test_index_protocol", "test_index_protocol", "test_nonpositive_index", "test_nonpositive_index", "test_nonpositive_index", "test_nonpositive_index", "test_noninteger_window", "test_noninteger_window", "test_noninteger_window", "test_noninteger_window", "test_noninteger_window", "test_noninteger_window", "test_noninteger_window", "test_noninteger_window", "test_noninteger_window", "test_noninteger_window", "test_noninteger_window", "test_noninteger_window"]}, "reference": {"status": "pass", "tests": 3, "failed": []}}
+{"id": "d64a7d6", "base": {"status": "fail", "tests": 7, "failed": ["test_sized_negative"]}, "reference": {"status": "pass", "tests": 7, "failed": []}}
+{"id": "43decdd", "base": {"status": "fail", "tests": 4, "failed": ["test_negative_start_and_stop", "test_negative_start_and_stop", "test_negative_start_and_stop", "test_negative_start_and_stop"]}, "reference": {"status": "pass", "tests": 4, "failed": []}}
+{"id": "de81c47", "base": {"status": "fail", "tests": 6, "failed": ["test_key"]}, "reference": {"status": "pass", "tests": 6, "failed": []}}

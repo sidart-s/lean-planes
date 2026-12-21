@@ -1,0 +1,15 @@
+{"id":"c629214","attempt":1,"role":"writer","model":"sonnet","usd":0.0249739,"input":2,"read":979,"write":5043,"output":470}
+{"id":"fbd5513","attempt":1,"role":"writer","model":"sonnet","usd":0.0164659,"input":2,"read":979,"write":2821,"output":508}
+{"id":"c629214","attempt":1,"role":"reviewer","model":"opus","usd":0.0615318,"input":2,"read":979,"write":7251,"output":166}
+{"id":"fbd5513","attempt":2,"role":"writer","model":"sonnet","usd":0.0192219,"input":2,"read":979,"write":3070,"output":684}
+{"id":"af341af","attempt":1,"role":"writer","model":"sonnet","usd":0.0188019,"input":2,"read":979,"write":3195,"output":592}
+{"id":"fbd5513","attempt":2,"role":"reviewer","model":"opus","usd":0.0317398,"input":2,"read":979,"write":2872,"output":428}
+{"id":"af341af","attempt":1,"role":"reviewer","model":"opus","usd":0.0409678,"input":2,"read":979,"write":3583,"output":605}
+{"id":"fbd5513","attempt":3,"role":"writer","model":"sonnet","usd":0.0284219,"input":2,"read":979,"write":3145,"output":1574}
+{"id":"af341af","attempt":2,"role":"writer","model":"sonnet","usd":0.0185679,"input":2,"read":979,"write":3569,"output":419}
+{"id":"af341af","attempt":2,"role":"reviewer","model":"opus","usd":0.0359918,"input":2,"read":979,"write":3571,"output":361}
+{"id":"71e070b","attempt":1,"role":"writer","model":"sonnet","usd":0.010445900000000001,"input":2,"read":979,"write":2451,"output":54}
+{"id":"71e070b","attempt":1,"role":"reviewer","model":"opus","usd":0.0201518,"input":2,"read":979,"write":2091,"output":161}
+{"id":"e6ce1b0","attempt":1,"role":"writer","model":"sonnet","usd":0.020259899999999997,"input":2,"read":979,"write":3842,"output":479}
+{"id":"e6ce1b0","attempt":1,"role":"reviewer","model":"opus","usd":0.0463318,"input":2,"read":979,"write":4861,"output":362}
+{"id":"67fcf64","attempt":1,"role":"writer","model":"sonnet","usd":0.0139779,"input":2,"read":979,"write":3319,"output":60}

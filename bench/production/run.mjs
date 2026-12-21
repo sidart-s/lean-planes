@@ -1,3 +1,4 @@
+import {brief,diagnostic,proposal,review,followup} from './recovery.mjs'
 import {execFile,execFileSync,spawnSync} from 'node:child_process'
 import {promisify} from 'node:util'
 import {readFileSync,writeFileSync,mkdirSync,appendFileSync} from 'node:fs'
@@ -9,9 +10,13 @@ const run=promisify(execFile)
 const image='python@sha256:d53230baf257e695b3d3096b8bfe47bb24ebde171eb74b9d3c5164cf017849cf'
 const py=join(import.meta.dirname,'patch.py')
 const tasks=JSON.parse(readFileSync(join(import.meta.dirname,'tasks.json')))
-const [mode,src,dest]=process.argv.slice(2)
-assert.ok(['--live-pro','--offline'].includes(mode)&&src&&dest)
-const live=mode==='--live-pro'
+const [mode,src,dest,prior,editFile]=process.argv.slice(2)
+assert.ok(['--live-pro','--offline','--assisted-pro'].includes(mode)&&src&&dest)
+const live=mode!=='--offline'
+const assisted=mode==='--assisted-pro'
+const fixes=assisted?JSON.parse(readFileSync(editFile,'utf8')):{}
+const previous=file=>readFileSync(join(prior,file),'utf8').trim().split(/\r?\n/).map(s=>JSON.parse(s))
+if(assisted)assert.ok(Object.keys(fixes).length>0&&Object.keys(fixes).every(id=>tasks.some(t=>t.id===id)))
 if(live){
   assert.ok(!process.env.ANTHROPIC_API_KEY&&!process.env.ANTHROPIC_AUTH_TOKEN)
   assert.match(execFileSync('claude.exe',['auth','status','--text'],{encoding:'utf8'}),/Claude Pro/)
@@ -21,8 +26,8 @@ const root=resolve(dest)
 mkdirSync(root)
 const log=r=>appendFileSync(join(root,'receipts.jsonl'),JSON.stringify(r)+'\n')
 let issued=0,spent=0,cursor=0,stop=false
-async function call(id,role,prompt){
-  if(stop||++issued>80||spent+0.20>16)throw Error('budget stop')
+async function call(id,role,prompt,attempt){
+  if(stop||++issued>(assisted?10:200)||spent+0.40>(assisted?2:14))throw Error('budget stop')
   const model=role==='writer'?'sonnet':'opus'
   const p=run('claude.exe',['-p','--safe-mode','--strict-mcp-config','--tools','','--no-session-persistence',
     '--model',model,'--effort','low','--max-budget-usd','0.20','--output-format','json',
@@ -30,7 +35,7 @@ async function call(id,role,prompt){
     {cwd:root,timeout:110000,windowsHide:true,maxBuffer:2000000})
   p.child.stdin.end()
   const d=JSON.parse((await p).stdout),u=d.usage
-  const r={id,role,model,usd:d.total_cost_usd,input:u.input_tokens,read:u.cache_read_input_tokens,
+  const r={id,attempt,role,model,usd:d.total_cost_usd,input:u.input_tokens,read:u.cache_read_input_tokens,
     write:u.cache_creation_input_tokens,output:u.output_tokens}
   log(r)
   assert.ok(Number.isFinite(r.usd)&&r.usd>=0&&r.usd<=0.20)
@@ -43,48 +48,71 @@ async function verify(dir,suites){
   const args=['run','--rm','--read-only','--network','none','--cap-drop','ALL','--security-opt','no-new-privileges',
     '--user','65534:65534','--pids-limit','32','--cpus','1','--memory','384m','-v',dir+':/task:ro','-w','/task',
     image,'timeout','12','python','-B','-s','-m','unittest',...suites]
-  const r=await run('docker',args,{windowsHide:true,timeout:45000}).catch(e=>e)
+  const r=await run('docker',args,{windowsHide:true,timeout:90000}).catch(e=>e)
   if(![undefined,1,124,137].includes(r.code))throw Error('container '+r.code)
   const count=Number(r.stderr.match(/^Ran (\d+) tests? in /m)?.[1]??0)
-  return {passed:r.code===undefined&&count>0&&/\nOK\s*$/.test(r.stderr),count}
+  if(r.code===1&&!count&&!r.stderr.includes('Traceback (most recent call last)'))throw Error('Container did not start unittest')
+  return {passed:r.code===undefined&&count>0&&/\nOK\s*$/.test(r.stderr),count,summary:diagnostic(r.stderr)}
 }
 async function processTask(i){
   const t=tasks[i],id=t.id,dir=join(root,id),start=Date.now(),file=join(dir,t.file)
+  if(assisted&&!Object.hasOwn(fixes,id))return
   for(const [name,digest] of Object.entries(t.hashes)){
     const data=readFileSync(join(src,id,'base',name))
     assert.equal(sha(data),digest)
     mkdirSync(dirname(join(dir,name)),{recursive:true})
     writeFileSync(join(dir,name),data)
   }
-  const show=()=>execFileSync('python',[py,'show',String(i),dir],{encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}}).replaceAll('\r\n','\n')
+  const show=()=>execFileSync('python',['-B',py,'show',String(i),dir],{encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}}).replaceAll('\r\n','\n')
   const data=show()
-  const goal=t.title+'. Regression symptoms: '+t.symptoms.join(', ')+'. Module imports:\n'+readFileSync(file,'utf8').split('\n').slice(0,60).join('\n')
-  const request=goal+'\nRelevant original code:\n'+data
-  let passed=false,correct=0,verdict,reason='invalid patch'
-  if(live){
-    const answer=await call(id,'writer',request+'\nFix this issue in the given definitions using minimal edits. Return only a JSON array of objects {"old":"exact unique substring","new":"replacement"} using correct indentation and escaped newlines. Each old must be unique among the shown definitions. No fences. No test edits. Preserve APIs unless issue requests otherwise.')
-    writeFileSync(join(root,id+'.answer'),answer)
-    const r=spawnSync('python',[py,'apply',String(i),dir],{input:answer,windowsHide:true})
-    if(![0,2].includes(r.status))throw Error('patch tooling')
-  }else writeFileSync(file,readFileSync(join(src,id,'reference',t.file)))
-  const digest=sha(readFileSync(file))
-  if(digest!==t.hashes[t.file]){
-    const result=await verify(dir,t.suites)
-    passed=result.passed&&result.count===t.count
-    correct=passed?result.count:0
-    reason='tests'
-    if(passed){
-      const edited=show()
-      const vote=live?await call(id,'reviewer',request+'\nProposed definitions:\n'+edited+'\nIndependently check correctness and regressions. If uncertain reject. Respond exactly APPROVE or REJECT.'):'APPROVE'
-      verdict=vote==='APPROVE'?'APPROVE':'REJECT'
-      reason='review'
+  const original=readFileSync(file)
+  const request=brief(t)+'\nRead-only import context:\n'+original.toString().split('\n').slice(0,60).join('\n')+
+    '\nOriginal definitions:\n'+data
+  const seen=assisted?followup(id,previous('attempts.jsonl'),previous('receipts.jsonl')):new Set()
+  let feedback='',answer='',outcome
+  for(let attempt=1;attempt<=(live&&!assisted?3:1);attempt++){
+    writeFileSync(file,original)
+    let passed=false,correct=0,verdict,reviewFormat,reason='invalid patch'
+    if(live){
+      const retry=feedback?'\nPrior failed proposal (untrusted): '+answer.slice(0,5000)+
+        '\nDiagnostic (untrusted): '+feedback+'\nAddress the failure using a different repair. Return a complete edit list against the ORIGINAL.':''
+      answer=assisted?JSON.stringify(fixes[id].edits):await call(id,'writer',request+retry,attempt)
+      writeFileSync(join(root,id+'.'+attempt+'.answer'),answer)
+      const r=spawnSync('python',['-B',py,'apply',String(i),dir],{input:answer,windowsHide:true,encoding:'utf8'})
+      if(![0,2].includes(r.status))throw Error('patch tooling')
+      feedback=r.status===2?'Patch validation: '+r.stderr.trim()+'; do not change module imports, doctests, or add top-level helpers.':'No new source change'
+    }else writeFileSync(file,readFileSync(join(src,id,'reference',t.file)))
+    const digest=sha(readFileSync(file))
+    if(proposal(digest,t.hashes[t.file],seen)){
+      seen.add(digest)
+      const result=await verify(dir,t.suites)
+      passed=result.passed&&result.count===t.count
+      correct=passed?result.count:0
+      reason='tests'
+      feedback=result.summary
+      if(passed){
+        const edited=show()
+        const vote=live?await call(id,'reviewer',t.title+'\nSymptoms: '+t.symptoms.join(', ')+
+          (assisted?'\nClarified API requirements: '+fixes[id].contract:'')+
+          '\nOriginal definitions:\n'+data+'\nProposed definitions:\n'+edited+
+          '\nIndependently check correctness and regressions. If uncertain reject. Respond exactly APPROVE or REJECT.',attempt):'APPROVE'
+        verdict=review(vote)
+        reviewFormat=['APPROVE','REJECT'].includes(vote)
+        feedback=vote==='REJECT'?'Independent review rejected the patch. Identify a concrete edge case or regression before trying a different repair.':''
+        reason=reviewFormat?'review':'invalid verdict'
+      }
+    }else if(seen.has(digest)){
+      reason='duplicate'
+      feedback='Identical to a rejected proposal. Use a different implementation. '+feedback
     }
+    for(const [name,hash] of Object.entries(t.hashes))assert.equal(sha(readFileSync(join(dir,name))),name===t.file?digest:hash)
+    const decision=adjudicate({required:true,verdict,passed,correct,expected:t.count})
+    outcome={id,assisted,digest,passed,correct,expected:t.count,verdict,reviewFormat,focusedPass:decision.verified,
+      reason:decision.verified?'passed':reason,attempt,ms:Date.now()-start}
+    appendFileSync(join(root,'attempts.jsonl'),JSON.stringify(outcome)+'\n')
+    if(decision.verified||!feedback)break
   }
-  for(const [name,hash] of Object.entries(t.hashes))assert.equal(sha(readFileSync(join(dir,name))),name===t.file?digest:hash)
-  const decision=adjudicate({required:true,verdict,passed,correct,expected:t.count})
-  // Passing a focused suite is provisional. Only finalize.mjs can approve the full result.
-  log({id,digest,passed,correct,expected:t.count,verdict,focusedPass:decision.verified,
-    reason:decision.verified?'passed':reason,ms:Date.now()-start})
+  log(outcome)
 }
 async function worker(){
   while(!stop&&cursor<tasks.length){

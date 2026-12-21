@@ -1,5 +1,9 @@
 # Lean Planes | Implementation plan
 
+## 2026-12-21 | Recovery rerun
+
+The [rerun](bench/production/rerun/RESULTS.md) verified 34/40 automatically, including seven recoveries. Four distinct assisted corrections passed independent review and complete module checks for 38/40 combined. The two blocked historical controls remain in the denominator. Keep human approval and serial defaults. The automated rate is below 90%. The focused checks passed 34 Node and five Python tests. Signing and macOS remain deferred.
+
 ## 2026-12-21 | Development validation and approval correction
 
 The [40-task development run](bench/production/RESULTS.md) verified 29 distinct historical More Itertools repairs after issue tests, reviewer judgment, whole-module controls and test integrity checks. The 72.5% result remains below the proposed 90% threshold. This public, single-library replay cannot establish unattended production readiness.
