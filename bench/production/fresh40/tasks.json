@@ -1,0 +1,1485 @@
+[
+  {
+    "id": "596b898258",
+    "repo": "xmltodict",
+    "revision": "596b898258103209aab067429ec246bf8c665ab9",
+    "base": "45a60459181831416ed0b1e75c0584118a123b71",
+    "title": "fix(unparse): preserve force_list text (#456)",
+    "file": "xmltodict.py",
+    "targets": [
+      "_emit"
+    ],
+    "suites": [
+      "tests/test_dicttoxml.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dicttoxml.py": "49806b3f489d713a2293fb58ab01725ad9e49a003e260daebb6b559688f384e4",
+      "xmltodict.py": "604cfd0d7394c714ecfb9059d0691b01a108bfa78d6af9a9c67d0b277a314861"
+    },
+    "referenceHash": "07cf54d4b3351cfd85df2aac6c893dcbf33433d10f4f3c46237c150e6a3b6286",
+    "count": 181,
+    "symptoms": [
+      "test_force_list_text_is_validated",
+      "test_force_list_text_roundtrip"
+    ]
+  },
+  {
+    "id": "90bd4aa743",
+    "repo": "bottle",
+    "revision": "90bd4aa7439419186a85446f2aa05c23e3ba7103",
+    "base": "457a8fa82f2c96d18c6f5934288387ad83ac12fa",
+    "title": "implement json.enable and json.dump_func configs",
+    "file": "bottle.py",
+    "targets": [
+      "JSONPlugin"
+    ],
+    "suites": [
+      "test/test_outputfilter.py"
+    ],
+    "hashes": {
+      "bottle.py": "2dad656dec041c5b932ae43721c5bc1b5662c35399be174225d180709b58272c",
+      "test/__init__.py": "8e75df362757a5f8e4d129f4c6ee23758a64702d900507571505753328f7fd84",
+      "test/test_outputfilter.py": "39747a7cec22890d034bc3928643196246d971f6f2fad4bcceb7ff33d92af406",
+      "test/tools.py": "f8177d9474f0be1bedf2726bde97b874e1f19c9bd76bfbc6ee3ad98e52f424f6"
+    },
+    "referenceHash": "dd76ea14c10a0531df88e372a352e01a18db10a428f693f2c85102c7e092ca01",
+    "count": 27,
+    "symptoms": [
+      "test_json_config_dump_func",
+      "test_json_config_enable_false"
+    ]
+  },
+  {
+    "id": "cefe47c52c",
+    "repo": "jmespath.py",
+    "revision": "cefe47c52c33c684a06ba43a8245ba118ca52408",
+    "base": "93024894f4bb373d7760364bb307bee93f763c5f",
+    "title": "Raise LexerError on invalid numbers",
+    "file": "jmespath/lexer.py",
+    "targets": [
+      "Lexer"
+    ],
+    "suites": [
+      "tests/test_lexer.py"
+    ],
+    "hashes": {
+      "jmespath/__init__.py": "a01b0490fd53c5f18a16e45bd938d11e9bdd2d4803f313091a0d9a6cfa555f2d",
+      "jmespath/ast.py": "eef741a77cc89dcf77bb78b4c5a67b5fd24a4e2fafa44b4e8eaa79e8014f3b0c",
+      "jmespath/compat.py": "3551ff625164ad110c5b83a86a899cc439eaf816a8a3d1bbbe82f073dd04283c",
+      "jmespath/exceptions.py": "e47468b7806fdd209376f87994041d401b2a49d68a8ee4cf4b21a6934f334af0",
+      "jmespath/functions.py": "1dff058e827f761bc79fd1eb35c176b3f325e0f6326faf1ed81d9988f8c3d425",
+      "jmespath/lexer.py": "acdbaa7002e6563ed317f58b3dc908d22bccc0d818c5c71648206a19fc5ca3bb",
+      "jmespath/parser.py": "03d8c9a32b87984a8949ed80aa69020dd4f85aa6735b79e1e12daf85b6b6be1a",
+      "jmespath/visitor.py": "5332e97f69f7ad35997ed0ecc11dc8c71eccbe75e0e2903f074a68374609f3a7",
+      "tests/__init__.py": "8eb29134076521362458c30ed8fb22bb4a095fa0abbb4b4df9f9db79d1178df1",
+      "tests/test_lexer.py": "e1b060b9c5b716f86f11190b58a4de8367ee33defccb755b5a263ffdc1086a2f"
+    },
+    "referenceHash": "28490a7bc331adcd7f377f8bcd3baae2da1e5b10498531cee5b68d3d4ce504c7",
+    "count": 19,
+    "symptoms": [
+      "test_unknown_character_with_identifier"
+    ]
+  },
+  {
+    "id": "f66d12c245",
+    "repo": "sqlparse",
+    "revision": "f66d12c245412f28c58f045b646eb53c0e691b8b",
+    "base": "df8e28495a87954a9d52de70c33ef7225c53b28f",
+    "title": "Fix get_real_name for names with more than two dotted parts (#332)",
+    "file": "sqlparse/sql.py",
+    "targets": [
+      "NameAliasMixin"
+    ],
+    "suites": [
+      "tests/test_parse.py"
+    ],
+    "hashes": {
+      "sqlparse/__init__.py": "23c706a8d84bd0788a2720310dbdc3513d9cc7b012f1503971ed5d0d8e2ccee6",
+      "sqlparse/__main__.py": "d6385514b1e566ce0d509a00b87bd040a5a0ca43d54dd81e13c5785c1e56433c",
+      "sqlparse/cli.py": "2ccfc0ca6cf3540b4b11e4c2691fa78f8fbcb93672c5a37bcf5832d4aaa574d7",
+      "sqlparse/engine/__init__.py": "addb65ec5d5cbeb91b1379e05a4cc5841f2b81c6006498216c28b42f9376e086",
+      "sqlparse/engine/filter_stack.py": "a80d0c95a4d2377ac36b76944ec5be1b9c976d9b7ac67099944b0a4c630ef949",
+      "sqlparse/engine/grouping.py": "0c1b90756ea85cbed641b0a0fc39ec74b484247d8c200af3db246bc1b256d606",
+      "sqlparse/engine/statement_splitter.py": "9ac9c2b6cce644ce23316b45726c376e81518e0cfd708d9dc340bf057f460008",
+      "sqlparse/exceptions.py": "43267d4ca4efce0726b90d5c264c408fd4a8030e0cd36f817f409250d58d0ca3",
+      "sqlparse/filters/__init__.py": "1929b7ad7378aac403cf8278344c5617d58cd15ac776c63449597b17dbea28f9",
+      "sqlparse/filters/aligned_indent.py": "03749e3fee3951321f63b32cac3caca9ad9abff5e5962a0a67bf499d43b60bed",
+      "sqlparse/filters/others.py": "fcad4aef05f36ec63ddbca5cd8712b9195dd7022d4ea1e8281be13c3a3a50bc7",
+      "sqlparse/filters/output.py": "696d03362c9574c28e330c845c9e43f8173c71daaf670e185b43f39a7a5b0bb8",
+      "sqlparse/filters/reindent.py": "bb3b5b1180a86ff65dc555414e8b350d6a7705a7c1f692a3ce817f9a6b9324c9",
+      "sqlparse/filters/right_margin.py": "b2bfa723e24ba2658e40b4098255e44133bd4bd274aeb2736f5bc75518785190",
+      "sqlparse/filters/tokens.py": "099c03c0ccf339dab4aaf4d120889cef0e7d839e108701603363a9f7ddf666f9",
+      "sqlparse/formatter.py": "5f19e95059dff75799376e173db583458937d2ee279ec3e47539f466b883562a",
+      "sqlparse/keywords.py": "2cd9f79619823f02500dbb18067651ed9bdf65da0a695c138228c2525f79de85",
+      "sqlparse/lexer.py": "d3ecae37a657adb8b3929471622b7c359e8dd254173596d31a2b479505ca0a86",
+      "sqlparse/sql.py": "68a5e5d9dbaad634a9b91e98b08c0f7af092d62d00c4d2574f424b496fe22d71",
+      "sqlparse/tokens.py": "83d8b064c2c66e84ae4505077d52d275d0b976fe373e4c493aee3eb6484cb34a",
+      "sqlparse/utils.py": "6ca1646add4aa39c1f1083e10ff16f651301186f4e26dbfd7502c1a192a76e87",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "78a520624361004ba4d9928e332b8df9e99279bff81d73aa735e58b8fc4d7f60",
+      "tests/test_parse.py": "1a6b78f29812893ccf6b3bffd6aaeb7eff4f42c97558c3d1a8034ed5aa190369"
+    },
+    "referenceHash": "9e8e78ab0f25c2cc7456c83218c5d14f1656070ee60c32b70246a26bba10d009",
+    "count": 88,
+    "symptoms": [
+      "test_get_real_name_multi_part_dotted"
+    ]
+  },
+  {
+    "id": "17e01d7f2c",
+    "repo": "markdown",
+    "revision": "17e01d7f2c22e31a9e1a5b83754436a9eff9ea35",
+    "base": "3d2c99c929823dd87b2862f5320a7ac129e8fc9b",
+    "title": "Match the mailto scheme of an auto-mail link in any case",
+    "file": "markdown/inlinepatterns.py",
+    "targets": [
+      "AutomailInlineProcessor"
+    ],
+    "suites": [
+      "tests/test_syntax/inline/test_autolinks.py"
+    ],
+    "hashes": {
+      "markdown/__init__.py": "75fcf0c1da46f4bf102c43c1a4b14f207c7f04dd39e9a657a7dc5989f4f16085",
+      "markdown/__main__.py": "626bbf446d0a99f960da4bf7ab74684e5c0e75fb44512e5ccd7927b5ac6eee10",
+      "markdown/__meta__.py": "7903e1056f76b6f8ed6f25e5731b9d99bfd6f50c0db78acded423aace87604b0",
+      "markdown/blockparser.py": "8f80902265698aaee0f69cfcc02c6fcd3eb55ff4f68920235eea47264f0fdde0",
+      "markdown/blockprocessors.py": "fd83297f3585459007a1fbdaa9919ba3f1b9b3b3ab030b150a421aed8b582546",
+      "markdown/core.py": "1b256fbab6cea2aa7f13dad2c0d55707dafc6aac7440f18c17b33ac14b7fadb8",
+      "markdown/extensions/__init__.py": "f73d6486c74a095ae6ac9ff619fc6d3c07630f717231ee6f842ef098ce0ef66d",
+      "markdown/extensions/abbr.py": "04639f2907e148ef3ea6ff988f2d5623a622d05b0272b908c5c375ed95819149",
+      "markdown/extensions/admonition.py": "5455426915e2ece7cea2bae330902eb7ff48015d60466eb7496ad531e2d88c87",
+      "markdown/extensions/attr_list.py": "7049a49eb61bfce94e59e5be69aa259bdb041e2a2965aca0c5829f9b706fd5ec",
+      "markdown/extensions/codehilite.py": "3187b579ef2bed0ece5af093ec96b3b45b55d289e2740ca1337ce6b0d65c5317",
+      "markdown/extensions/def_list.py": "e792c5c74f1dfa700d59bbee731ceb1f15620e5f64211930739f131b2a63ad8d",
+      "markdown/extensions/extra.py": "d6f95e4f6f3892e79de07401b45f372234ae989568d2ade783a3234e454d7cd4",
+      "markdown/extensions/fenced_code.py": "b4ab478d17c934ffcb2ebfd5d164dd6d81bbebdded3461594a41d153cc94556f",
+      "markdown/extensions/footnotes.py": "85da0b597807b565c3e09c019391f45c1ec6861e2dcf7186fbffd8b309791d5e",
+      "markdown/extensions/legacy_attrs.py": "2833c897ef538a9bb8eb12d61a860c72abff905471eda64e7bd68aac6ed61fb9",
+      "markdown/extensions/legacy_em.py": "e31f50c7e5f147991222269d460ff7a426bd17cc2bf2dc562a2a9b31ad0b273c",
+      "markdown/extensions/md_in_html.py": "e28812f4970e133f24b49be828c14e53bb62e289fdc281d2c31e7daed5a579ec",
+      "markdown/extensions/meta.py": "1ab6775ad1c89d925fa978f892f94e9149b3de1aa4c1eb2ae04fb802ae1432a4",
+      "markdown/extensions/nl2br.py": "e037f552e42810f1e35ade4412145899b836069cdceb91e7e04da7f3e30a7a52",
+      "markdown/extensions/sane_lists.py": "76d51863c957b4a9656d08c964e0d63108bb3712505dd9e9c1489f5b0a804294",
+      "markdown/extensions/smarty.py": "efdabc667936dc8dd8069347bf3b28eba0bd3e952704b6cf1bfefe1d03445138",
+      "markdown/extensions/tables.py": "cd7810f183a4384739f681dcfdd036f6974265fb5898a985025946d7ea025ce0",
+      "markdown/extensions/toc.py": "c7eca7748d92e2aff0fefa8a9a1e559c8d1ed60c55acf910ee515abac5235519",
+      "markdown/extensions/wikilinks.py": "cfdd5dbbe292e767b6da9101c5c0572e3d79eed7cadde9791b5ba95556db3a48",
+      "markdown/htmlparser.py": "caf8d97bcf231f9a7bbd8cec8144af0cdc66e73ebaab847d63376f4ddead1e5b",
+      "markdown/inlinepatterns.py": "dc82a643997508f0dc7ea2c43144894b04a2d3fcf04cbd3cfae8135878370798",
+      "markdown/postprocessors.py": "bd30e317d0b1e125e562d51298780d77a4c822778ed4d5d98d3fc339b725780d",
+      "markdown/preprocessors.py": "a6ae4d9c72a4392550788a3e6a30be62de3892fc8c57dec3d381413905dcb493",
+      "markdown/serializers.py": "7cef1af99da20252c41686272d7b8697313ddb963e83e613dd2d5124655261fb",
+      "markdown/test_tools.py": "32d37871fdd93c3b5bf37c172d3a25fb7ab7688191224276cd6afa7ddf918151",
+      "markdown/treeprocessors.py": "54058f87a1b8c6fc85079b1bd81ea8f2ad02a178a53a10d3ac6e45e533327475",
+      "markdown/util.py": "908fb0650fbaf1d35fb017a4f732bfffbbce98e6728dc076cb85da332a008b23",
+      "tests/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/blocks/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/extensions/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/inline/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/inline/test_autolinks.py": "e6b269627260f41882404d497e96b28fbccb566dfe38e20cb69ea2c13acb81eb"
+    },
+    "referenceHash": "1eeb54ea114e023142d8d46ae0f0ea2cefc6cd8f73c55818b7c1945d0b8782ad",
+    "count": 13,
+    "symptoms": [
+      "test_mailto_email_address_in_any_case"
+    ]
+  },
+  {
+    "id": "8efde605cc",
+    "repo": "packaging",
+    "revision": "8efde605cc2666f4ab75e028b578b395ba288401",
+    "base": "8e21512a575ff7cab33e15f77d5f67f278271f07",
+    "title": "fix(dependency-groups): report self-inclusion for unnormalized spellings (#1519)",
+    "file": "packaging/dependency_groups.py",
+    "targets": [
+      "DependencyGroupResolver"
+    ],
+    "suites": [
+      "tests/test_dependency_groups.py"
+    ],
+    "hashes": {
+      "packaging/__init__.py": "bd88511068f82d7a5ecc0cc6f9cf4d519b6e3cc2828ac6e88d51acfda806e65e",
+      "packaging/_elffile.py": "01fad840bc2d83297b1f2cb3be54c1314aa76b13c3b3a60b4b738e8a7de5d0e7",
+      "packaging/_manylinux.py": "f82a68151c0f950ef235e04045f4a476a0909fb32385fb75f570930f69110486",
+      "packaging/_musllinux.py": "e4bf2603703b17e280f7fae10a5017586d362d015cef2d632b99d64b8337b3f3",
+      "packaging/_parser.py": "e941c5404e40567be568c86741732d76ba24e1fd0fa0472c92c4368df3334920",
+      "packaging/_ranges.py": "ccead4a604a138da86e2bbbcf1e35709b6c081a23b86a05914def6b8721b54b4",
+      "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+      "packaging/_tokenizer.py": "e5a9d4b3cada2e8ac4a7eebe35315cca6ae5d6e51775fde47ae104e1c198a0c0",
+      "packaging/dependency_groups.py": "c364d202f37cedecd2ee6d845b552be8451af08ae95e62a4c79a3c47eb67003d",
+      "packaging/direct_url.py": "157ef6c93b2b7a5d7d7407727b254b2e6c3ae6dd0a0005982034117a6503c664",
+      "packaging/errors.py": "7ed0edac73bb994d36983b3ff7d4a8fecc7f0122a629ba86bbe1f9cb399546c6",
+      "packaging/licenses/__init__.py": "b9da3276619a2f77c403ca2721f563475ce3dcef19a62a0b34f873bdff8e973c",
+      "packaging/licenses/_spdx.py": "3535b48e8ea739daed1fed42f5a1814f5e6537516f749fb04846c75766a32c68",
+      "packaging/markers.py": "90f555c6cac159265ada11560175799a4b829ff0aae5d4e2576086332a69c7d7",
+      "packaging/metadata.py": "4b6f9d57e9a0cdd3072feea3b2335e5998ecf03d73d0692088f6dceb9ac8e15d",
+      "packaging/pylock.py": "f191adeb910c3cddd5a00eb03334d36e571f236d53a9eef227b508320f29314c",
+      "packaging/ranges.py": "708c33d49120bb4166b76f8055b928fb4cb09654c944c4e2551bcd91bc573543",
+      "packaging/requirements.py": "b1746da2ded0b813f36003af597e64a687444a3e1e9f8cae37b71e0aacb36cea",
+      "packaging/specifiers.py": "e323a72de85ea60a6bbfccd11c89e6a07653b598fee9f38c25d51419c1e7f36c",
+      "packaging/tags.py": "7c1832ec00bd2d71a72ba8f11e58d6b8b76bf39f26c2c6fcab188523e1bcbc54",
+      "packaging/utils.py": "8773e7b9e7a9edb162dfc197336f7eb5ccd683acf985e6cab8025c01c4adce9c",
+      "packaging/version.py": "13465c192ac22fcffb43a68c36f4499df09e35a0c4a9edcea38398ba1a3e9812",
+      "tests/__init__.py": "b3da0a090db2705757a0445d4b58a669fb9e4a406c2fd92f6f27e085a6ae67d6",
+      "tests/conftest.py": "b940e56e6d88cf82f88eabe5f66f1971f0ea6fedecc4557aca9b4ab0671df880",
+      "tests/property/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dependency_groups.py": "64f7e73c972d2bcbbb3c359b5ba28a1705a383475d422f9825e9275f928c5573"
+    },
+    "referenceHash": "2e93125f81e523ed510ce054d64cfa2c41f676d82b5e3f57d259cd26bf97ca9b",
+    "count": 50,
+    "symptoms": [
+      "test_cyclic_include_self_with_unnormalized_spelling"
+    ]
+  },
+  {
+    "id": "93b377838f",
+    "repo": "xmltodict",
+    "revision": "93b377838f02e46a0a449868580ea2bed0dbcbef",
+    "base": "45a3cd2166d5d1281cf8dc65d6d050e5a5cb008c",
+    "title": "feat(parse): accept iterators of XML chunks (#448)",
+    "file": "xmltodict.py",
+    "targets": [
+      "parse"
+    ],
+    "suites": [
+      "tests/test_xmltodict.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_xmltodict.py": "f089aa4b7e3310cee61476f1ffe8bdedffbb7a9addf6b3e870930a1e3e55a74d",
+      "xmltodict.py": "12df9ce68946098b7258fa4bc3ff9ca0a72984c6d16cf18abef532bbc5504e62"
+    },
+    "referenceHash": "604cfd0d7394c714ecfb9059d0691b01a108bfa78d6af9a9c67d0b277a314861",
+    "count": 120,
+    "symptoms": [
+      "test_chunk_iterator",
+      "test_incomplete_chunk_iterator"
+    ]
+  },
+  {
+    "id": "457a8fa82f",
+    "repo": "bottle",
+    "revision": "457a8fa82f2c96d18c6f5934288387ad83ac12fa",
+    "base": "62d7e076e1f7d10ed4d9e13314df32c6a1e80173",
+    "title": "fix: etag handling in static_file()",
+    "file": "bottle.py",
+    "targets": [
+      "static_file"
+    ],
+    "suites": [
+      "test/test_sendfile.py"
+    ],
+    "hashes": {
+      "bottle.py": "611da3c134f9f080d33f2155614bef7b6324a8c96d5e39f51f8a7fe6ce1838d2",
+      "test/__init__.py": "8e75df362757a5f8e4d129f4c6ee23758a64702d900507571505753328f7fd84",
+      "test/test_sendfile.py": "a37d9504b2c560165a8e9e80db94188a236abdfe4b1eddfdfd3446245840df65",
+      "test/tools.py": "f8177d9474f0be1bedf2726bde97b874e1f19c9bd76bfbc6ee3ad98e52f424f6"
+    },
+    "referenceHash": "2dad656dec041c5b932ae43721c5bc1b5662c35399be174225d180709b58272c",
+    "count": 17,
+    "symptoms": [
+      "test_etag"
+    ]
+  },
+  {
+    "id": "732518a932",
+    "repo": "jmespath.py",
+    "revision": "732518a93285e1af8a380156280d79412c36be35",
+    "base": "50c15d1a35a9c11b06eb7479b93da378610b44bd",
+    "title": "Use singular argument when expected arity is 1",
+    "file": "jmespath/exceptions.py",
+    "targets": [
+      "ArityError",
+      "VariadictArityError"
+    ],
+    "suites": [
+      "tests/test_functions.py"
+    ],
+    "hashes": {
+      "jmespath/__init__.py": "34beb211cf2683b478390cfa9a1a48b9d10e4101fdb607c38c037642b000b7fd",
+      "jmespath/ast.py": "eef741a77cc89dcf77bb78b4c5a67b5fd24a4e2fafa44b4e8eaa79e8014f3b0c",
+      "jmespath/compat.py": "2145e4a14928f0f59cca2e099a973eef17817a534fb019f10a66e14e775daec0",
+      "jmespath/exceptions.py": "13a6fc71958120a42265a6c1ec2d7f3118e9291d68b7c303edf8e12c2ee38cf6",
+      "jmespath/functions.py": "d6bcbb98d9f7a3c6c00e520276277280e9e344b848a25ea88e82052d394eb951",
+      "jmespath/lexer.py": "e644b8afe6c806b3b4f6441e3aba9a8f4478cde4eca3adf0a5ef3677b68544ee",
+      "jmespath/parser.py": "e193d02024f82e46023e50b0001ebfdc00bbf1f9b53612471b6b30a6b7d5bf21",
+      "jmespath/visitor.py": "5332e97f69f7ad35997ed0ecc11dc8c71eccbe75e0e2903f074a68374609f3a7",
+      "tests/__init__.py": "8eb29134076521362458c30ed8fb22bb4a095fa0abbb4b4df9f9db79d1178df1",
+      "tests/test_functions.py": "c601c18b3e53c15c923884ad3999c3289a29c1ac5aeaa2ac4f05ac951350344b"
+    },
+    "referenceHash": "46500e68442d331b7b700a6aed8c5998214b1bf8bb81a13e911084fef9903167",
+    "count": 5,
+    "symptoms": [
+      "test_singular_in_error_message",
+      "test_variadic_is_pluralized"
+    ]
+  },
+  {
+    "id": "111b35cffc",
+    "repo": "sqlparse",
+    "revision": "111b35cffcfe44b16fbdd27507f165bafd52a2a1",
+    "base": "f80af6a4007f11ada847218df8c29dc859238290",
+    "title": "Fix function grouping skipped for lowercase 'as' in CREATE TABLE AS SELECT",
+    "file": "sqlparse/engine/grouping.py",
+    "targets": [
+      "group_functions"
+    ],
+    "suites": [
+      "tests/test_grouping.py"
+    ],
+    "hashes": {
+      "sqlparse/__init__.py": "23c706a8d84bd0788a2720310dbdc3513d9cc7b012f1503971ed5d0d8e2ccee6",
+      "sqlparse/__main__.py": "d6385514b1e566ce0d509a00b87bd040a5a0ca43d54dd81e13c5785c1e56433c",
+      "sqlparse/cli.py": "2ccfc0ca6cf3540b4b11e4c2691fa78f8fbcb93672c5a37bcf5832d4aaa574d7",
+      "sqlparse/engine/__init__.py": "addb65ec5d5cbeb91b1379e05a4cc5841f2b81c6006498216c28b42f9376e086",
+      "sqlparse/engine/filter_stack.py": "a80d0c95a4d2377ac36b76944ec5be1b9c976d9b7ac67099944b0a4c630ef949",
+      "sqlparse/engine/grouping.py": "0c1b90756ea85cbed641b0a0fc39ec74b484247d8c200af3db246bc1b256d606",
+      "sqlparse/engine/statement_splitter.py": "9ac9c2b6cce644ce23316b45726c376e81518e0cfd708d9dc340bf057f460008",
+      "sqlparse/exceptions.py": "43267d4ca4efce0726b90d5c264c408fd4a8030e0cd36f817f409250d58d0ca3",
+      "sqlparse/filters/__init__.py": "1929b7ad7378aac403cf8278344c5617d58cd15ac776c63449597b17dbea28f9",
+      "sqlparse/filters/aligned_indent.py": "03749e3fee3951321f63b32cac3caca9ad9abff5e5962a0a67bf499d43b60bed",
+      "sqlparse/filters/others.py": "fcad4aef05f36ec63ddbca5cd8712b9195dd7022d4ea1e8281be13c3a3a50bc7",
+      "sqlparse/filters/output.py": "696d03362c9574c28e330c845c9e43f8173c71daaf670e185b43f39a7a5b0bb8",
+      "sqlparse/filters/reindent.py": "bb3b5b1180a86ff65dc555414e8b350d6a7705a7c1f692a3ce817f9a6b9324c9",
+      "sqlparse/filters/right_margin.py": "b2bfa723e24ba2658e40b4098255e44133bd4bd274aeb2736f5bc75518785190",
+      "sqlparse/filters/tokens.py": "099c03c0ccf339dab4aaf4d120889cef0e7d839e108701603363a9f7ddf666f9",
+      "sqlparse/formatter.py": "5f19e95059dff75799376e173db583458937d2ee279ec3e47539f466b883562a",
+      "sqlparse/keywords.py": "329e8259dde9819a0ff80a80026f34c7b91f7dbd76358319e9034f0d88e96bdd",
+      "sqlparse/lexer.py": "d3ecae37a657adb8b3929471622b7c359e8dd254173596d31a2b479505ca0a86",
+      "sqlparse/sql.py": "68a5e5d9dbaad634a9b91e98b08c0f7af092d62d00c4d2574f424b496fe22d71",
+      "sqlparse/tokens.py": "83d8b064c2c66e84ae4505077d52d275d0b976fe373e4c493aee3eb6484cb34a",
+      "sqlparse/utils.py": "6ca1646add4aa39c1f1083e10ff16f651301186f4e26dbfd7502c1a192a76e87",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "78a520624361004ba4d9928e332b8df9e99279bff81d73aa735e58b8fc4d7f60",
+      "tests/test_grouping.py": "d8a53b590c5811c904834fcfa5be2af3c48c0bc79fd4fcf4759aa47ff2a8c7f1"
+    },
+    "referenceHash": "b571ed5f5497fb8c77cde0405171fd86f81443b58dffa7a3ce5b4fb1bab5f21c",
+    "count": 100,
+    "symptoms": [
+      "test_grouping_alias_ctas_lowercase_as"
+    ]
+  },
+  {
+    "id": "7d0d95ab1a",
+    "repo": "markdown",
+    "revision": "7d0d95ab1aab67c2a944b63debabff10e2dcdade",
+    "base": "26e43de464fb2d682df917d4fcaf4d376f767564",
+    "title": "Stop list nesting short of the recursion limit",
+    "file": "markdown/blockprocessors.py",
+    "targets": [
+      "ListIndentProcessor",
+      "OListProcessor"
+    ],
+    "suites": [
+      "tests/test_syntax/blocks/test_list_nesting.py"
+    ],
+    "hashes": {
+      "markdown/__init__.py": "75fcf0c1da46f4bf102c43c1a4b14f207c7f04dd39e9a657a7dc5989f4f16085",
+      "markdown/__main__.py": "626bbf446d0a99f960da4bf7ab74684e5c0e75fb44512e5ccd7927b5ac6eee10",
+      "markdown/__meta__.py": "3224e26d498bac37c42cd1d508b37e4b2242c0b073f5874c309319e6aea722f6",
+      "markdown/blockparser.py": "8f80902265698aaee0f69cfcc02c6fcd3eb55ff4f68920235eea47264f0fdde0",
+      "markdown/blockprocessors.py": "0522d16c4ddadc75e077e788912872ae8da45f6aa87169ed7b5f2a9a82e79ab8",
+      "markdown/core.py": "b8fdb3a9eb5b6f139a50874f29f6e9b5ec4a6dcfba07da273c485800a4737d0d",
+      "markdown/extensions/__init__.py": "f73d6486c74a095ae6ac9ff619fc6d3c07630f717231ee6f842ef098ce0ef66d",
+      "markdown/extensions/abbr.py": "a1a7d8108ef9c924fdf2ef39060d599fe3a187a6e8c6b59cea79ab86b465afd7",
+      "markdown/extensions/admonition.py": "57b46c4c80da1155bf92d3d237bd9265e6a04a086467dd9c6188ccbbf4305375",
+      "markdown/extensions/attr_list.py": "7049a49eb61bfce94e59e5be69aa259bdb041e2a2965aca0c5829f9b706fd5ec",
+      "markdown/extensions/codehilite.py": "3187b579ef2bed0ece5af093ec96b3b45b55d289e2740ca1337ce6b0d65c5317",
+      "markdown/extensions/def_list.py": "e792c5c74f1dfa700d59bbee731ceb1f15620e5f64211930739f131b2a63ad8d",
+      "markdown/extensions/extra.py": "d6f95e4f6f3892e79de07401b45f372234ae989568d2ade783a3234e454d7cd4",
+      "markdown/extensions/fenced_code.py": "4e5a5bba750eb7c6401c0410c156d331e7669008e9f27eb2b3d1840bdfa9cf18",
+      "markdown/extensions/footnotes.py": "6bf0b957333399c41585aab38aee2aa8b15bf988cf3addfa5af449fbead44d56",
+      "markdown/extensions/legacy_attrs.py": "6494a38c726837f3d0f9980ba53a67428a067a865b2c0446a22b0aa55629d5a2",
+      "markdown/extensions/legacy_em.py": "e31f50c7e5f147991222269d460ff7a426bd17cc2bf2dc562a2a9b31ad0b273c",
+      "markdown/extensions/md_in_html.py": "e28812f4970e133f24b49be828c14e53bb62e289fdc281d2c31e7daed5a579ec",
+      "markdown/extensions/meta.py": "1ab6775ad1c89d925fa978f892f94e9149b3de1aa4c1eb2ae04fb802ae1432a4",
+      "markdown/extensions/nl2br.py": "e037f552e42810f1e35ade4412145899b836069cdceb91e7e04da7f3e30a7a52",
+      "markdown/extensions/sane_lists.py": "76d51863c957b4a9656d08c964e0d63108bb3712505dd9e9c1489f5b0a804294",
+      "markdown/extensions/smarty.py": "efdabc667936dc8dd8069347bf3b28eba0bd3e952704b6cf1bfefe1d03445138",
+      "markdown/extensions/tables.py": "fb23019f3a0f5afc038d435efb50fa4c6bfb36c5119bdc6b04b52d0d2a43beeb",
+      "markdown/extensions/toc.py": "180266be023aa581d3e9a44033e2696507903f0a51159da4e9d86eed79fbb93c",
+      "markdown/extensions/wikilinks.py": "cfdd5dbbe292e767b6da9101c5c0572e3d79eed7cadde9791b5ba95556db3a48",
+      "markdown/htmlparser.py": "caf8d97bcf231f9a7bbd8cec8144af0cdc66e73ebaab847d63376f4ddead1e5b",
+      "markdown/inlinepatterns.py": "fcf64bf23a8acb5db84264465c36d54da8df3554442ee696423791433c54b761",
+      "markdown/postprocessors.py": "bd30e317d0b1e125e562d51298780d77a4c822778ed4d5d98d3fc339b725780d",
+      "markdown/preprocessors.py": "a6ae4d9c72a4392550788a3e6a30be62de3892fc8c57dec3d381413905dcb493",
+      "markdown/serializers.py": "7cef1af99da20252c41686272d7b8697313ddb963e83e613dd2d5124655261fb",
+      "markdown/test_tools.py": "32d37871fdd93c3b5bf37c172d3a25fb7ab7688191224276cd6afa7ddf918151",
+      "markdown/treeprocessors.py": "bf575e7cb994079e4d9466565dc31ea102d852b1be3c5c922eea4a708c08dd48",
+      "markdown/util.py": "908fb0650fbaf1d35fb017a4f732bfffbbce98e6728dc076cb85da332a008b23",
+      "tests/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/blocks/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/blocks/test_list_nesting.py": "fa1d719314c2d846e55cae7cf8fc0df81a011f8d84dff13a02e56f8b74695ee3",
+      "tests/test_syntax/extensions/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/inline/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec"
+    },
+    "referenceHash": "f89f40f9b36fa908926dc1835595f6880c737f9da1b48b9735855d4a880715fa",
+    "count": 5,
+    "symptoms": [
+      "test_deeply_indented_list_does_not_raise",
+      "test_deeply_nested_list_does_not_raise",
+      "test_deeply_nested_ordered_list_does_not_raise",
+      "test_nesting_stops_short_of_the_recursion_limit"
+    ]
+  },
+  {
+    "id": "8c37b0476f",
+    "repo": "packaging",
+    "revision": "8c37b0476f9406aa4578b853bbbcf7af1967d703",
+    "base": "7f843b213ba9a19b6d2d45be5c1be2397443996b",
+    "title": "fix(licenses): Reject non-ASCII LicenseRefs before normalization (#1481)",
+    "file": "packaging/licenses/__init__.py",
+    "targets": [
+      "canonicalize_license_expression"
+    ],
+    "suites": [
+      "tests/test_licenses.py"
+    ],
+    "hashes": {
+      "packaging/__init__.py": "bd88511068f82d7a5ecc0cc6f9cf4d519b6e3cc2828ac6e88d51acfda806e65e",
+      "packaging/_elffile.py": "01fad840bc2d83297b1f2cb3be54c1314aa76b13c3b3a60b4b738e8a7de5d0e7",
+      "packaging/_manylinux.py": "f82a68151c0f950ef235e04045f4a476a0909fb32385fb75f570930f69110486",
+      "packaging/_musllinux.py": "e4bf2603703b17e280f7fae10a5017586d362d015cef2d632b99d64b8337b3f3",
+      "packaging/_parser.py": "df68f5f82bd69be407622220891a412a55395b2c62f14cf5aff5eff24e04c34b",
+      "packaging/_ranges.py": "ccead4a604a138da86e2bbbcf1e35709b6c081a23b86a05914def6b8721b54b4",
+      "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+      "packaging/_tokenizer.py": "3a2b0ceba8cdb62b63ab35502c6bd8e209f2fb8066b31484265f541be759bc06",
+      "packaging/dependency_groups.py": "c364d202f37cedecd2ee6d845b552be8451af08ae95e62a4c79a3c47eb67003d",
+      "packaging/direct_url.py": "8c80d6c3ea47887a76c72f9f0705a51b2cd336c43ef75e1322d6f786f4712758",
+      "packaging/errors.py": "7ed0edac73bb994d36983b3ff7d4a8fecc7f0122a629ba86bbe1f9cb399546c6",
+      "packaging/licenses/__init__.py": "4f1a1023f811f82c9e88d5abed48a605b1f861f20e389917640475eb4145ea7e",
+      "packaging/licenses/_spdx.py": "3535b48e8ea739daed1fed42f5a1814f5e6537516f749fb04846c75766a32c68",
+      "packaging/markers.py": "fc190fa9c2256ad8b40405cb6fff58480512d10b3d34e324d8f24743ec245fd0",
+      "packaging/metadata.py": "6a8938148e1fd8fe9ab2da5a40aa58ab3f4541a3ef494ff094325abe62839654",
+      "packaging/pylock.py": "8dcf0ef84e92f167b0e26e1d92f00cd9474e15b72cf84880716ad36ef9e0ef5c",
+      "packaging/ranges.py": "98ed2316d0fbbe4b58a988f92e026fd75639e52b935a5a8f564b299f2ad4962c",
+      "packaging/requirements.py": "0a01ada2b8b954d2d3a6dd2a8609984a4dd59e655219331056dac3cd13198718",
+      "packaging/specifiers.py": "e323a72de85ea60a6bbfccd11c89e6a07653b598fee9f38c25d51419c1e7f36c",
+      "packaging/tags.py": "7c1832ec00bd2d71a72ba8f11e58d6b8b76bf39f26c2c6fcab188523e1bcbc54",
+      "packaging/utils.py": "dab6640b9c74093dd4e10480441f5a77c4a61fb32f3d54e11eac9bb7f380db2e",
+      "packaging/version.py": "9463cfeadb5ca3100bcaf678afa392ff98a3b85887f2d8dd2de7f5c232f1f1cb",
+      "tests/__init__.py": "b3da0a090db2705757a0445d4b58a669fb9e4a406c2fd92f6f27e085a6ae67d6",
+      "tests/conftest.py": "8364ae2493cf29ea273d11d3ac82817c874df4de66fc016c466e6ae3b578c371",
+      "tests/property/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_licenses.py": "4f880948bbfb098f2196ee6f5ff60acc4aa52c8eba320c99a4b77ed98c01275c"
+    },
+    "referenceHash": "b9da3276619a2f77c403ca2721f563475ce3dcef19a62a0b34f873bdff8e973c",
+    "count": 21,
+    "symptoms": [
+      "test_licenseref_rejects_kelvin_sign"
+    ]
+  },
+  {
+    "id": "45a3cd2166",
+    "repo": "xmltodict",
+    "revision": "45a3cd2166d5d1281cf8dc65d6d050e5a5cb008c",
+    "base": "6ac619aa879808c68904d66b8d0bb3aad85aee1a",
+    "title": "fix(unparse): reject control characters in comments (#452)",
+    "file": "xmltodict.py",
+    "targets": [
+      "_validate_comment"
+    ],
+    "suites": [
+      "tests/test_dicttoxml.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dicttoxml.py": "8bb11bf72e2e362fd499608e37f31177f054be964d20803ae14bcf38a75ef469",
+      "xmltodict.py": "62654cf12472fa77055e00cbaaedc97eae30aa061951ca486bb7f3f143dc0a5c"
+    },
+    "referenceHash": "12df9ce68946098b7258fa4bc3ff9ca0a72984c6d16cf18abef532bbc5504e62",
+    "count": 178,
+    "symptoms": [
+      "test_unparse_rejects_control_chars_in_comment"
+    ]
+  },
+  {
+    "id": "b73bd1db5b",
+    "repo": "bottle",
+    "revision": "b73bd1db5b7a915cf6a78656955c4059f58195ae",
+    "base": "2a743a302a71460bfe4c0b8b7cb99a306b0328c6",
+    "title": "fix: If-Modified-Since should be ignored if If-None-Match is present.",
+    "file": "bottle.py",
+    "targets": [
+      "static_file"
+    ],
+    "suites": [
+      "test/test_sendfile.py"
+    ],
+    "hashes": {
+      "bottle.py": "85391020dc5c355f96a354cc4bd232aba6248e72baa62c392105d0d4ce0a1491",
+      "test/__init__.py": "8e75df362757a5f8e4d129f4c6ee23758a64702d900507571505753328f7fd84",
+      "test/test_sendfile.py": "5b8dd5f8109edd97af57eddba16a5cc2eeaab74b9d692ea752e201673a337f9f",
+      "test/tools.py": "f8177d9474f0be1bedf2726bde97b874e1f19c9bd76bfbc6ee3ad98e52f424f6"
+    },
+    "referenceHash": "18d6223e44a39a1169349ca0df0d73bbcaeb55425460430f4f2e36db587f3c01",
+    "count": 17,
+    "symptoms": [
+      "test_etag_overrides_ims"
+    ]
+  },
+  {
+    "id": "e03b74e608",
+    "repo": "sqlparse",
+    "revision": "e03b74e608b71dd06824c2cb42421c0d790248e3",
+    "base": "617b8f6cd3c55bacf2c80130901508518753f7e1",
+    "title": "Fix Function.get_parameters(), add Funtion.get_window()",
+    "file": "sqlparse/sql.py",
+    "targets": [
+      "Function"
+    ],
+    "suites": [
+      "tests/test_grouping.py"
+    ],
+    "hashes": {
+      "sqlparse/__init__.py": "9a95d8e515593e7fd194d922a03af735d9dfc8a7688a6138e1e93a19dde9378e",
+      "sqlparse/__main__.py": "d6385514b1e566ce0d509a00b87bd040a5a0ca43d54dd81e13c5785c1e56433c",
+      "sqlparse/cli.py": "f37807816d264d05c96eff88b6900465aabbfb696f5a28f49a0d9c5661baeca0",
+      "sqlparse/engine/__init__.py": "8bd921d1448c8e4d5bc0a3c54e7e8ad0f282e791ceaaf9e4a311e2d6ded871c1",
+      "sqlparse/engine/filter_stack.py": "be3fe918434c2e0be48f14d8c0b70b0af5038db2e56c9783b13bab07e331c653",
+      "sqlparse/engine/grouping.py": "b7dcfa175a1c9ccb413b8baedafe6453b5ad97dc5f255889fa092f828e186405",
+      "sqlparse/engine/statement_splitter.py": "bb17b5f79c342270a17cc751d3b2e7dd9cdd5fac5b8585e5154b270d55486346",
+      "sqlparse/exceptions.py": "43267d4ca4efce0726b90d5c264c408fd4a8030e0cd36f817f409250d58d0ca3",
+      "sqlparse/filters/__init__.py": "1d2959223989054c23c107f4d0a0e9a24d5acca3b31555165c1369b152ca6776",
+      "sqlparse/filters/aligned_indent.py": "92f3794d5331a2fc97e9c0e79b117eb7e294cf6467cdb4357c8433748c586368",
+      "sqlparse/filters/others.py": "3ff7865433c8eecc79ebd8397db5258a31cabf552e5aa730d0228e91cb0b5f94",
+      "sqlparse/filters/output.py": "38c49a9523efab7b37fabdbaf138eff809ad8d33427e12dac96b5014ee68c951",
+      "sqlparse/filters/reindent.py": "cb4f74b13ecc738e01c3d2272aa275bbf07351373cd56d0bd4df8154b569abca",
+      "sqlparse/filters/right_margin.py": "1e297af76241dd992230fa4f3d970c5224548c3a668458ae01152ee7f8a6ca6f",
+      "sqlparse/filters/tokens.py": "099c03c0ccf339dab4aaf4d120889cef0e7d839e108701603363a9f7ddf666f9",
+      "sqlparse/formatter.py": "8960cf4210f826a6e20388d9a4ad90059cc4a95002c376d1c1d2e03c899ae251",
+      "sqlparse/keywords.py": "b3fdb6f72e35fb764f1d7a3af09805d0fa705df00cb36d969febcbf0cc26fd8f",
+      "sqlparse/lexer.py": "20e7f0653c6fc348527c009103bdac6d66f029391a552342cca8d1f373d3a270",
+      "sqlparse/sql.py": "0f5059839a2fc2edbe373c174adc34d09fd5e0546714bbc3e5166c87205f5b7f",
+      "sqlparse/tokens.py": "83d8b064c2c66e84ae4505077d52d275d0b976fe373e4c493aee3eb6484cb34a",
+      "sqlparse/utils.py": "6ca1646add4aa39c1f1083e10ff16f651301186f4e26dbfd7502c1a192a76e87",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "78a520624361004ba4d9928e332b8df9e99279bff81d73aa735e58b8fc4d7f60",
+      "tests/test_grouping.py": "ab005b1a6498b35a2ff7f5219f493104263e76c5fe4cb0bf2966789f514ace19"
+    },
+    "referenceHash": "cb79d8667803a8e0332cbfe6cf869c6c8a9bebcb5915b49887f71faa7ee733dd",
+    "count": 100,
+    "symptoms": [
+      "test_grouping_function"
+    ]
+  },
+  {
+    "id": "59f6dbc53b",
+    "repo": "markdown",
+    "revision": "59f6dbc53bf4688c66ca832abb66c6a424f0626f",
+    "base": "3d70cfccdc0b54c0783edd5e7d168c5d8bfc0b1e",
+    "title": "Fix uneven backtick handling",
+    "file": "markdown/inlinepatterns.py",
+    "targets": [
+      "BacktickInlineProcessor"
+    ],
+    "suites": [
+      "tests/test_syntax/inline/test_code.py"
+    ],
+    "hashes": {
+      "markdown/__init__.py": "75fcf0c1da46f4bf102c43c1a4b14f207c7f04dd39e9a657a7dc5989f4f16085",
+      "markdown/__main__.py": "626bbf446d0a99f960da4bf7ab74684e5c0e75fb44512e5ccd7927b5ac6eee10",
+      "markdown/__meta__.py": "355eb487499a8d6466c27877443758aa3ffaa1abee0e47a5c342674eab05af75",
+      "markdown/blockparser.py": "8f80902265698aaee0f69cfcc02c6fcd3eb55ff4f68920235eea47264f0fdde0",
+      "markdown/blockprocessors.py": "52deb65b5246c8b31827f044e19a8735ce49ddd61f25d021321baab26dba59ec",
+      "markdown/core.py": "b8fdb3a9eb5b6f139a50874f29f6e9b5ec4a6dcfba07da273c485800a4737d0d",
+      "markdown/extensions/__init__.py": "f73d6486c74a095ae6ac9ff619fc6d3c07630f717231ee6f842ef098ce0ef66d",
+      "markdown/extensions/abbr.py": "318eea207915b1d9116626a3bebda7f7fb937f09649e66876bfc2a1c6165a55b",
+      "markdown/extensions/admonition.py": "57b46c4c80da1155bf92d3d237bd9265e6a04a086467dd9c6188ccbbf4305375",
+      "markdown/extensions/attr_list.py": "789a6c95b9302a42dbf879b6a8254ce328cf8c54ea9eaf12461b1ecbf2efcb58",
+      "markdown/extensions/codehilite.py": "3187b579ef2bed0ece5af093ec96b3b45b55d289e2740ca1337ce6b0d65c5317",
+      "markdown/extensions/def_list.py": "3b8fd17e48fe615c254bdb8c96d7f00a526fd91f8c1700a36fa9a0c47dfae7b6",
+      "markdown/extensions/extra.py": "d6f95e4f6f3892e79de07401b45f372234ae989568d2ade783a3234e454d7cd4",
+      "markdown/extensions/fenced_code.py": "078b661c98475025ddcb659a5e25ccc0f36b4f712e70c0c8910538917b8cf3e4",
+      "markdown/extensions/footnotes.py": "10c22cd29b8ee6577cac82fab17e593339562c1c4cf35f45670fd46dc5058706",
+      "markdown/extensions/legacy_attrs.py": "6494a38c726837f3d0f9980ba53a67428a067a865b2c0446a22b0aa55629d5a2",
+      "markdown/extensions/legacy_em.py": "e31f50c7e5f147991222269d460ff7a426bd17cc2bf2dc562a2a9b31ad0b273c",
+      "markdown/extensions/md_in_html.py": "e28812f4970e133f24b49be828c14e53bb62e289fdc281d2c31e7daed5a579ec",
+      "markdown/extensions/meta.py": "1ab6775ad1c89d925fa978f892f94e9149b3de1aa4c1eb2ae04fb802ae1432a4",
+      "markdown/extensions/nl2br.py": "e037f552e42810f1e35ade4412145899b836069cdceb91e7e04da7f3e30a7a52",
+      "markdown/extensions/sane_lists.py": "76d51863c957b4a9656d08c964e0d63108bb3712505dd9e9c1489f5b0a804294",
+      "markdown/extensions/smarty.py": "efdabc667936dc8dd8069347bf3b28eba0bd3e952704b6cf1bfefe1d03445138",
+      "markdown/extensions/tables.py": "fb23019f3a0f5afc038d435efb50fa4c6bfb36c5119bdc6b04b52d0d2a43beeb",
+      "markdown/extensions/toc.py": "22a57aa226abbfe51c58d857f444c0caa9adcd705f400363afdec0ccbe2ecdc7",
+      "markdown/extensions/wikilinks.py": "cfdd5dbbe292e767b6da9101c5c0572e3d79eed7cadde9791b5ba95556db3a48",
+      "markdown/htmlparser.py": "3aad75eb507fce4740b7cce08667aa96a83fa34228ab0036e9e9391438e0be52",
+      "markdown/inlinepatterns.py": "5d149a18f5860ae569d71115be0fe44c5eeafaa45d39a74c7966bf2c6ee943b1",
+      "markdown/postprocessors.py": "bd30e317d0b1e125e562d51298780d77a4c822778ed4d5d98d3fc339b725780d",
+      "markdown/preprocessors.py": "a6ae4d9c72a4392550788a3e6a30be62de3892fc8c57dec3d381413905dcb493",
+      "markdown/serializers.py": "27a0e17a09e094e57b11c777158b312b81962fe2d9c9fe1a88cd42b9281a7a84",
+      "markdown/test_tools.py": "32d37871fdd93c3b5bf37c172d3a25fb7ab7688191224276cd6afa7ddf918151",
+      "markdown/treeprocessors.py": "ae9bf68127228c898d9b0822f4e462eb47d19583afd0e949073252ac854df051",
+      "markdown/util.py": "908fb0650fbaf1d35fb017a4f732bfffbbce98e6728dc076cb85da332a008b23",
+      "tests/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/blocks/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/extensions/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/inline/__init__.py": "a6dd4287e320acb664518c136169433b448ccb5fe382cf96504717436fdc63ec",
+      "tests/test_syntax/inline/test_code.py": "316dc0e53b759159d758d6edbfaac65f195c915ddbde83adbe7691cca5142bf6"
+    },
+    "referenceHash": "c5f892a73d2f0586e1c1e06568047bb854c39085504e49a94ce7a623ece79ba2",
+    "count": 5,
+    "symptoms": [
+      "test_bigger_end"
+    ]
+  },
+  {
+    "id": "31b2d01319",
+    "repo": "packaging",
+    "revision": "31b2d0131910196c9ef494a6ce2d0b12354efad6",
+    "base": "bddb69038b25b974bdf27d06d500dc05b1f8f97e",
+    "title": "fix(dependency-groups): collect includes from malformed groups (#1492)",
+    "file": "packaging/dependency_groups.py",
+    "targets": [
+      "DependencyGroupResolver"
+    ],
+    "suites": [
+      "tests/test_dependency_groups.py"
+    ],
+    "hashes": {
+      "packaging/__init__.py": "bd88511068f82d7a5ecc0cc6f9cf4d519b6e3cc2828ac6e88d51acfda806e65e",
+      "packaging/_elffile.py": "1f025f54c573f1a85740c4fbd908cc1d1fb0c177c14377ebf5f09d6cd5368780",
+      "packaging/_manylinux.py": "a39300be4712ee92b61b880c6424a0693822c6224f22773832ebd1533f24ff23",
+      "packaging/_musllinux.py": "0328fb827b1170c77df4c107d49be8df8d37262103490a61e8acad8a2f9cadff",
+      "packaging/_parser.py": "19c0416af450bef3b6899c4eb7b45d4564381bfa2c46b79149d86c2ae6b7f13f",
+      "packaging/_ranges.py": "ccead4a604a138da86e2bbbcf1e35709b6c081a23b86a05914def6b8721b54b4",
+      "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+      "packaging/_tokenizer.py": "3a2b0ceba8cdb62b63ab35502c6bd8e209f2fb8066b31484265f541be759bc06",
+      "packaging/dependency_groups.py": "bafc13a06b2596b86e1d9bb99daf4f0f97e5799d070a1df5658b4636d47efddf",
+      "packaging/direct_url.py": "b645fd3298cf44ff6bb6ac17ef94975f0bf8bd02bb411e2b57afc77b032ad72c",
+      "packaging/errors.py": "4f40ab237cfa55cfa4c745b7c6f3d7737210cb70215bb115b83bcfecdec4cf4d",
+      "packaging/licenses/__init__.py": "ea9562afaea43971fa85c05e33cb868788ae788e21c7ad8ae77c5b633cdeacfa",
+      "packaging/licenses/_spdx.py": "3535b48e8ea739daed1fed42f5a1814f5e6537516f749fb04846c75766a32c68",
+      "packaging/markers.py": "51f340d950d033f901bd18a7284648797a85af4477876b8d3394d58f65313087",
+      "packaging/metadata.py": "205463ffb7f18157b8a467b4043b5a3b986324855baa02a07e177133f25bc628",
+      "packaging/pylock.py": "c1012e6c016d85d035a3d1cff6686efbd4234b383a50e9a422db9bb5ce501624",
+      "packaging/ranges.py": "23702a282a9113927e4ec7c0462a50ee9e2b2482b1b66a30d2dfa964a7edbe79",
+      "packaging/requirements.py": "399ecf28f51728baefeca8ba04f864f598e34f819478750909f6e824842c5071",
+      "packaging/specifiers.py": "910567689a116deba2d9761efaad9265ee4480f47ae3089229bb904eccd50790",
+      "packaging/tags.py": "3f1200163bcddff3bcac0eace448f18ba0b3036853edb41a21c0c6c9f22b790b",
+      "packaging/utils.py": "7d5a53fd9a202499b5540fb2cfda75e00e94de51040edc71a80caaefbd1e1f03",
+      "packaging/version.py": "23265623c39afd27adff0f0f5837b881a9a99ac8e5ef677c3cf283978fc8693f",
+      "tests/__init__.py": "b3da0a090db2705757a0445d4b58a669fb9e4a406c2fd92f6f27e085a6ae67d6",
+      "tests/conftest.py": "8364ae2493cf29ea273d11d3ac82817c874df4de66fc016c466e6ae3b578c371",
+      "tests/property/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dependency_groups.py": "aba48de7042db552815fc1afb1d6609a6aad1a3b00501ce904efc7cf28a5521c"
+    },
+    "referenceHash": "e41d5a13f4f408f059472d0105221c59c4500b31dbfe1e8f76467a0812291793",
+    "count": 45,
+    "symptoms": [
+      "test_malformed_group_does_not_hide_include_cycle",
+      "test_malformed_group_does_not_hide_included_group_errors"
+    ]
+  },
+  {
+    "id": "5fb7810c6f",
+    "repo": "xmltodict",
+    "revision": "5fb7810c6f258d30afaa9165d77cec1bf84c92fe",
+    "base": "42bcdd22d5150780cbfb9d02d1ecdf802141ee68",
+    "title": "fix(unparse): use a colon for XML namespace prefixes (#450)",
+    "file": "xmltodict.py",
+    "targets": [
+      "_process_namespace"
+    ],
+    "suites": [
+      "tests/test_dicttoxml.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dicttoxml.py": "8b0e6360e1801e10914cbbf7c76666060b22eecb9d78246061db19e64b12fbb0",
+      "xmltodict.py": "2f16f6cd27b190dcfa2e8139e47498ecb9536279d2bb1044f272d3f2c3baa7ec"
+    },
+    "referenceHash": "54c2fe237ef6671e9017fd1819cb3ce0556dfced4bdbaaa2119cc9c6cd3278ae",
+    "count": 159,
+    "symptoms": [
+      "test_custom_namespace_separator_emits_colon_qualified_names"
+    ]
+  },
+  {
+    "id": "da7e372f21",
+    "repo": "bottle",
+    "revision": "da7e372f215cb530e537123e471616300336cde7",
+    "base": "3d0ace47fe8e5ac5177b49597bd8ff872ff08d7b",
+    "title": "fix: Anonymous route wildcards with filter",
+    "file": "bottle.py",
+    "targets": [
+      "Router"
+    ],
+    "suites": [
+      "test/test_router.py"
+    ],
+    "hashes": {
+      "bottle.py": "8ed2d55b52d0a1240bb2f56a3befea955ff74910fafee9e902502c4b7d46d050",
+      "test/__init__.py": "8e75df362757a5f8e4d129f4c6ee23758a64702d900507571505753328f7fd84",
+      "test/test_router.py": "fdc938e9dc0c026005e2ac7396f3dbaa99b10cf325bce008ed67f8bfdeeb9bef",
+      "test/tools.py": "f8177d9474f0be1bedf2726bde97b874e1f19c9bd76bfbc6ee3ad98e52f424f6"
+    },
+    "referenceHash": "442440834d94cf995d148b8a95fca05dc2449a01b8597119f5b12b1c16d9c99c",
+    "count": 36,
+    "symptoms": [
+      "testAnonWildcard"
+    ]
+  },
+  {
+    "id": "dc2329d07d",
+    "repo": "sqlparse",
+    "revision": "dc2329d07df3b475f2190d3711396691d705fb9a",
+    "base": "8d34105d39521f980e8e591eadfc73025996dc82",
+    "title": "Support TypedLiterals in get_parameters",
+    "file": "sqlparse/sql.py",
+    "targets": [
+      "Function"
+    ],
+    "suites": [
+      "tests/test_parse.py"
+    ],
+    "hashes": {
+      "sqlparse/__init__.py": "9a95d8e515593e7fd194d922a03af735d9dfc8a7688a6138e1e93a19dde9378e",
+      "sqlparse/__main__.py": "d6385514b1e566ce0d509a00b87bd040a5a0ca43d54dd81e13c5785c1e56433c",
+      "sqlparse/cli.py": "f37807816d264d05c96eff88b6900465aabbfb696f5a28f49a0d9c5661baeca0",
+      "sqlparse/engine/__init__.py": "8bd921d1448c8e4d5bc0a3c54e7e8ad0f282e791ceaaf9e4a311e2d6ded871c1",
+      "sqlparse/engine/filter_stack.py": "be3fe918434c2e0be48f14d8c0b70b0af5038db2e56c9783b13bab07e331c653",
+      "sqlparse/engine/grouping.py": "8a447508b75422d9943ffb965f4ebec9237ee755da091c5f3f4ea7a9cdfa23db",
+      "sqlparse/engine/statement_splitter.py": "bb52cde774e02e554fbabf9f3b8d7bb240e439535c3ab65aafc4fdced696780d",
+      "sqlparse/exceptions.py": "43267d4ca4efce0726b90d5c264c408fd4a8030e0cd36f817f409250d58d0ca3",
+      "sqlparse/filters/__init__.py": "1d2959223989054c23c107f4d0a0e9a24d5acca3b31555165c1369b152ca6776",
+      "sqlparse/filters/aligned_indent.py": "92f3794d5331a2fc97e9c0e79b117eb7e294cf6467cdb4357c8433748c586368",
+      "sqlparse/filters/others.py": "3ff7865433c8eecc79ebd8397db5258a31cabf552e5aa730d0228e91cb0b5f94",
+      "sqlparse/filters/output.py": "38c49a9523efab7b37fabdbaf138eff809ad8d33427e12dac96b5014ee68c951",
+      "sqlparse/filters/reindent.py": "cb4f74b13ecc738e01c3d2272aa275bbf07351373cd56d0bd4df8154b569abca",
+      "sqlparse/filters/right_margin.py": "1e297af76241dd992230fa4f3d970c5224548c3a668458ae01152ee7f8a6ca6f",
+      "sqlparse/filters/tokens.py": "099c03c0ccf339dab4aaf4d120889cef0e7d839e108701603363a9f7ddf666f9",
+      "sqlparse/formatter.py": "8960cf4210f826a6e20388d9a4ad90059cc4a95002c376d1c1d2e03c899ae251",
+      "sqlparse/keywords.py": "67b5d08be6947c55693dd5e3fc492473f278847d3621b6dc1c381ee87567a9b5",
+      "sqlparse/lexer.py": "1aa79bbfae96bbc190950605fcd90ba086580ee7e189b0636091f344d1327df8",
+      "sqlparse/sql.py": "5131228f4ef58888edb989edb31a9681b2860985b7005301db2241b81a0f8e4c",
+      "sqlparse/tokens.py": "83d8b064c2c66e84ae4505077d52d275d0b976fe373e4c493aee3eb6484cb34a",
+      "sqlparse/utils.py": "54eda2712d2de2faa0f66a5925452b98fd11a9f22b0be4115a8460a047b2f6bf",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "78a520624361004ba4d9928e332b8df9e99279bff81d73aa735e58b8fc4d7f60",
+      "tests/test_parse.py": "4d03440bf3aa94a65e9118ac7a4490ff8a63ae6ceebf0f0374b0339598678e1f"
+    },
+    "referenceHash": "c04444578e8a67a21157600218e6d7f82a46e3f46492474535b7c02409e46683",
+    "count": 76,
+    "symptoms": [
+      "test_parse_casted_params"
+    ]
+  },
+  {
+    "id": "bddb69038b",
+    "repo": "packaging",
+    "revision": "bddb69038b25b974bdf27d06d500dc05b1f8f97e",
+    "base": "80fe325abd60f27b7879efe7caef115ca65a76d7",
+    "title": "fix(markers): reject strings for extras and dependency_groups (#1507)",
+    "file": "packaging/markers.py",
+    "targets": [
+      "_normalize",
+      "Marker"
+    ],
+    "suites": [
+      "tests/test_markers.py"
+    ],
+    "hashes": {
+      "packaging/__init__.py": "bd88511068f82d7a5ecc0cc6f9cf4d519b6e3cc2828ac6e88d51acfda806e65e",
+      "packaging/_elffile.py": "1f025f54c573f1a85740c4fbd908cc1d1fb0c177c14377ebf5f09d6cd5368780",
+      "packaging/_manylinux.py": "a39300be4712ee92b61b880c6424a0693822c6224f22773832ebd1533f24ff23",
+      "packaging/_musllinux.py": "0328fb827b1170c77df4c107d49be8df8d37262103490a61e8acad8a2f9cadff",
+      "packaging/_parser.py": "19c0416af450bef3b6899c4eb7b45d4564381bfa2c46b79149d86c2ae6b7f13f",
+      "packaging/_ranges.py": "ccead4a604a138da86e2bbbcf1e35709b6c081a23b86a05914def6b8721b54b4",
+      "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+      "packaging/_tokenizer.py": "3a2b0ceba8cdb62b63ab35502c6bd8e209f2fb8066b31484265f541be759bc06",
+      "packaging/dependency_groups.py": "bafc13a06b2596b86e1d9bb99daf4f0f97e5799d070a1df5658b4636d47efddf",
+      "packaging/direct_url.py": "b645fd3298cf44ff6bb6ac17ef94975f0bf8bd02bb411e2b57afc77b032ad72c",
+      "packaging/errors.py": "4f40ab237cfa55cfa4c745b7c6f3d7737210cb70215bb115b83bcfecdec4cf4d",
+      "packaging/licenses/__init__.py": "ea9562afaea43971fa85c05e33cb868788ae788e21c7ad8ae77c5b633cdeacfa",
+      "packaging/licenses/_spdx.py": "3535b48e8ea739daed1fed42f5a1814f5e6537516f749fb04846c75766a32c68",
+      "packaging/markers.py": "6caed9892e1ad58107511f2f56bf79e06cac937e6eeb818100a5f443e6de50f9",
+      "packaging/metadata.py": "205463ffb7f18157b8a467b4043b5a3b986324855baa02a07e177133f25bc628",
+      "packaging/pylock.py": "c1012e6c016d85d035a3d1cff6686efbd4234b383a50e9a422db9bb5ce501624",
+      "packaging/ranges.py": "23702a282a9113927e4ec7c0462a50ee9e2b2482b1b66a30d2dfa964a7edbe79",
+      "packaging/requirements.py": "399ecf28f51728baefeca8ba04f864f598e34f819478750909f6e824842c5071",
+      "packaging/specifiers.py": "910567689a116deba2d9761efaad9265ee4480f47ae3089229bb904eccd50790",
+      "packaging/tags.py": "3f1200163bcddff3bcac0eace448f18ba0b3036853edb41a21c0c6c9f22b790b",
+      "packaging/utils.py": "7d5a53fd9a202499b5540fb2cfda75e00e94de51040edc71a80caaefbd1e1f03",
+      "packaging/version.py": "23265623c39afd27adff0f0f5837b881a9a99ac8e5ef677c3cf283978fc8693f",
+      "tests/__init__.py": "b3da0a090db2705757a0445d4b58a669fb9e4a406c2fd92f6f27e085a6ae67d6",
+      "tests/conftest.py": "8364ae2493cf29ea273d11d3ac82817c874df4de66fc016c466e6ae3b578c371",
+      "tests/property/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_markers.py": "29ea55a1d31262b41b230942eee07621bf3461a7f8f68bbe02c8240002540dc2"
+    },
+    "referenceHash": "51f340d950d033f901bd18a7284648797a85af4477876b8d3394d58f65313087",
+    "count": 2365,
+    "symptoms": [
+      "test_set_valued_marker_rejects_string"
+    ]
+  },
+  {
+    "id": "9957c2c9c9",
+    "repo": "xmltodict",
+    "revision": "9957c2c9c993ab333896f0390bfcd6040c16ac5c",
+    "base": "15bff7634781bdd70ab1e94c7f4aa69fe260f1b2",
+    "title": "fix: preserve attribute local name when namespace prefix is empty (#419)",
+    "file": "xmltodict.py",
+    "targets": [
+      "_process_namespace",
+      "_emit"
+    ],
+    "suites": [
+      "tests/test_dicttoxml.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dicttoxml.py": "8e3200679c80de163eec4444ef24e06eb4171da5239f6818ca07ea128525b8ac",
+      "xmltodict.py": "86bd13c56d061b556e78a15a396bc233a9beaae1e014400a06fbfa649efb3ec8"
+    },
+    "referenceHash": "5f42adef6f4394b422ae79e02c743d8cb146181a622b9d98a498e67c8c19a368",
+    "count": 153,
+    "symptoms": [
+      "test_collapsed_attribute_local_name_can_start_with_attr_prefix",
+      "test_namespaced_attribute_with_custom_attr_prefix_keeps_local_name",
+      "test_namespaced_attribute_with_empty_prefix_keeps_local_name",
+      "test_unmapped_namespaced_attribute_keeps_local_name"
+    ]
+  },
+  {
+    "id": "e3d8e71107",
+    "repo": "bottle",
+    "revision": "e3d8e71107a05f96dd57f8a848cef2d7cfc6e6fd",
+    "base": "011016ce30f92e450bd111b0c9844e93ebad5243",
+    "title": "fix: Route.__repr__ and Route.get_undecorated_callback exceptions.",
+    "file": "bottle.py",
+    "targets": [
+      "Route"
+    ],
+    "suites": [
+      "test/test_route.py"
+    ],
+    "hashes": {
+      "bottle.py": "123e93ac808bc1f4c68adc6dbfd76823b05c5da278e8987dc373a5ce8ab08803",
+      "test/__init__.py": "8e75df362757a5f8e4d129f4c6ee23758a64702d900507571505753328f7fd84",
+      "test/test_route.py": "8716488b1da2ba275cbbae04ed984ff5d4908e6bf655b1f7709ae8cc5edc234d",
+      "test/tools.py": "f8177d9474f0be1bedf2726bde97b874e1f19c9bd76bfbc6ee3ad98e52f424f6"
+    },
+    "referenceHash": "246fc2faeb218ece01697a111841ee30adf736e7223077b55904192201eb4d29",
+    "count": 8,
+    "symptoms": [
+      "test_unwrap_closure",
+      "test_unwrap_closure_callable"
+    ]
+  },
+  {
+    "id": "403de6fc64",
+    "repo": "sqlparse",
+    "revision": "403de6fc648ac4e012b60b49161c3f5f36dc944a",
+    "base": "a17248666f8bafaacf16016f797c830af4d0102e",
+    "title": "Fixed bad parsing of create table statements that use lower case",
+    "file": "sqlparse/engine/grouping.py",
+    "targets": [
+      "group_functions"
+    ],
+    "suites": [
+      "tests/test_grouping.py"
+    ],
+    "hashes": {
+      "sqlparse/__init__.py": "c6529dfb910cebd7b240bc02566a1eeba83b824406f241c5977bd907a737a039",
+      "sqlparse/__main__.py": "d6385514b1e566ce0d509a00b87bd040a5a0ca43d54dd81e13c5785c1e56433c",
+      "sqlparse/cli.py": "f37807816d264d05c96eff88b6900465aabbfb696f5a28f49a0d9c5661baeca0",
+      "sqlparse/engine/__init__.py": "8bd921d1448c8e4d5bc0a3c54e7e8ad0f282e791ceaaf9e4a311e2d6ded871c1",
+      "sqlparse/engine/filter_stack.py": "70877dbe7cf42a9b618379637675f621debebf3d33a4a1e8315fc5a84604b185",
+      "sqlparse/engine/grouping.py": "b77f320353c5fb1135820c4d24c0bb0f939a405f89303c28101d523f96c91594",
+      "sqlparse/engine/statement_splitter.py": "fa29e31644c250a42d8762372b53e0b8590490f0a2025c64cd957ae3f08c9740",
+      "sqlparse/exceptions.py": "43267d4ca4efce0726b90d5c264c408fd4a8030e0cd36f817f409250d58d0ca3",
+      "sqlparse/filters/__init__.py": "3dc4bb0a494dfaaa667d8848778a064f251bedabb5034683fb6d513ff6ec7d06",
+      "sqlparse/filters/aligned_indent.py": "92f3794d5331a2fc97e9c0e79b117eb7e294cf6467cdb4357c8433748c586368",
+      "sqlparse/filters/others.py": "368f1185d513f2d77a234afdbb133a1ae23f6a50ec13d16115fb5c669abce7a7",
+      "sqlparse/filters/output.py": "38c49a9523efab7b37fabdbaf138eff809ad8d33427e12dac96b5014ee68c951",
+      "sqlparse/filters/reindent.py": "cb4f74b13ecc738e01c3d2272aa275bbf07351373cd56d0bd4df8154b569abca",
+      "sqlparse/filters/right_margin.py": "1e297af76241dd992230fa4f3d970c5224548c3a668458ae01152ee7f8a6ca6f",
+      "sqlparse/filters/tokens.py": "099c03c0ccf339dab4aaf4d120889cef0e7d839e108701603363a9f7ddf666f9",
+      "sqlparse/formatter.py": "8960cf4210f826a6e20388d9a4ad90059cc4a95002c376d1c1d2e03c899ae251",
+      "sqlparse/keywords.py": "41942c275db43f3155637edfccb75a0fe809899773c76d3a27cc746d84af6a9e",
+      "sqlparse/lexer.py": "dc4de35407af660a59a58eaf5cfb557bd89f4da39ed78281ec1a4c752de1622b",
+      "sqlparse/sql.py": "12c4e281d29f98fd4f1cbe231adcc9d21c28a87cc8f53eb142dcf5c440d9d423",
+      "sqlparse/tokens.py": "34c51d061dd73ca93e0feb989ffb6a2aa76c0ffb975595b39281c8cb4bc41290",
+      "sqlparse/utils.py": "19b08ddbdb2e6437fb942533414aa3ec0c2d0a2b29b3794721bc8cbf1eb886b9",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "78a520624361004ba4d9928e332b8df9e99279bff81d73aa735e58b8fc4d7f60",
+      "tests/test_grouping.py": "68f1a5ff1b9e1722b097c317dd7395920937efb764ba2cd44e8930d9d11deace"
+    },
+    "referenceHash": "dc50b0362c74968164d8d6171d43363eeaabfb46840cb2eab95e53c9d825860d",
+    "count": 100,
+    "symptoms": [
+      "test_grouping_create_table"
+    ]
+  },
+  {
+    "id": "2d57ce2b15",
+    "repo": "packaging",
+    "revision": "2d57ce2b15a85be2c2b07ad5831ed4921429edcb",
+    "base": "6973aafb53dd00ae0e0bd767f884996bb11d2e99",
+    "title": "refactor(dependency-groups): validate includes before resolving (#1439)",
+    "file": "packaging/dependency_groups.py",
+    "targets": [
+      "DependencyGroupResolver"
+    ],
+    "suites": [
+      "tests/test_dependency_groups.py"
+    ],
+    "hashes": {
+      "packaging/__init__.py": "bd88511068f82d7a5ecc0cc6f9cf4d519b6e3cc2828ac6e88d51acfda806e65e",
+      "packaging/_elffile.py": "1f025f54c573f1a85740c4fbd908cc1d1fb0c177c14377ebf5f09d6cd5368780",
+      "packaging/_manylinux.py": "a39300be4712ee92b61b880c6424a0693822c6224f22773832ebd1533f24ff23",
+      "packaging/_musllinux.py": "0328fb827b1170c77df4c107d49be8df8d37262103490a61e8acad8a2f9cadff",
+      "packaging/_parser.py": "19c0416af450bef3b6899c4eb7b45d4564381bfa2c46b79149d86c2ae6b7f13f",
+      "packaging/_ranges.py": "ccead4a604a138da86e2bbbcf1e35709b6c081a23b86a05914def6b8721b54b4",
+      "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+      "packaging/_tokenizer.py": "3a2b0ceba8cdb62b63ab35502c6bd8e209f2fb8066b31484265f541be759bc06",
+      "packaging/dependency_groups.py": "6af9610126a2151c6bbf316ce050eb20e15dbb02f4c5ed9222a2b269607b77ae",
+      "packaging/direct_url.py": "b645fd3298cf44ff6bb6ac17ef94975f0bf8bd02bb411e2b57afc77b032ad72c",
+      "packaging/errors.py": "4f40ab237cfa55cfa4c745b7c6f3d7737210cb70215bb115b83bcfecdec4cf4d",
+      "packaging/licenses/__init__.py": "ea9562afaea43971fa85c05e33cb868788ae788e21c7ad8ae77c5b633cdeacfa",
+      "packaging/licenses/_spdx.py": "3535b48e8ea739daed1fed42f5a1814f5e6537516f749fb04846c75766a32c68",
+      "packaging/markers.py": "6caed9892e1ad58107511f2f56bf79e06cac937e6eeb818100a5f443e6de50f9",
+      "packaging/metadata.py": "205463ffb7f18157b8a467b4043b5a3b986324855baa02a07e177133f25bc628",
+      "packaging/pylock.py": "c1012e6c016d85d035a3d1cff6686efbd4234b383a50e9a422db9bb5ce501624",
+      "packaging/ranges.py": "39478d591a173f033100ed7deab2dfa54eaaf6b3da704e053c8313349ca9093f",
+      "packaging/requirements.py": "399ecf28f51728baefeca8ba04f864f598e34f819478750909f6e824842c5071",
+      "packaging/specifiers.py": "910567689a116deba2d9761efaad9265ee4480f47ae3089229bb904eccd50790",
+      "packaging/tags.py": "3f1200163bcddff3bcac0eace448f18ba0b3036853edb41a21c0c6c9f22b790b",
+      "packaging/utils.py": "7d5a53fd9a202499b5540fb2cfda75e00e94de51040edc71a80caaefbd1e1f03",
+      "packaging/version.py": "23265623c39afd27adff0f0f5837b881a9a99ac8e5ef677c3cf283978fc8693f",
+      "tests/__init__.py": "b3da0a090db2705757a0445d4b58a669fb9e4a406c2fd92f6f27e085a6ae67d6",
+      "tests/conftest.py": "8364ae2493cf29ea273d11d3ac82817c874df4de66fc016c466e6ae3b578c371",
+      "tests/property/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dependency_groups.py": "e452a9285996656ae2c17b07e6e68cd9441f6c5b8cbe7870f0258357199cc2d2"
+    },
+    "referenceHash": "bafc13a06b2596b86e1d9bb99daf4f0f97e5799d070a1df5658b4636d47efddf",
+    "count": 43,
+    "symptoms": [
+      "test_cached_group_is_not_validated_again",
+      "test_cycle_error_uses_path_of_current_resolve_call",
+      "test_expand_contract_model_only_does_inner_lookup_once"
+    ]
+  },
+  {
+    "id": "2630ca674d",
+    "repo": "xmltodict",
+    "revision": "2630ca674d6ad8e7361d0868af15e39f5119d501",
+    "base": "7e3eb439293d2cad3506e297d26ff765712f8bac",
+    "title": "fix(streaming): keep postprocessor calls for discarded comments",
+    "file": "xmltodict.py",
+    "targets": [
+      "_DictSAXHandler"
+    ],
+    "suites": [
+      "tests/test_xmltodict.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_xmltodict.py": "d49b44613a57070726f1d2d9d0262fe8c99c3fe37726f09e52daa19cd799b857",
+      "xmltodict.py": "ee7d77b38d872d94e6ea1ba30d7509e5e8a215d740c79a3279831c2cf868854a"
+    },
+    "referenceHash": "914cfb377370b127fa3bec90eb67d908e6880954d8ab6e5f2fc802bd358f770b",
+    "count": 69,
+    "symptoms": [
+      "test_streaming_postprocesses_discarded_comments"
+    ]
+  },
+  {
+    "id": "ee61a68e84",
+    "repo": "bottle",
+    "revision": "ee61a68e8409ca3d57ae66f49f5f18a975a7d687",
+    "base": "90d749bef49120396ecc347ea67df98881157030",
+    "title": "Fix #1350: Serve compressed files as is in static_file()",
+    "file": "bottle.py",
+    "targets": [
+      "static_file"
+    ],
+    "suites": [
+      "test/test_sendfile.py"
+    ],
+    "hashes": {
+      "bottle.py": "d146419a3e8067834e350951ae5a7d19c92b15357d2986267aad722b73320ba3",
+      "test/__init__.py": "8e75df362757a5f8e4d129f4c6ee23758a64702d900507571505753328f7fd84",
+      "test/test_sendfile.py": "f132032cf5ff28f30eaff748ca316ebc8778b213d9eb4449e0063a23e48e5e01",
+      "test/tools.py": "ec8d2e40a3289594d7fcdaaa67ffef486d9b980849081c8ee8a40653474f3a05"
+    },
+    "referenceHash": "c4cfd02797f9ff44de37a77c087dc97c0bfb44c886ffa7b6340da51b1cc8ffb4",
+    "count": 16,
+    "symptoms": [
+      "test_mime_gzip"
+    ]
+  },
+  {
+    "id": "7de1999a0a",
+    "repo": "sqlparse",
+    "revision": "7de1999a0af9dbbd09f0afb3a50383ad91c22c4c",
+    "base": "4862d68ef15617266c8cc8174beb705fb388ec20",
+    "title": "CREATE TABLE tbl AS SELECT should return get_alias() for its column",
+    "file": "sqlparse/engine/grouping.py",
+    "targets": [
+      "group_functions"
+    ],
+    "suites": [
+      "tests/test_grouping.py"
+    ],
+    "hashes": {
+      "sqlparse/__init__.py": "c6529dfb910cebd7b240bc02566a1eeba83b824406f241c5977bd907a737a039",
+      "sqlparse/__main__.py": "d6385514b1e566ce0d509a00b87bd040a5a0ca43d54dd81e13c5785c1e56433c",
+      "sqlparse/cli.py": "f37807816d264d05c96eff88b6900465aabbfb696f5a28f49a0d9c5661baeca0",
+      "sqlparse/engine/__init__.py": "8bd921d1448c8e4d5bc0a3c54e7e8ad0f282e791ceaaf9e4a311e2d6ded871c1",
+      "sqlparse/engine/filter_stack.py": "70877dbe7cf42a9b618379637675f621debebf3d33a4a1e8315fc5a84604b185",
+      "sqlparse/engine/grouping.py": "cd0c803f110629bf7eb5b227a6a73fe250c7827e22f55e11943a988e9f547fd0",
+      "sqlparse/engine/statement_splitter.py": "fa29e31644c250a42d8762372b53e0b8590490f0a2025c64cd957ae3f08c9740",
+      "sqlparse/exceptions.py": "43267d4ca4efce0726b90d5c264c408fd4a8030e0cd36f817f409250d58d0ca3",
+      "sqlparse/filters/__init__.py": "3dc4bb0a494dfaaa667d8848778a064f251bedabb5034683fb6d513ff6ec7d06",
+      "sqlparse/filters/aligned_indent.py": "92f3794d5331a2fc97e9c0e79b117eb7e294cf6467cdb4357c8433748c586368",
+      "sqlparse/filters/others.py": "368f1185d513f2d77a234afdbb133a1ae23f6a50ec13d16115fb5c669abce7a7",
+      "sqlparse/filters/output.py": "38c49a9523efab7b37fabdbaf138eff809ad8d33427e12dac96b5014ee68c951",
+      "sqlparse/filters/reindent.py": "cb4f74b13ecc738e01c3d2272aa275bbf07351373cd56d0bd4df8154b569abca",
+      "sqlparse/filters/right_margin.py": "1e297af76241dd992230fa4f3d970c5224548c3a668458ae01152ee7f8a6ca6f",
+      "sqlparse/filters/tokens.py": "099c03c0ccf339dab4aaf4d120889cef0e7d839e108701603363a9f7ddf666f9",
+      "sqlparse/formatter.py": "8960cf4210f826a6e20388d9a4ad90059cc4a95002c376d1c1d2e03c899ae251",
+      "sqlparse/keywords.py": "41942c275db43f3155637edfccb75a0fe809899773c76d3a27cc746d84af6a9e",
+      "sqlparse/lexer.py": "dc4de35407af660a59a58eaf5cfb557bd89f4da39ed78281ec1a4c752de1622b",
+      "sqlparse/sql.py": "12c4e281d29f98fd4f1cbe231adcc9d21c28a87cc8f53eb142dcf5c440d9d423",
+      "sqlparse/tokens.py": "34c51d061dd73ca93e0feb989ffb6a2aa76c0ffb975595b39281c8cb4bc41290",
+      "sqlparse/utils.py": "19b08ddbdb2e6437fb942533414aa3ec0c2d0a2b29b3794721bc8cbf1eb886b9",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "78a520624361004ba4d9928e332b8df9e99279bff81d73aa735e58b8fc4d7f60",
+      "tests/test_grouping.py": "ad6aa39e9ef0da22ecf9b536fdfda9c04a7c78d4544fad256e5859f235045549"
+    },
+    "referenceHash": "b77f320353c5fb1135820c4d24c0bb0f939a405f89303c28101d523f96c91594",
+    "count": 99,
+    "symptoms": [
+      "test_grouping_alias_ctas"
+    ]
+  },
+  {
+    "id": "2c87a33f66",
+    "repo": "packaging",
+    "revision": "2c87a33f665828b7aa0f650b1b50243b3ab95695",
+    "base": "0625596e502163179b9a82796aee82c178efc16d",
+    "title": "fix(licenses): canonicalize_license_expression mangling case-distinct LicenseRef identifiers (#1412)",
+    "file": "packaging/licenses/__init__.py",
+    "targets": [
+      "canonicalize_license_expression"
+    ],
+    "suites": [
+      "tests/test_licenses.py"
+    ],
+    "hashes": {
+      "packaging/__init__.py": "bd88511068f82d7a5ecc0cc6f9cf4d519b6e3cc2828ac6e88d51acfda806e65e",
+      "packaging/_elffile.py": "1f025f54c573f1a85740c4fbd908cc1d1fb0c177c14377ebf5f09d6cd5368780",
+      "packaging/_manylinux.py": "a39300be4712ee92b61b880c6424a0693822c6224f22773832ebd1533f24ff23",
+      "packaging/_musllinux.py": "0328fb827b1170c77df4c107d49be8df8d37262103490a61e8acad8a2f9cadff",
+      "packaging/_parser.py": "19c0416af450bef3b6899c4eb7b45d4564381bfa2c46b79149d86c2ae6b7f13f",
+      "packaging/_ranges.py": "d812faf511809ccd48116cab03a8b4c9ded93cdcef9f046a8f58dd6acd169341",
+      "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+      "packaging/_tokenizer.py": "3a2b0ceba8cdb62b63ab35502c6bd8e209f2fb8066b31484265f541be759bc06",
+      "packaging/dependency_groups.py": "6af9610126a2151c6bbf316ce050eb20e15dbb02f4c5ed9222a2b269607b77ae",
+      "packaging/direct_url.py": "b645fd3298cf44ff6bb6ac17ef94975f0bf8bd02bb411e2b57afc77b032ad72c",
+      "packaging/errors.py": "4f40ab237cfa55cfa4c745b7c6f3d7737210cb70215bb115b83bcfecdec4cf4d",
+      "packaging/licenses/__init__.py": "590d12eee73ddbec53b4e9ee5bfc64d9cb3aacb4940e8ebcba260757ce56740b",
+      "packaging/licenses/_spdx.py": "3535b48e8ea739daed1fed42f5a1814f5e6537516f749fb04846c75766a32c68",
+      "packaging/markers.py": "3b23a07a624eafee599a608f8196b405edb3f9f3cfcb0849335026fe9c6b993e",
+      "packaging/metadata.py": "8f01eafd1b7ad5bfa4d98dba6e839bb65bfceec2c1d2202ae29333dbed678489",
+      "packaging/pylock.py": "860b2f11701b93c8b2d4c3d027ae0a2733d93a30d1e51f3959e91c3bc45f9b84",
+      "packaging/ranges.py": "36ea5c9f2871a57a8e4b91c9a8e1f7f89ee911453f594408a3dbe44f95750af0",
+      "packaging/requirements.py": "d8f484a62bb573f3319cabdf0f3648a0f15b5d3a0625b8770ec4277b1b4e502f",
+      "packaging/specifiers.py": "e051010a0fd2cdd8dd1bfeebd90c5e33d02d78c10c43fd6afc8701ba96915085",
+      "packaging/tags.py": "3f1200163bcddff3bcac0eace448f18ba0b3036853edb41a21c0c6c9f22b790b",
+      "packaging/utils.py": "7d5a53fd9a202499b5540fb2cfda75e00e94de51040edc71a80caaefbd1e1f03",
+      "packaging/version.py": "a63be088daf383d3b85444ce3850fbbcedca6a4cf12945efb89c3d75b14659c1",
+      "tests/__init__.py": "b3da0a090db2705757a0445d4b58a669fb9e4a406c2fd92f6f27e085a6ae67d6",
+      "tests/conftest.py": "8364ae2493cf29ea273d11d3ac82817c874df4de66fc016c466e6ae3b578c371",
+      "tests/property/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_licenses.py": "31a25b47b25d350976fc56247f9d176fe699ce21f3d5b278c5e3ab9511dc99a5"
+    },
+    "referenceHash": "ea9562afaea43971fa85c05e33cb868788ae788e21c7ad8ae77c5b633cdeacfa",
+    "count": 11,
+    "symptoms": [
+      "test_licenseref_case_variants_use_first_spelling"
+    ]
+  },
+  {
+    "id": "15bff76347",
+    "repo": "xmltodict",
+    "revision": "15bff7634781bdd70ab1e94c7f4aa69fe260f1b2",
+    "base": "9d5e73e6d3e579c3ee3c4d7f0e82bfcb98d3c133",
+    "title": "fix(unparse): preserve carriage returns (#432)",
+    "file": "xmltodict.py",
+    "targets": [
+      "_XMLGenerator"
+    ],
+    "suites": [
+      "tests/test_dicttoxml.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dicttoxml.py": "2f34b9231189f1c1ac21c5698274bebfa467d949bcdf4e347c26c617224a5914",
+      "xmltodict.py": "ede44f05144c926013bfe356d8bdc6ddf42015932348717c148800c1afd51e0f"
+    },
+    "referenceHash": "86bd13c56d061b556e78a15a396bc233a9beaae1e014400a06fbfa649efb3ec8",
+    "count": 148,
+    "symptoms": [
+      "test_carriage_returns_do_not_change_pretty_print_line_endings",
+      "test_carriage_returns_in_custom_cdata_roundtrip",
+      "test_carriage_returns_in_stream_output",
+      "test_carriage_returns_in_text_roundtrip"
+    ]
+  },
+  {
+    "id": "d1f2ab570d",
+    "repo": "bottle",
+    "revision": "d1f2ab570d437184c025247a98ea4b6f3d5b8b6e",
+    "base": "5a6c620b2a51adad2591e0d161d392cb8c0d4c50",
+    "title": "fix #1251: Deprecation warning for imp module.",
+    "file": "bottle.py",
+    "targets": [
+      "_ImportRedirect"
+    ],
+    "suites": [
+      "test/test_importhook.py"
+    ],
+    "hashes": {
+      "bottle.py": "92104c8d9e33111434b610de2d817a0209c921d5ea5ed9c6b497b6fd12eda913",
+      "test/__init__.py": "65fff4664bc767243a1f2655ce2a0c77756a7c1cb3109a7a2bac6223f75e4a71",
+      "test/test_importhook.py": "63e30425fbfb502909162aa74abac0359ae0e0ee4ffeda9cf05bbc3beb7aa170",
+      "test/tools.py": "1dd6d61da32e7aec6be584184e404f0252cd1d537a8efe96e0fa60c4faf039f2"
+    },
+    "referenceHash": "9a74f6d82bca9a39be1ce759a015154183ee72b756d8e5f17ec6d74f221c71ab",
+    "count": 5,
+    "symptoms": [
+      "test_data_import",
+      "test_direkt_import",
+      "test_from_import"
+    ]
+  },
+  {
+    "id": "959bb79c06",
+    "repo": "packaging",
+    "revision": "959bb79c06cb883bf1ecd1ddc94a079294907e0f",
+    "base": "d17cfaf0b77a5690f03087359e7c8d665a3c728d",
+    "title": "fix(dependency-groups): collect errors from sibling includes after a first parse error (#1411)",
+    "file": "packaging/dependency_groups.py",
+    "targets": [
+      "DependencyGroupResolver"
+    ],
+    "suites": [
+      "tests/test_dependency_groups.py"
+    ],
+    "hashes": {
+      "packaging/__init__.py": "bd88511068f82d7a5ecc0cc6f9cf4d519b6e3cc2828ac6e88d51acfda806e65e",
+      "packaging/_elffile.py": "1f025f54c573f1a85740c4fbd908cc1d1fb0c177c14377ebf5f09d6cd5368780",
+      "packaging/_manylinux.py": "a39300be4712ee92b61b880c6424a0693822c6224f22773832ebd1533f24ff23",
+      "packaging/_musllinux.py": "0328fb827b1170c77df4c107d49be8df8d37262103490a61e8acad8a2f9cadff",
+      "packaging/_parser.py": "19c0416af450bef3b6899c4eb7b45d4564381bfa2c46b79149d86c2ae6b7f13f",
+      "packaging/_ranges.py": "d812faf511809ccd48116cab03a8b4c9ded93cdcef9f046a8f58dd6acd169341",
+      "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+      "packaging/_tokenizer.py": "3a2b0ceba8cdb62b63ab35502c6bd8e209f2fb8066b31484265f541be759bc06",
+      "packaging/dependency_groups.py": "5309cc564ca3022dfb594816e9d593bb09cdf34208c1fb8c5ec9afb6c670278c",
+      "packaging/direct_url.py": "b645fd3298cf44ff6bb6ac17ef94975f0bf8bd02bb411e2b57afc77b032ad72c",
+      "packaging/errors.py": "4f40ab237cfa55cfa4c745b7c6f3d7737210cb70215bb115b83bcfecdec4cf4d",
+      "packaging/licenses/__init__.py": "590d12eee73ddbec53b4e9ee5bfc64d9cb3aacb4940e8ebcba260757ce56740b",
+      "packaging/licenses/_spdx.py": "3535b48e8ea739daed1fed42f5a1814f5e6537516f749fb04846c75766a32c68",
+      "packaging/markers.py": "3b23a07a624eafee599a608f8196b405edb3f9f3cfcb0849335026fe9c6b993e",
+      "packaging/metadata.py": "8f01eafd1b7ad5bfa4d98dba6e839bb65bfceec2c1d2202ae29333dbed678489",
+      "packaging/pylock.py": "860b2f11701b93c8b2d4c3d027ae0a2733d93a30d1e51f3959e91c3bc45f9b84",
+      "packaging/ranges.py": "36ea5c9f2871a57a8e4b91c9a8e1f7f89ee911453f594408a3dbe44f95750af0",
+      "packaging/requirements.py": "d8f484a62bb573f3319cabdf0f3648a0f15b5d3a0625b8770ec4277b1b4e502f",
+      "packaging/specifiers.py": "e051010a0fd2cdd8dd1bfeebd90c5e33d02d78c10c43fd6afc8701ba96915085",
+      "packaging/tags.py": "3f1200163bcddff3bcac0eace448f18ba0b3036853edb41a21c0c6c9f22b790b",
+      "packaging/utils.py": "ba6bf332779835fe3ca10f8821201a822ad14284eadb3b589187a765a1ee90e5",
+      "packaging/version.py": "a63be088daf383d3b85444ce3850fbbcedca6a4cf12945efb89c3d75b14659c1",
+      "tests/__init__.py": "b3da0a090db2705757a0445d4b58a669fb9e4a406c2fd92f6f27e085a6ae67d6",
+      "tests/conftest.py": "8364ae2493cf29ea273d11d3ac82817c874df4de66fc016c466e6ae3b578c371",
+      "tests/property/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dependency_groups.py": "e391a8d9569f5421ce7e40bc54d471bd778173ad0b6d9df60c98fb4c9de6eebb"
+    },
+    "referenceHash": "6af9610126a2151c6bbf316ce050eb20e15dbb02f4c5ed9222a2b269607b77ae",
+    "count": 41,
+    "symptoms": [
+      "test_error_in_later_sibling_include_is_collected",
+      "test_expand_contract_model_only_does_inner_lookup_once"
+    ]
+  },
+  {
+    "id": "702f757688",
+    "repo": "xmltodict",
+    "revision": "702f757688db43de2c1dbc47709ed9de7ad01135",
+    "base": "57bc91d66cf99202744a4dd270a97b39418b4bea",
+    "title": "fix(parse): preserve missing-key dict values (#435)",
+    "file": "xmltodict.py",
+    "targets": [
+      "_DictSAXHandler"
+    ],
+    "suites": [
+      "tests/test_xmltodict.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_xmltodict.py": "a1b5b3f2ac9e70f237940591d79e83d1c174c897963a21ce1ed7e890ab0cf42c",
+      "xmltodict.py": "5c2f197f2c84e9e0583f733d54d408cd14739ba74eee17bd774e48074f66e13a"
+    },
+    "referenceHash": "84798301580d4365414689373754d5a19133ad8a0832f85da1b09d782a905276",
+    "count": 57,
+    "symptoms": [
+      "test_defaultdict_constructor_does_not_create_missing_values",
+      "test_defaultdict_constructor_with_force_list_and_postprocessor"
+    ]
+  },
+  {
+    "id": "eb1982ea22",
+    "repo": "bottle",
+    "revision": "eb1982ea22937a042f5a6e98c5709f779a8fd66c",
+    "base": "a885fd02737508de84ba7c0422b5d076ba6d3265",
+    "title": "Fix handling of empty If-Modified-Since header for static files",
+    "file": "bottle.py",
+    "targets": [
+      "static_file"
+    ],
+    "suites": [
+      "test/test_sendfile.py"
+    ],
+    "hashes": {
+      "bottle.py": "5135d008add37b084bbe8f232200b1d636960f39b26abd7d3e67f6c52995b29a",
+      "test/__init__.py": "65fff4664bc767243a1f2655ce2a0c77756a7c1cb3109a7a2bac6223f75e4a71",
+      "test/test_sendfile.py": "ae885e8bfafb8d3ee29ef48f0d29371c22c3b96b778a9a01790376a5064e322e",
+      "test/tools.py": "1dd6d61da32e7aec6be584184e404f0252cd1d537a8efe96e0fa60c4faf039f2"
+    },
+    "referenceHash": "92104c8d9e33111434b610de2d817a0209c921d5ea5ed9c6b497b6fd12eda913",
+    "count": 15,
+    "symptoms": [
+      "test_ims_empty"
+    ]
+  },
+  {
+    "id": "d17cfaf0b7",
+    "repo": "packaging",
+    "revision": "d17cfaf0b77a5690f03087359e7c8d665a3c728d",
+    "base": "f7c930eb18b556930564c1131fde78e576352ddc",
+    "title": "perf(parser): avoid literal_eval for plain marker strings (#1429)",
+    "file": "packaging/_parser.py",
+    "targets": [
+      "process_python_str"
+    ],
+    "suites": [
+      "tests/test_markers.py"
+    ],
+    "hashes": {
+      "packaging/__init__.py": "bd88511068f82d7a5ecc0cc6f9cf4d519b6e3cc2828ac6e88d51acfda806e65e",
+      "packaging/_elffile.py": "1f025f54c573f1a85740c4fbd908cc1d1fb0c177c14377ebf5f09d6cd5368780",
+      "packaging/_manylinux.py": "a39300be4712ee92b61b880c6424a0693822c6224f22773832ebd1533f24ff23",
+      "packaging/_musllinux.py": "0328fb827b1170c77df4c107d49be8df8d37262103490a61e8acad8a2f9cadff",
+      "packaging/_parser.py": "dfdb87431ee48e2e8da76c92c8e57abeb2acfa7ef6f09eb3838faef0ec868cf9",
+      "packaging/_ranges.py": "d812faf511809ccd48116cab03a8b4c9ded93cdcef9f046a8f58dd6acd169341",
+      "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+      "packaging/_tokenizer.py": "3a2b0ceba8cdb62b63ab35502c6bd8e209f2fb8066b31484265f541be759bc06",
+      "packaging/dependency_groups.py": "5309cc564ca3022dfb594816e9d593bb09cdf34208c1fb8c5ec9afb6c670278c",
+      "packaging/direct_url.py": "b645fd3298cf44ff6bb6ac17ef94975f0bf8bd02bb411e2b57afc77b032ad72c",
+      "packaging/errors.py": "4f40ab237cfa55cfa4c745b7c6f3d7737210cb70215bb115b83bcfecdec4cf4d",
+      "packaging/licenses/__init__.py": "590d12eee73ddbec53b4e9ee5bfc64d9cb3aacb4940e8ebcba260757ce56740b",
+      "packaging/licenses/_spdx.py": "3535b48e8ea739daed1fed42f5a1814f5e6537516f749fb04846c75766a32c68",
+      "packaging/markers.py": "3b23a07a624eafee599a608f8196b405edb3f9f3cfcb0849335026fe9c6b993e",
+      "packaging/metadata.py": "8f01eafd1b7ad5bfa4d98dba6e839bb65bfceec2c1d2202ae29333dbed678489",
+      "packaging/pylock.py": "860b2f11701b93c8b2d4c3d027ae0a2733d93a30d1e51f3959e91c3bc45f9b84",
+      "packaging/ranges.py": "36ea5c9f2871a57a8e4b91c9a8e1f7f89ee911453f594408a3dbe44f95750af0",
+      "packaging/requirements.py": "d8f484a62bb573f3319cabdf0f3648a0f15b5d3a0625b8770ec4277b1b4e502f",
+      "packaging/specifiers.py": "e051010a0fd2cdd8dd1bfeebd90c5e33d02d78c10c43fd6afc8701ba96915085",
+      "packaging/tags.py": "3f1200163bcddff3bcac0eace448f18ba0b3036853edb41a21c0c6c9f22b790b",
+      "packaging/utils.py": "ba6bf332779835fe3ca10f8821201a822ad14284eadb3b589187a765a1ee90e5",
+      "packaging/version.py": "a63be088daf383d3b85444ce3850fbbcedca6a4cf12945efb89c3d75b14659c1",
+      "tests/__init__.py": "b3da0a090db2705757a0445d4b58a669fb9e4a406c2fd92f6f27e085a6ae67d6",
+      "tests/conftest.py": "8364ae2493cf29ea273d11d3ac82817c874df4de66fc016c466e6ae3b578c371",
+      "tests/property/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_markers.py": "e1e599b6a5e612bce7866ac7e28b27835789350771e7dd9ec7e9763fdb354562"
+    },
+    "referenceHash": "19c0416af450bef3b6899c4eb7b45d4564381bfa2c46b79149d86c2ae6b7f13f",
+    "count": 2318,
+    "symptoms": [
+      "test_process_python_str_skips_literal_eval_for_plain_string"
+    ]
+  },
+  {
+    "id": "57bc91d66c",
+    "repo": "xmltodict",
+    "revision": "57bc91d66cf99202744a4dd270a97b39418b4bea",
+    "base": "a6bf885947ca5a42dc112b75fc4b87a3d529612b",
+    "title": "fix(unparse): preserve mapping values (#433)",
+    "file": "xmltodict.py",
+    "targets": [
+      "_emit"
+    ],
+    "suites": [
+      "tests/test_dicttoxml.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dicttoxml.py": "05bcaf9d548650b4dda9bb6293b667befbaf8e530f1366cd66fac620976a99d7",
+      "xmltodict.py": "e2decf8c0029eba6433d3c87e7a66a447c07e2c3c186d4766d81a1d233b8bf2a"
+    },
+    "referenceHash": "5c2f197f2c84e9e0583f733d54d408cd14739ba74eee17bd774e48074f66e13a",
+    "count": 127,
+    "symptoms": [
+      "test_mapping_names_are_validated",
+      "test_mapping_namespace_declarations",
+      "test_mapping_values",
+      "test_userdict_constructor_namespace_roundtrip",
+      "test_userdict_constructor_roundtrip"
+    ]
+  },
+  {
+    "id": "4ba312fa33",
+    "repo": "bottle",
+    "revision": "4ba312fa335b67406890454eb57f20f5051387ae",
+    "base": "cf53eabff29edf3f5486c551fb3e6a510e641a29",
+    "title": "Don't mutate headers dict passed into static_file()",
+    "file": "bottle.py",
+    "targets": [
+      "static_file"
+    ],
+    "suites": [
+      "test/test_sendfile.py"
+    ],
+    "hashes": {
+      "bottle.py": "d1af84c7a0177afbe1a5a873f4c4a40aa2bb35208b43a41f18defd3291f59d66",
+      "test/__init__.py": "65fff4664bc767243a1f2655ce2a0c77756a7c1cb3109a7a2bac6223f75e4a71",
+      "test/test_sendfile.py": "79c5acad0bc51b0ca40e8ff80482528677d58bc0e4953b4aa9bf66e3b9b39fd5",
+      "test/tools.py": "1dd6d61da32e7aec6be584184e404f0252cd1d537a8efe96e0fa60c4faf039f2"
+    },
+    "referenceHash": "0226e6fac8e54f9592aa675cc4b2bc89661e7288f95fda43289f3a722160ef89",
+    "count": 14,
+    "symptoms": [
+      "test_custom_headers"
+    ]
+  },
+  {
+    "id": "55cbf1b942",
+    "repo": "packaging",
+    "revision": "55cbf1b9426f44455fa1a9e0836f1fc082cc8452",
+    "base": "4840c3a6817fbd0831f7e520c9a55367472a4a08",
+    "title": "fix(ranges): stop unbounded bounds sorting above each other (#1392)",
+    "file": "packaging/_ranges.py",
+    "targets": [
+      "LowerBound",
+      "UpperBound"
+    ],
+    "suites": [
+      "tests/test_ranges.py"
+    ],
+    "hashes": {
+      "packaging/__init__.py": "bd88511068f82d7a5ecc0cc6f9cf4d519b6e3cc2828ac6e88d51acfda806e65e",
+      "packaging/_elffile.py": "1f025f54c573f1a85740c4fbd908cc1d1fb0c177c14377ebf5f09d6cd5368780",
+      "packaging/_manylinux.py": "a39300be4712ee92b61b880c6424a0693822c6224f22773832ebd1533f24ff23",
+      "packaging/_musllinux.py": "0328fb827b1170c77df4c107d49be8df8d37262103490a61e8acad8a2f9cadff",
+      "packaging/_parser.py": "dfdb87431ee48e2e8da76c92c8e57abeb2acfa7ef6f09eb3838faef0ec868cf9",
+      "packaging/_ranges.py": "ccc575affb2a0a4a75d8c575590ed074823fdb3b3b91afdae01a7a66503e3411",
+      "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+      "packaging/_tokenizer.py": "326969de61e1f8607e5f29b778599388a4977c10cfbc130a1249817b172cead1",
+      "packaging/dependency_groups.py": "5309cc564ca3022dfb594816e9d593bb09cdf34208c1fb8c5ec9afb6c670278c",
+      "packaging/direct_url.py": "b645fd3298cf44ff6bb6ac17ef94975f0bf8bd02bb411e2b57afc77b032ad72c",
+      "packaging/errors.py": "4f40ab237cfa55cfa4c745b7c6f3d7737210cb70215bb115b83bcfecdec4cf4d",
+      "packaging/licenses/__init__.py": "590d12eee73ddbec53b4e9ee5bfc64d9cb3aacb4940e8ebcba260757ce56740b",
+      "packaging/licenses/_spdx.py": "3535b48e8ea739daed1fed42f5a1814f5e6537516f749fb04846c75766a32c68",
+      "packaging/markers.py": "09cf75da9f787c2c4e7b02ca8860172bdf84ef1451fa503faa19c62e7c8b432a",
+      "packaging/metadata.py": "4428aa1c2fccd27c953460e4db151f8e4fdc79b59bb710184c9585b24069b671",
+      "packaging/pylock.py": "b3982ba187bc23bf94841223841cc8540c5b19736792c7909372128ce3fc048e",
+      "packaging/ranges.py": "36ea5c9f2871a57a8e4b91c9a8e1f7f89ee911453f594408a3dbe44f95750af0",
+      "packaging/requirements.py": "459476eb2107fe30e6b1310051a5bdb44c7d3b7f78e0e87bada268282cba62f5",
+      "packaging/specifiers.py": "e051010a0fd2cdd8dd1bfeebd90c5e33d02d78c10c43fd6afc8701ba96915085",
+      "packaging/tags.py": "cb460265422bb2c748c8c4a0dd8c9a0a15f9013905f5b1553ecf87d8078022ba",
+      "packaging/utils.py": "ba6bf332779835fe3ca10f8821201a822ad14284eadb3b589187a765a1ee90e5",
+      "packaging/version.py": "a63be088daf383d3b85444ce3850fbbcedca6a4cf12945efb89c3d75b14659c1",
+      "tests/__init__.py": "b3da0a090db2705757a0445d4b58a669fb9e4a406c2fd92f6f27e085a6ae67d6",
+      "tests/conftest.py": "8364ae2493cf29ea273d11d3ac82817c874df4de66fc016c466e6ae3b578c371",
+      "tests/property/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_ranges.py": "231dd9057762c6c189dfe04060ce273d8e2410cf02afd149c4331e77a9e54ddb"
+    },
+    "referenceHash": "d812faf511809ccd48116cab03a8b4c9ded93cdcef9f046a8f58dd6acd169341",
+    "count": 334,
+    "symptoms": [
+      "test_lower_ends_order_as_one_value",
+      "test_lower_spellings_are_one_bound",
+      "test_upper_ends_order_as_one_value",
+      "test_upper_spellings_are_one_bound"
+    ]
+  },
+  {
+    "id": "a6bf885947",
+    "repo": "xmltodict",
+    "revision": "a6bf885947ca5a42dc112b75fc4b87a3d529612b",
+    "base": "ade50c09a122619af91714d28adca2aa1fdbf96f",
+    "title": "fix(unparse): preserve exact namespace URI keys (#431)",
+    "file": "xmltodict.py",
+    "targets": [
+      "_process_namespace",
+      "_emit"
+    ],
+    "suites": [
+      "tests/test_dicttoxml.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_dicttoxml.py": "15bfe5c7f834a50e6dbd1ab62924b254ab836e34ba12a7d7538f0f88cca89db3",
+      "xmltodict.py": "5e09dedb7ff384972dcf3555865ccb0b78659be3a593d76c968add1334a25e08"
+    },
+    "referenceHash": "e2decf8c0029eba6433d3c87e7a66a447c07e2c3c186d4766d81a1d233b8bf2a",
+    "count": 102,
+    "symptoms": [
+      "test_namespace_uri_preserved_with_attr_prefix",
+      "test_nested_namespace_uri_preserved_with_attr_prefix"
+    ]
+  },
+  {
+    "id": "fe18f139c5",
+    "repo": "packaging",
+    "revision": "fe18f139c5b3d73cd9fdd9b25f1eda1b6fd7ba15",
+    "base": "9c652e4b4ced3c94f133a1b91c726023f0950b4f",
+    "title": "fix(requirements): normalize invalid specifier errors (#1332)",
+    "file": "packaging/requirements.py",
+    "targets": [
+      "Requirement"
+    ],
+    "suites": [
+      "tests/test_requirements.py"
+    ],
+    "hashes": {
+      "packaging/__init__.py": "bf01887ad0f4a9fa9e3b9cd4601dc40a7b2970b5c808cde59e64c4aa1e797c91",
+      "packaging/_elffile.py": "1f025f54c573f1a85740c4fbd908cc1d1fb0c177c14377ebf5f09d6cd5368780",
+      "packaging/_manylinux.py": "5b6e84324c42538ab4cdb148e2430fdba36f04427b0efda55bea083a35fa6136",
+      "packaging/_musllinux.py": "0328fb827b1170c77df4c107d49be8df8d37262103490a61e8acad8a2f9cadff",
+      "packaging/_parser.py": "88a348115209327497e453b635e5db099fd592f9335d710c7313b29cdb30c50c",
+      "packaging/_ranges.py": "b7b595f2e692aeb3697c545b85c24cbbcb4552f2adc6d9059aa82d0877e816b7",
+      "packaging/_structures.py": "eb48d16c5efca7ccf930a9cd77a700a6b80e69d0891d5d03966526441a8565cb",
+      "packaging/_tokenizer.py": "98b0fd12fb6eb5a813ee154cc3fcb29c64bc2c0c3e6001bfba68a36a2a7295a4",
+      "packaging/dependency_groups.py": "5309cc564ca3022dfb594816e9d593bb09cdf34208c1fb8c5ec9afb6c670278c",
+      "packaging/direct_url.py": "843baa95d04cbb49288de9d9fd77ee946e862cb603123e7e46a69e171fa7d06b",
+      "packaging/errors.py": "ea17c461701ff2ffc817ae7e94569d24e30889e04fdb120ab721178c6d67188b",
+      "packaging/licenses/__init__.py": "590d12eee73ddbec53b4e9ee5bfc64d9cb3aacb4940e8ebcba260757ce56740b",
+      "packaging/licenses/_spdx.py": "596ec35e2ca0ebcba9fd8343ff0a51625af548786257815f24b41f7e08613314",
+      "packaging/markers.py": "9056d5d4882a3ba14a7624ba64c3a33aadb00c563dce4d15343dc229fbef5f8a",
+      "packaging/metadata.py": "de04e563692ed785d4779c711639b9c464f92fb5865d80c9a540602f8f12ba14",
+      "packaging/pylock.py": "c469459deeaec8170a3331d3d0e3a8b2dcd610d776b79dcc857a1757285b43c3",
+      "packaging/ranges.py": "b4781ce913e5dff9e07906f20585c54c3028e1f7ff56341828e79d522ddbfab6",
+      "packaging/requirements.py": "f75a381fab100e3ebd136bc90f04bae74d567746713bedf598c64e28e4346512",
+      "packaging/specifiers.py": "f07eaed3c4f64c73efd8576d426363b54ba7aa07be6faceef65cc4a305464773",
+      "packaging/tags.py": "cb6d67388b647f87e4e83b89a005949e682c6b804f4b7f2bb0a2853e6d15b590",
+      "packaging/utils.py": "0074d32bf98c4bc4a400507c499615ac8c29b09a456d538422d82fd39640c8aa",
+      "packaging/version.py": "af4b2bfdbdaaf743eb5ef831e7981963857ef39ab96fdbeee4d402539f715059",
+      "tests/__init__.py": "b3da0a090db2705757a0445d4b58a669fb9e4a406c2fd92f6f27e085a6ae67d6",
+      "tests/conftest.py": "db1c9380b05876d19711a7ccb9d5e81de45f5cc93367b94137464ad49472514d",
+      "tests/property/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_requirements.py": "ea98508858a5ddd92d8f32297c7728d1befe98a46376fbce4b57c4b1c4c0b130"
+    },
+    "referenceHash": "c3e8fd347d4c92e4083445fd95441fcb02d2def922c96d1b2147728c394168aa",
+    "count": 5323,
+    "symptoms": [
+      "test_error_when_specifier_set_rejects_parsed_specifier",
+      "test_pickle_requirement_setstate_rejects_invalid_string"
+    ]
+  }
+]

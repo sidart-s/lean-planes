@@ -1,0 +1,508 @@
+{
+  "summary": {
+    "assigned": 40,
+    "first": 24,
+    "main": 29,
+    "verified": 30,
+    "checks": 7512,
+    "attempts": 102,
+    "usage": [
+      {
+        "stage": "main",
+        "calls": 101,
+        "usd": 2.8838037
+      },
+      {
+        "stage": "second",
+        "calls": 34,
+        "usd": 1.6580012000000004
+      }
+    ],
+    "repos": {
+      "xmltodict": {
+        "assigned": 10,
+        "first": 8,
+        "main": 8,
+        "verified": 8,
+        "checks": 1014
+      },
+      "bottle": {
+        "assigned": 9,
+        "first": 6,
+        "main": 6,
+        "verified": 6,
+        "checks": 125
+      },
+      "jmespath.py": {
+        "assigned": 2,
+        "first": 1,
+        "main": 2,
+        "verified": 2,
+        "checks": 24
+      },
+      "sqlparse": {
+        "assigned": 6,
+        "first": 4,
+        "main": 6,
+        "verified": 6,
+        "checks": 563
+      },
+      "markdown": {
+        "assigned": 3,
+        "first": 1,
+        "main": 3,
+        "verified": 3,
+        "checks": 23
+      },
+      "packaging": {
+        "assigned": 10,
+        "first": 4,
+        "main": 4,
+        "verified": 5,
+        "checks": 5763
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "596b898258",
+      "repo": "xmltodict",
+      "title": "fix(unparse): preserve force_list text (#456)",
+      "tests": 181,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "90bd4aa743",
+      "repo": "bottle",
+      "title": "implement json.enable and json.dump_func configs",
+      "tests": 27,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "cefe47c52c",
+      "repo": "jmespath.py",
+      "title": "Raise LexerError on invalid numbers",
+      "tests": 19,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "f66d12c245",
+      "repo": "sqlparse",
+      "title": "Fix get_real_name for names with more than two dotted parts (#332)",
+      "tests": 88,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "17e01d7f2c",
+      "repo": "markdown",
+      "title": "Match the mailto scheme of an auto-mail link in any case",
+      "tests": 13,
+      "first": false,
+      "main": true,
+      "passed": true,
+      "attempts": 2,
+      "reason": "verified"
+    },
+    {
+      "id": "8efde605cc",
+      "repo": "packaging",
+      "title": "fix(dependency-groups): report self-inclusion for unnormalized spellings (#1519)",
+      "tests": 50,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "93b377838f",
+      "repo": "xmltodict",
+      "title": "feat(parse): accept iterators of XML chunks (#448)",
+      "tests": 120,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "457a8fa82f",
+      "repo": "bottle",
+      "title": "fix: etag handling in static_file()",
+      "tests": 17,
+      "first": false,
+      "main": false,
+      "passed": false,
+      "attempts": 6,
+      "reason": "tests"
+    },
+    {
+      "id": "732518a932",
+      "repo": "jmespath.py",
+      "title": "Use singular argument when expected arity is 1",
+      "tests": 5,
+      "first": false,
+      "main": true,
+      "passed": true,
+      "attempts": 3,
+      "reason": "verified"
+    },
+    {
+      "id": "111b35cffc",
+      "repo": "sqlparse",
+      "title": "Fix function grouping skipped for lowercase 'as' in CREATE TABLE AS SELECT",
+      "tests": 100,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "7d0d95ab1a",
+      "repo": "markdown",
+      "title": "Stop list nesting short of the recursion limit",
+      "tests": 5,
+      "first": false,
+      "main": true,
+      "passed": true,
+      "attempts": 2,
+      "reason": "verified"
+    },
+    {
+      "id": "8c37b0476f",
+      "repo": "packaging",
+      "title": "fix(licenses): Reject non-ASCII LicenseRefs before normalization (#1481)",
+      "tests": 21,
+      "first": false,
+      "main": false,
+      "passed": false,
+      "attempts": 6,
+      "reason": "tests"
+    },
+    {
+      "id": "45a3cd2166",
+      "repo": "xmltodict",
+      "title": "fix(unparse): reject control characters in comments (#452)",
+      "tests": 178,
+      "first": false,
+      "main": false,
+      "passed": false,
+      "attempts": 6,
+      "reason": "tests"
+    },
+    {
+      "id": "b73bd1db5b",
+      "repo": "bottle",
+      "title": "fix: If-Modified-Since should be ignored if If-None-Match is present.",
+      "tests": 17,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "e03b74e608",
+      "repo": "sqlparse",
+      "title": "Fix Function.get_parameters(), add Funtion.get_window()",
+      "tests": 100,
+      "first": false,
+      "main": true,
+      "passed": true,
+      "attempts": 3,
+      "reason": "verified"
+    },
+    {
+      "id": "59f6dbc53b",
+      "repo": "markdown",
+      "title": "Fix uneven backtick handling",
+      "tests": 5,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "31b2d01319",
+      "repo": "packaging",
+      "title": "fix(dependency-groups): collect includes from malformed groups (#1492)",
+      "tests": 45,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "5fb7810c6f",
+      "repo": "xmltodict",
+      "title": "fix(unparse): use a colon for XML namespace prefixes (#450)",
+      "tests": 159,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "da7e372f21",
+      "repo": "bottle",
+      "title": "fix: Anonymous route wildcards with filter",
+      "tests": 36,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "dc2329d07d",
+      "repo": "sqlparse",
+      "title": "Support TypedLiterals in get_parameters",
+      "tests": 76,
+      "first": false,
+      "main": true,
+      "passed": true,
+      "attempts": 2,
+      "reason": "verified"
+    },
+    {
+      "id": "bddb69038b",
+      "repo": "packaging",
+      "title": "fix(markers): reject strings for extras and dependency_groups (#1507)",
+      "tests": 2365,
+      "first": false,
+      "main": false,
+      "passed": false,
+      "attempts": 6,
+      "reason": "tests"
+    },
+    {
+      "id": "9957c2c9c9",
+      "repo": "xmltodict",
+      "title": "fix: preserve attribute local name when namespace prefix is empty (#419)",
+      "tests": 153,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "e3d8e71107",
+      "repo": "bottle",
+      "title": "fix: Route.__repr__ and Route.get_undecorated_callback exceptions.",
+      "tests": 8,
+      "first": false,
+      "main": false,
+      "passed": false,
+      "attempts": 6,
+      "reason": "tests"
+    },
+    {
+      "id": "403de6fc64",
+      "repo": "sqlparse",
+      "title": "Fixed bad parsing of create table statements that use lower case",
+      "tests": 100,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "2d57ce2b15",
+      "repo": "packaging",
+      "title": "refactor(dependency-groups): validate includes before resolving (#1439)",
+      "tests": 43,
+      "first": false,
+      "main": false,
+      "passed": false,
+      "attempts": 6,
+      "reason": "tests"
+    },
+    {
+      "id": "2630ca674d",
+      "repo": "xmltodict",
+      "title": "fix(streaming): keep postprocessor calls for discarded comments",
+      "tests": 69,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "ee61a68e84",
+      "repo": "bottle",
+      "title": "Fix #1350: Serve compressed files as is in static_file()",
+      "tests": 16,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "7de1999a0a",
+      "repo": "sqlparse",
+      "title": "CREATE TABLE tbl AS SELECT should return get_alias() for its column",
+      "tests": 99,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "2c87a33f66",
+      "repo": "packaging",
+      "title": "fix(licenses): canonicalize_license_expression mangling case-distinct LicenseRef identifiers (#1412)",
+      "tests": 11,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "15bff76347",
+      "repo": "xmltodict",
+      "title": "fix(unparse): preserve carriage returns (#432)",
+      "tests": 148,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "d1f2ab570d",
+      "repo": "bottle",
+      "title": "fix #1251: Deprecation warning for imp module.",
+      "tests": 5,
+      "first": false,
+      "main": false,
+      "passed": false,
+      "attempts": 6,
+      "reason": "tests"
+    },
+    {
+      "id": "959bb79c06",
+      "repo": "packaging",
+      "title": "fix(dependency-groups): collect errors from sibling includes after a first parse error (#1411)",
+      "tests": 41,
+      "first": false,
+      "main": false,
+      "passed": false,
+      "attempts": 6,
+      "reason": "tests"
+    },
+    {
+      "id": "702f757688",
+      "repo": "xmltodict",
+      "title": "fix(parse): preserve missing-key dict values (#435)",
+      "tests": 57,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "eb1982ea22",
+      "repo": "bottle",
+      "title": "Fix handling of empty If-Modified-Since header for static files",
+      "tests": 15,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "d17cfaf0b7",
+      "repo": "packaging",
+      "title": "perf(parser): avoid literal_eval for plain marker strings (#1429)",
+      "tests": 2318,
+      "first": false,
+      "main": false,
+      "passed": false,
+      "attempts": 6,
+      "reason": "tests"
+    },
+    {
+      "id": "57bc91d66c",
+      "repo": "xmltodict",
+      "title": "fix(unparse): preserve mapping values (#433)",
+      "tests": 127,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "4ba312fa33",
+      "repo": "bottle",
+      "title": "Don't mutate headers dict passed into static_file()",
+      "tests": 14,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    },
+    {
+      "id": "55cbf1b942",
+      "repo": "packaging",
+      "title": "fix(ranges): stop unbounded bounds sorting above each other (#1392)",
+      "tests": 334,
+      "first": false,
+      "main": false,
+      "passed": true,
+      "attempts": 6,
+      "reason": "verified"
+    },
+    {
+      "id": "a6bf885947",
+      "repo": "xmltodict",
+      "title": "fix(unparse): preserve exact namespace URI keys (#431)",
+      "tests": 102,
+      "first": false,
+      "main": false,
+      "passed": false,
+      "attempts": 6,
+      "reason": "tests"
+    },
+    {
+      "id": "fe18f139c5",
+      "repo": "packaging",
+      "title": "fix(requirements): normalize invalid specifier errors (#1332)",
+      "tests": 5323,
+      "first": true,
+      "main": true,
+      "passed": true,
+      "attempts": 1,
+      "reason": "verified"
+    }
+  ]
+}

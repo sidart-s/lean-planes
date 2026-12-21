@@ -1,5 +1,7 @@
 # Current handoff · 2026-12-21 · v0.6.0
 
+The [six-repository validation](bench/production/fresh40/RESULTS.md) verified 30/40 fresh tasks automatically (75%), six short of the 90% target. All 30 passed independent replay with 7,512 checks. The offline audit reproduced the totals. Keep approval supervised. Windows signing and macOS remain pending.
+
 The [automated recovery](bench/production/recovery/RESULTS.md) raised cumulative verification from 34/40 to 37/40 (92.5%) on the known cohort. Three fresh repairs passed all gates. Assisted edits are excluded. Keep human approval, Windows signing and macOS pending.
 
 See [verification results](PLAN.md) and the [worktree pilot](bench/m19/RESULTS.md). Use the JavaScript plugin with supervised acceptance and serial execution. Main is protected and the unsigned Windows build passed. Trusted signing still requires SignPath credentials, an approved publisher and separate review. macOS was excluded from this pass.
