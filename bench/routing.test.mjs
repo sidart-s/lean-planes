@@ -183,3 +183,14 @@ test('missing evidence, malformed checks, exceptions and duplicate paths stop sa
   assert.equal(runTicket(md,{policy:'adaptive'},sim([],{host:{call(){throw Error('private message')}}}).host).reason,'usage')
   assert.deepEqual(preflight(md.replace('src/cart.ts','src/cart.ts, src/cart.ts')).plan.steps,['human'])
 })
+test('failed, unmetered or over-budget reviewer cannot record approval',()=>{
+  for(const reviewer of [{ok:false},{usage:null},{usage:{input:500,output:1,usd:0.1}}]){
+    const {host}=sim([pass],{reviewer})
+    const result=execute(ticket,{...config,policy:'fixed'},host)
+    assert.equal(result.status,'handoff')
+    assert.equal(result.calls.at(-1).role,'reviewer')
+    assert.equal(result.calls.at(-1).approved,false)
+  }
+  const {host}=sim([pass])
+  assert.equal(execute(ticket,{...config,policy:'fixed'},host).calls.at(-1).approved,true)
+})

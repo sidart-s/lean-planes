@@ -2,6 +2,7 @@
 import {spawnSync} from 'node:child_process'
 import {choose} from '../../scripts/automatic.mjs'
 import {compare} from './release.mjs'
+import {adjudicate} from '../../scripts/approval.mjs'
 import {candidates,redS1,redS2} from '../m6/fixture.mjs'
 import {mkdirSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -50,8 +51,10 @@ for(const [i,[id,task,expected,inputs,outputs]] of (fixture?repairs:tasks).entri
   for(const policy of i%2?['auto','fixed']:['fixed','auto']){
     const ticket={scope:'small',risk:'low',files:[fixture?'src/budget.mjs':'src/math.js']}
     const start=Date.now(),calls=[]
-    let answer,hint,approved=true
-    for(const role of choose(ticket,{},[],policy).steps){
+    let answer,hint,verdict,passed=false
+    const plan=choose(ticket,{},[],policy)
+    for(const role of plan.steps){
+      if(role==='reviewer'&&!passed)break
       if(spend+0.75>18) throw Error('budget')
       const model={explorer:'haiku',writer:'sonnet',reviewer:'opus'}[role]
       if(!model) throw Error('human required')
@@ -72,14 +75,18 @@ for(const [i,[id,task,expected,inputs,outputs]] of (fixture?repairs:tasks).entri
       calls.push(call)
       const text=data.result.trim()
       if(role==='explorer') hint=text
-      if(role==='writer') answer=text
-      if(role==='reviewer') approved=text==='APPROVE'
+      if(role==='writer'){
+        answer=text
+        // Never execute an unrecognized replacement.
+        const patched=fixture&&inputs.split('\n').map((line,j)=>
+          line===reference.split('\n')[j]?line:'  '+answer).join('\n')
+        passed=answer===expected&&(fixture?patched===reference&&check(patched):inputs.every((n,j)=>
+          (i===1?Math[expected](0,n):Math[expected](i===0?n/8:n))===outputs[j]))
+      }
+      if(role==='reviewer') verdict=text
     }
-    // Require byte-for-byte equality before executing the patched fixture.
-    const patched=fixture&&inputs.split('\n').map((line,j)=>
-      line===reference.split('\n')[j]?line:'  '+answer).join('\n')
-    const verified=approved&&answer===expected&&(fixture?patched===reference&&check(patched):inputs.every((n,j)=>
-      (i===1?Math[expected](0,n):Math[expected](i===0?n/8:n))===outputs[j]))
+    const {approved,verified}=adjudicate({required:plan.steps.includes('reviewer'),verdict,
+      passed,correct:Number(answer===expected),expected:1})
     const sum=k=>calls.reduce((s,c)=>s+c[k],0)
     const row={id,experiment:fixture?'fixture-repair':'method-repair',verified,approved,exact:answer===expected,firstPass:verified,critical:false,retries:0,
       elapsedMs:Date.now()-start,usd:sum('usd'),input:sum('input')+sum('write')+sum('read'),output:sum('output')}

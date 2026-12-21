@@ -1,5 +1,7 @@
 # Current handoff · 2026-12-21 · v0.6.0
 
+The [40-task development validation](bench/production/RESULTS.md) verified 29/40 repairs. Both earlier incorrect endorsements were blocked on replay. Retain human approval. The validation branch contains these changes. The released v0.6.0 tag remains unchanged.
+
 See [verification results](PLAN.md) and the [worktree pilot](bench/m19/RESULTS.md). Use the JavaScript plugin with supervised acceptance and serial execution. Main is protected and the unsigned Windows build passed. Trusted signing still requires SignPath credentials, an approved publisher and separate review. macOS was excluded from this pass.
 
 ## Earlier handoff · 2026-12-19 · local v0.5.0

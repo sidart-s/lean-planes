@@ -1,0 +1,991 @@
+[
+  {
+    "id": "c629214",
+    "revision": "c629214760c78c0a2235e896d335cccfb3a64466",
+    "base": "08dca284ba5446a026afdc34067b658f9da989eb",
+    "title": "Fix numeric_range equality and hashing above sys.maxsize",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "numeric_range"
+    ],
+    "suites": [
+      "tests.test_more.NumericRangeTests"
+    ],
+    "count": 25,
+    "symptoms": [
+      "test_eq_above_maxsize",
+      "test_hash_above_maxsize"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e7988a22d707340f59eb4cc01a4a534994fdcfb8420c01f768b42fd5e9caeccc",
+      "more_itertools/more.py": "6b1a199256e5cf49795bb2c451215422b4f69a28f166230544d8c97862f8f48b",
+      "more_itertools/recipes.py": "468ab191bbb5fd62e8603d741e6983acdfa9d697d0ff9252b0c56ffdd24ca9bc",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "7ed775cb9dd3e2cfdd82d83b025026d82ff6268d667e3866ab9bc6655e5b7307"
+    }
+  },
+  {
+    "id": "fbd5513",
+    "revision": "fbd55137fe47b44f55190c3714c75f1b21bf834d",
+    "base": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+    "title": "fix: validate the chunk size in chunked_even",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "chunked_even"
+    ],
+    "suites": [
+      "tests.test_more.ChunkedEvenTests"
+    ],
+    "count": 10,
+    "symptoms": [
+      "test_negative_chunk_size",
+      "test_zero_chunk_size"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e7988a22d707340f59eb4cc01a4a534994fdcfb8420c01f768b42fd5e9caeccc",
+      "more_itertools/more.py": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e",
+      "more_itertools/recipes.py": "468ab191bbb5fd62e8603d741e6983acdfa9d697d0ff9252b0c56ffdd24ca9bc",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "1cf4564c6d26e1133f2e5c8a4b050fe2e498318c03d66a317cc89e5a48fcb27b"
+    }
+  },
+  {
+    "id": "af341af",
+    "revision": "af341af7fd98bd77246930eed7260ee64f83201e",
+    "base": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+    "title": "Fix replace() leaking a padding value for an empty iterable",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "replace"
+    ],
+    "suites": [
+      "tests.test_more.ReplaceTests"
+    ],
+    "count": 10,
+    "symptoms": [
+      "test_empty_iterable_window_size",
+      "test_empty_iterable_window_size_match"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e7988a22d707340f59eb4cc01a4a534994fdcfb8420c01f768b42fd5e9caeccc",
+      "more_itertools/more.py": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e",
+      "more_itertools/recipes.py": "468ab191bbb5fd62e8603d741e6983acdfa9d697d0ff9252b0c56ffdd24ca9bc",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "aa5ad600ff04ba78b59ee241024a7a26b54f6c816e1ad48d70b92755cfcd6a08"
+    }
+  },
+  {
+    "id": "e6ce1b0",
+    "revision": "e6ce1b0f65a57c459fc5004ad84158447b65b0ac",
+    "base": "b21ec4ee8e139ebe297e2221980a694bebb69523",
+    "title": "Fix peekable slice with negative step and omitted stop unnecessarily caching entire iterable",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "peekable"
+    ],
+    "suites": [
+      "tests.test_more.PeekableTests"
+    ],
+    "count": 21,
+    "symptoms": [
+      "test_slicing_negative_step_omitted_stop"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e",
+      "more_itertools/recipes.py": "98bf2a0f8ca454a4674c99e50cb883c3d602032b2fa21b3f3a7e56f4950285e0",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "e1d9c5d26b19a6a323f197dc37571704b075182f47cb16db09e9361c41b3bf3e"
+    }
+  },
+  {
+    "id": "71e070b",
+    "revision": "71e070b35d8c136484e91189719c2a4eccd36fc3",
+    "base": "81c21a8db1c922260cd673841257fb9b112c1318",
+    "title": "fix: honour a falsey key in all_unique",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "all_unique"
+    ],
+    "suites": [
+      "tests.test_more.AllUniqueTests"
+    ],
+    "count": 6,
+    "symptoms": [
+      "test_falsey_key_is_honoured"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e",
+      "more_itertools/recipes.py": "ea9ac19767d3949d72bd0fc24f51aff33f24a693201b5d8e595a0d58ef8f4b1c",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "27d73da82ec2078bd9d38c1a6d3d2fe9f864d51e6584b0a9feb41ea20906dcea"
+    }
+  },
+  {
+    "id": "67fcf64",
+    "revision": "67fcf640477c78605580f5ee703a54c73c1e7a8a",
+    "base": "1ea82a711c69f590054987b5cb194157f8ce8ac4",
+    "title": "fix: honour a falsey validator in bucket (#1308)",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "bucket"
+    ],
+    "suites": [
+      "tests.test_more.BucketTests"
+    ],
+    "count": 10,
+    "symptoms": [
+      "test_falsey_validator_is_honoured"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "bc51d6f1c05613084fb566a8310771ab946864f0bb4815d26d4c6bb8d44bf9ff",
+      "more_itertools/recipes.py": "ea9ac19767d3949d72bd0fc24f51aff33f24a693201b5d8e595a0d58ef8f4b1c",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "c7c87a4a99c16059ce3e6400ce86ef2a3c6c5d84dcfba0e04783136a84f2ed03"
+    }
+  },
+  {
+    "id": "f89d7a3",
+    "revision": "f89d7a3331ba6b5421273e556c0a738e3dd1dd35",
+    "base": "790bb0bb2c03e7a07282e5f16f4b1fde35b8fcf5",
+    "title": "Issue 1304: make ichunked match chunked for n=0 and negative n",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "ichunked"
+    ],
+    "suites": [
+      "tests.test_more.IchunkedTests"
+    ],
+    "count": 8,
+    "symptoms": [
+      "test_negative",
+      "test_zero_nonempty"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "a05c57c1a0e206e0fb13aa9b205eba86e1af2e1282a3b23bad8ce85afac71098",
+      "more_itertools/recipes.py": "ea9ac19767d3949d72bd0fc24f51aff33f24a693201b5d8e595a0d58ef8f4b1c",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "0cd2fcebc8b1d801bebeb8bea4a77ef105f5afc4c6cc16ac29fcad24ce0136cf"
+    }
+  },
+  {
+    "id": "2b8d5cd",
+    "revision": "2b8d5cddce4ea01f88a973551cd50479cf5fa45f",
+    "base": "b2f3aff7633057d234ec9186c18a53f4df306d08",
+    "title": "Issue 1284: don't let a bucket lookup invent a key",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "bucket"
+    ],
+    "suites": [
+      "tests.test_more.BucketTests"
+    ],
+    "count": 9,
+    "symptoms": [
+      "test_getitem_miss_does_not_add_key",
+      "test_in_does_not_add_key",
+      "test_in_does_not_add_key_with_validator",
+      "test_keys_are_only_those_seen"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "eb85b341dd8cc4607c236018c3d06239f9e9a2e035cc4c1018ce55918aa23734",
+      "more_itertools/recipes.py": "e73ba8f1d785f6e3c3b5222bf5ec499977c53555b85970f625cf986d5f4be4db",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "1ae3cccff1122ff6e857ef713b0d91e59ad92e0bc92d9abaa9f4dc35677a5663"
+    }
+  },
+  {
+    "id": "def2dab",
+    "revision": "def2dabea858b6ecb84ee0c52e6e07929f2c409c",
+    "base": "9ed3dbb0ae527230cd156d91d0af305478558fba",
+    "title": "Fix one()/only() dropping a falsy user-supplied exception",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "one",
+      "only"
+    ],
+    "suites": [
+      "tests.test_more.OneTests",
+      "tests.test_more.OnlyTests"
+    ],
+    "count": 12,
+    "symptoms": [
+      "test_falsy_custom_exception",
+      "test_too_long_does_not_evaluate_repr"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "660aa64c4c42429b8b6f6f042f6abfdbfdbbadd47195535d8c9b384f6d40f301",
+      "more_itertools/recipes.py": "e73ba8f1d785f6e3c3b5222bf5ec499977c53555b85970f625cf986d5f4be4db",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "6d4611b71709693c734a8f375b92ad9a17e42aec2d5e0782fe71dc9506f83694"
+    }
+  },
+  {
+    "id": "e426d25",
+    "revision": "e426d256b90bcef9aa4509ea345fca68ff21ae0c",
+    "base": "9ed3dbb0ae527230cd156d91d0af305478558fba",
+    "title": "Reuse input iterators in zip_broadcast",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "zip_broadcast"
+    ],
+    "suites": [
+      "tests.test_more.ZipBroadcastTests"
+    ],
+    "count": 3,
+    "symptoms": [
+      "test_single_use_iterable"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "660aa64c4c42429b8b6f6f042f6abfdbfdbbadd47195535d8c9b384f6d40f301",
+      "more_itertools/recipes.py": "e73ba8f1d785f6e3c3b5222bf5ec499977c53555b85970f625cf986d5f4be4db",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "f7bf2208068d43dfc5b31c5cd2e33cf560c2d341202350cd45280c1aa845ae2a"
+    }
+  },
+  {
+    "id": "752799b",
+    "revision": "752799b5c88e0823f1bd93e073edab0a6a7e5648",
+    "base": "9ed3dbb0ae527230cd156d91d0af305478558fba",
+    "title": "Preserve numeric_range values during reverse iteration",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "numeric_range"
+    ],
+    "suites": [
+      "tests.test_more.NumericRangeTests"
+    ],
+    "count": 23,
+    "symptoms": [
+      "test_reversed_datetime_limits",
+      "test_reversed_preserves_float_values"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "660aa64c4c42429b8b6f6f042f6abfdbfdbbadd47195535d8c9b384f6d40f301",
+      "more_itertools/recipes.py": "e73ba8f1d785f6e3c3b5222bf5ec499977c53555b85970f625cf986d5f4be4db",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "99a530bdc50aef75ad471a73e8d389a30adfe2d16ecd87687ec58dde2ce0f811"
+    }
+  },
+  {
+    "id": "6b1907d",
+    "revision": "6b1907de293a655fb77881bf81948f95fd15bd7c",
+    "base": "ca711220a6657a22655f6fa497524d006a735c5f",
+    "title": "fix: seekable.peek/bool no longer drop items when maxlen is 0",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "seekable"
+    ],
+    "suites": [
+      "tests.test_more.SeekableTest"
+    ],
+    "count": 16,
+    "symptoms": [
+      "test_maxlen_zero_bool_does_not_drop_items",
+      "test_maxlen_zero_peek_does_not_drop_items"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "b2aab5df2633cef2df950aacb0e26da9ab0b3d4ea1da9d7079362afa7cd383de",
+      "more_itertools/recipes.py": "e73ba8f1d785f6e3c3b5222bf5ec499977c53555b85970f625cf986d5f4be4db",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "09f764992437c413581f59626c3f2f6ae4a064e2cd3dff585d7dce013042e598"
+    }
+  },
+  {
+    "id": "ce676d2",
+    "revision": "ce676d24136e6efa932df8a4f3bf4801b89e1dd0",
+    "base": "d92f081a089714e0aa92434c797fdd1a06da1290",
+    "title": "Do not yield an empty list for an empty iterable when maxsplit is 0",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "split_before",
+      "split_after",
+      "split_when"
+    ],
+    "suites": [
+      "tests.test_more.SplitAtTests",
+      "tests.test_more.SplitBeforeTest",
+      "tests.test_more.SplitAfterTest",
+      "tests.test_more.SplitWhenTests"
+    ],
+    "count": 25,
+    "symptoms": [
+      "test_empty_collection",
+      "test_empty_iterable"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "4b5308649fc92836d99ace5c3c7ba6f14611d6d3df9af31df1f9894742bc320d",
+      "more_itertools/recipes.py": "2ea5bb0671811ac8d1a419b05a8086354d334e46a2f9779d24e728ffcba67fc9",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "f0298f705b18aa940cec51936c52408633fcca34967fab90aeb83425e0727602"
+    }
+  },
+  {
+    "id": "7847d43",
+    "revision": "7847d4324a581da8d0919734a8e50b2a6573b780",
+    "base": "bc8be1013ac90fe3c1df8aae646b02605d578818",
+    "title": "Don't mask TypeError raised while iterating in value_chain",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "value_chain"
+    ],
+    "suites": [
+      "tests.test_more.ValueChainTests"
+    ],
+    "count": 7,
+    "symptoms": [
+      "test_type_error_while_iterating"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "5c28cfa80aa7f79a5a7108039340e590bfccb4ff4cf62d325edcef73b42ac2e3",
+      "more_itertools/recipes.py": "2ea5bb0671811ac8d1a419b05a8086354d334e46a2f9779d24e728ffcba67fc9",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "14368fe915fb259a12118916075e534d0f1201e9d5add2c32057986cdd44d90f"
+    }
+  },
+  {
+    "id": "0e6acdf",
+    "revision": "0e6acdf9b60765ecf9634d6f5c132ac1bebc616b",
+    "base": "516f0a80fb7c2c8562dbb5e318fc2a3d44f4171f",
+    "title": "Raise a clear ValueError for negative n in chunked()",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "chunked"
+    ],
+    "suites": [
+      "tests.test_more.ChunkedTests"
+    ],
+    "count": 7,
+    "symptoms": [
+      "test_negative"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "827609e371810d962a4284ee25269d204f50e2b3d35f4c8133207bc45a7d83df",
+      "more_itertools/recipes.py": "758a5be1d80902b919e7f0c1425bddff1d1646619878a3a2e4994deb039917f8",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "9f6f983edc05270656495964cab5031305a418008877f38e5ea7b9ca76a6b138"
+    }
+  },
+  {
+    "id": "958990e",
+    "revision": "958990e22c4ab6daf434d89cf2b86d7a4a7a9e3c",
+    "base": "ed86a1528aa015f219f8d3385ea2ebd3f63a5212",
+    "title": "Raise for negative slice sizes in sliced()",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "sliced"
+    ],
+    "suites": [
+      "tests.test_more.SlicedTests"
+    ],
+    "count": 6,
+    "symptoms": [
+      "test_negative"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "9c4160868f8f83a7b69a503b4b5f76c2a145a016ec2ad40f40c04e490265fdc6",
+      "more_itertools/recipes.py": "14ad344fa83f524aa5ec4b5a5d4e694f22c0c0e261c77974ffa982ba6ddadfd5",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "93b52a0827e7149f45927868867b1eb3a9c5d9fd5cdae372327066a4d37b91ae"
+    }
+  },
+  {
+    "id": "f51a53b",
+    "revision": "f51a53bfd2fe9504063a33ef5f4a73e30d82d0e2",
+    "base": "5d946b3590bfe92f1465c1b9b9830dd434745c84",
+    "title": "fix: handle empty interleave_evenly input",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "interleave_evenly"
+    ],
+    "suites": [
+      "tests.test_more.InterleaveEvenlyTests"
+    ],
+    "count": 11,
+    "symptoms": [
+      "test_no_iterables"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "95e9af91c2d706004b7a1189607e708badf702018a1386ebfc1811131ec28d18",
+      "more_itertools/recipes.py": "e32043683f5f718de35ee4c27293f2c32f9ca6666437fe5659e68258490efb54",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "104cfa27f49775dddb99475c6c2f472b99240179cc1a5e15f81397e815b265e0"
+    }
+  },
+  {
+    "id": "edb3346",
+    "revision": "edb3346f835ca917efbfda5e2d6664ab952da369",
+    "base": "247e15b3a489d5805375c95dfa79486c9bd0eb1b",
+    "title": "Fix empty ranges in numeric_range.__reversed__",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "numeric_range"
+    ],
+    "suites": [
+      "tests.test_more.NumericRangeTests"
+    ],
+    "count": 19,
+    "symptoms": [
+      "test_empty_reversed"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "eeff04c91d301040b38262d7090133b042795dd44d5ecdcfd4d8269abcac0306",
+      "more_itertools/more.py": "d4f4133e2c5b904ca0fa4f4a45063c50a5b5e2260f8e10670397afab4ca34cd7",
+      "more_itertools/recipes.py": "6aff1f84b0a70b96c102e3b92a70539255f1489765fc54140b1c1478f95b4828",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "05b32af369bd258e41a4e7f08ddfedc8e7b5b745542dc8728f4c1d0bca911cb4"
+    }
+  },
+  {
+    "id": "71b46b0",
+    "revision": "71b46b06fb48abcd2f7a26d74c148a650d340386",
+    "base": "e4d2a4a2a97246a73856754b2c4866d7f41d4875",
+    "title": "Issue #1057: Raise exception for invalid size in windowed()",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "windowed"
+    ],
+    "suites": [
+      "tests.test_more.WindowedTests"
+    ],
+    "count": 7,
+    "symptoms": [
+      "test_invalid_n"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e45ec4ff3a6819c1015bf4ffdd613459862df23fa0268748ba205c389c6b3aff",
+      "more_itertools/more.py": "ca1de0ff0944d77095af0b32507cdc7cb0d8df26a9815f85d32b951de8573e68",
+      "more_itertools/recipes.py": "f22355d0fe7a28840fc4d3f3469185b23b08c364de54eb67726b91635a25e6e0",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "e5997d685783fa4769554faf0f48209616237751d1705d84b7086d0813af504c"
+    }
+  },
+  {
+    "id": "be5793a",
+    "revision": "be5793a55f58ee29521d8cbc9f14019f5833454e",
+    "base": "fdbd43c569feb4388302ddee0551d18edd39fadc",
+    "title": "Two fixes for repeat with iterator arguments",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "gray_product",
+      "partial_product"
+    ],
+    "suites": [
+      "tests.test_more.GrayProductTests",
+      "tests.test_more.PartialProductTests"
+    ],
+    "count": 13,
+    "symptoms": [
+      "test_repeat_with_iterators"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e45ec4ff3a6819c1015bf4ffdd613459862df23fa0268748ba205c389c6b3aff",
+      "more_itertools/more.py": "fded7e38a84ca8af4cee162f9709a2865e388757eb876b70e96f99b47e4a6547",
+      "more_itertools/recipes.py": "559c5c0dd85565c3d71d2fea6b31cb290d83773ac6e3dd6315c8c43334f9ccec",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "f17401c24c5809b8520815ff3f833de3b6258583751a51330a92feb4088d4978"
+    }
+  },
+  {
+    "id": "06f3181",
+    "revision": "06f31819121eb0620d3165fda73a44cbf71b140d",
+    "base": "def2d821c0a15ede86578660e7dc48e44bad9579",
+    "title": "Simplify nth_combination_with_replacement. Fix incorrect exception.",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "nth_combination_with_replacement"
+    ],
+    "suites": [
+      "tests.test_more.NthCombinationWithReplacementTests"
+    ],
+    "count": 4,
+    "symptoms": [
+      "test_basic",
+      "test_invalid_index"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e45ec4ff3a6819c1015bf4ffdd613459862df23fa0268748ba205c389c6b3aff",
+      "more_itertools/more.py": "cec778530860ea16aeebd0512f50c4a85d03876254f91537c50154f5037aca03",
+      "more_itertools/recipes.py": "559c5c0dd85565c3d71d2fea6b31cb290d83773ac6e3dd6315c8c43334f9ccec",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "5b378095f2ddee68287d77cea8504e31c127d67ff54c16fa752bf4a397a39ee4"
+    }
+  },
+  {
+    "id": "073d234",
+    "revision": "073d23421b60e05a99872e7b174902f4aa151f31",
+    "base": "b110a77364ec0ed5bb06194b591f97a54591dbc9",
+    "title": "Fix support for iterators using \"repeat\"",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "nth_product",
+      "product_index"
+    ],
+    "suites": [
+      "tests.test_more.NthProductTests",
+      "tests.test_more.ProductIndexTests"
+    ],
+    "count": 14,
+    "symptoms": [
+      "test_repeat"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e45ec4ff3a6819c1015bf4ffdd613459862df23fa0268748ba205c389c6b3aff",
+      "more_itertools/more.py": "a5bbe17a73596c0176d27b2974d783099aaaf9624606d72358ca27dfa4e2d80b",
+      "more_itertools/recipes.py": "1e8bda732ea129a51f3c1db49e09bb8387188435a6be25ccd3f5cc0b4bc7a585",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "1f696e3cf97355610c0de531707e5cbd674fe2443e57029ae49226b8d258c150"
+    }
+  },
+  {
+    "id": "5e6ae76",
+    "revision": "5e6ae76a61861156cee4adf37d324488ed55522f",
+    "base": "867798d4cec55164b8cb184911b30e65097b40b8",
+    "title": "Add repeat keyword argument to partial_product()",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "partial_product"
+    ],
+    "suites": [
+      "tests.test_more.PartialProductTests"
+    ],
+    "count": 7,
+    "symptoms": [
+      "test_repeat"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e45ec4ff3a6819c1015bf4ffdd613459862df23fa0268748ba205c389c6b3aff",
+      "more_itertools/more.py": "4123af6aeeec56d12322d361d01c0cc77c5c50d859aa68a40a5e2bbe625166be",
+      "more_itertools/recipes.py": "c3a68e41a2c5099a9dfc3fd77707ba30993f2acf7b48a69b20961dd369a813b6",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "75caf6b775caebbbda261257a24c9fb67eb10855ca40c4c1c0b91a9d0806d60e"
+    }
+  },
+  {
+    "id": "867798d",
+    "revision": "867798d4cec55164b8cb184911b30e65097b40b8",
+    "base": "b0106bae267a9b257ee1cb9241df706b68a81a0e",
+    "title": "Add repeat keyword argument to gray_product",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "gray_product"
+    ],
+    "suites": [
+      "tests.test_more.GrayProductTests"
+    ],
+    "count": 4,
+    "symptoms": [
+      "test_repeat"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e45ec4ff3a6819c1015bf4ffdd613459862df23fa0268748ba205c389c6b3aff",
+      "more_itertools/more.py": "67a815e5bd5e327ab2e6b30905ea538d763de63088c68a245adc3d425e3d24eb",
+      "more_itertools/recipes.py": "c3a68e41a2c5099a9dfc3fd77707ba30993f2acf7b48a69b20961dd369a813b6",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "9d81399a87329c9d18ce030901d7aedee2af987e76f7e5d1599520ce4e69e71d"
+    }
+  },
+  {
+    "id": "b0106ba",
+    "revision": "b0106bae267a9b257ee1cb9241df706b68a81a0e",
+    "base": "37ae0d6dd5e9bcc6f36979c94738d667d64d8968",
+    "title": "Add repeat keyword argument to product_index",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "product_index"
+    ],
+    "suites": [
+      "tests.test_more.ProductIndexTests"
+    ],
+    "count": 9,
+    "symptoms": [
+      "test_repeat"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e45ec4ff3a6819c1015bf4ffdd613459862df23fa0268748ba205c389c6b3aff",
+      "more_itertools/more.py": "2ff442e941873f2b75b2071a4b7cb5af1a2ba8c20c917a4e9e46cbde92e5ff81",
+      "more_itertools/recipes.py": "c3a68e41a2c5099a9dfc3fd77707ba30993f2acf7b48a69b20961dd369a813b6",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "dbcdac8a4b2c4a58d14b440e8ca955108f77852f2968757443cc5a6f7ba3f1d8"
+    }
+  },
+  {
+    "id": "37ae0d6",
+    "revision": "37ae0d6dd5e9bcc6f36979c94738d667d64d8968",
+    "base": "ca8c40333a5066183b6f9fc3d210f9d7497d9718",
+    "title": "Add repeat keyword argument to nth_product",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "nth_product"
+    ],
+    "suites": [
+      "tests.test_more.NthProductTests"
+    ],
+    "count": 5,
+    "symptoms": [
+      "test_repeat"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e45ec4ff3a6819c1015bf4ffdd613459862df23fa0268748ba205c389c6b3aff",
+      "more_itertools/more.py": "5bed4804036fb2841517fdaa351f484c7d2c3b7775aebb15a33a55034c8898c9",
+      "more_itertools/recipes.py": "c3a68e41a2c5099a9dfc3fd77707ba30993f2acf7b48a69b20961dd369a813b6",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "b127dcbcace1178745fba45e2d937e9305f0a23a959fb12d88852dee5d836222"
+    }
+  },
+  {
+    "id": "cca3294",
+    "revision": "cca32949f12d473fd823e37a5530c30d2faa1332",
+    "base": "c834d6e4a0c4280b7b7750cb0de8dd8acb3d4c2c",
+    "title": "fix last() when __reversed__ is None",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "last"
+    ],
+    "suites": [
+      "tests.test_more.LastTests"
+    ],
+    "count": 4,
+    "symptoms": [
+      "test_reversed_is_none"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "50b88caebee2a5fa159b59419d9c0d456f84df3f71ba00cea0e876e9b6bb2d6f",
+      "more_itertools/more.py": "c6da15f4ffb8f82ec6edc919e6de5a16cfcb55bd98eb7ea27584988a3b44e885",
+      "more_itertools/recipes.py": "4c787300026ee6fc1cfb4ffe85aca0f1a75e6f6d9a258eb63a4b1ac362bc11a1",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "8b2ef9188c69b4b0dbbb2db2c0780d96b7c3bdcf16cf1bc4d7ebfaf633f0da7a"
+    }
+  },
+  {
+    "id": "ae37eb3",
+    "revision": "ae37eb38a1d3958d764ff3ec43107116dfe29135",
+    "base": "f36c88fe03688fa442154ef14f429bcfa4c38525",
+    "title": "Add more sample() tests and fix bug in strict option with counts",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "_sample_counted"
+    ],
+    "suites": [
+      "tests.test_more.SampleTests"
+    ],
+    "count": 11,
+    "symptoms": [
+      "test_error_cases"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "c56f9e6e47884d145c67fb027e61608be7cacccfd42cdb7deb54ed707e64b018",
+      "more_itertools/more.py": "056441adaf7ebb171c725595577e554203f7df60dcd1fcbe14601bc2bb3ae9b6",
+      "more_itertools/recipes.py": "f9b1b9b55588e80fcb7c96ba9d3b24be9d171dc22e4d2aebb6a0f31242610c20",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "b5f1e5e5177a1e9cfd2b6d799292671159ff402d7cb2374eb8d820112453449b"
+    }
+  },
+  {
+    "id": "e733192",
+    "revision": "e733192454b73bbea8645e4dcbee95b13eba714c",
+    "base": "b2b3bf6ddc5cb652201545ba191d07400c4e89cf",
+    "title": "Issue 916: lt only for is_sorted (#917)",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "is_sorted"
+    ],
+    "suites": [
+      "tests.test_more.IsSortedTests"
+    ],
+    "count": 1,
+    "symptoms": [
+      "test_basic"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "c56f9e6e47884d145c67fb027e61608be7cacccfd42cdb7deb54ed707e64b018",
+      "more_itertools/more.py": "e65e36f8a8475ec6ed96b6550eb4d7b4e94fd1a1aa82b22a057b4fdb9d4c764d",
+      "more_itertools/recipes.py": "972b3b5e665a86b4634e7791b95c3a30cb3fe6fa262cfbd7aef3d8204e4b9d23",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "a7bbbc3be1dd77ce4974d49b29dd6576463c986aae83ebbf4a2e655e6e790a1c"
+    }
+  },
+  {
+    "id": "fb95291",
+    "revision": "fb95291e8f9ac590a88b99252eba5488ef984b4c",
+    "base": "9df92dae3887383f053cf548ca21a89850699c9a",
+    "title": "Issue 869: Add a steps argument to circular_shifts",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "circular_shifts"
+    ],
+    "suites": [
+      "tests.test_more.CircularShiftsTests"
+    ],
+    "count": 5,
+    "symptoms": [
+      "test_steps_negative",
+      "test_steps_positive"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "76d01b1a34c39a7fe08625396177e1c83cb4a610255d576de649590397d46be4",
+      "more_itertools/more.py": "7409c1bbdf49668b14ccb14eaad7d70ab89af02dbc64df784b8a20d1e03893b9",
+      "more_itertools/recipes.py": "f7d600951f87d47b27ea2aa5319dad29bea8e5adfe35c54079ee9a1494719678",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "d7f76f74e35c9cf22f9c2acbb13f9d93319eb6efce1123b51179ca36699b39f3"
+    }
+  },
+  {
+    "id": "080fb13",
+    "revision": "080fb1397fc06cb6e0f84a769ef5adec8d47c869",
+    "base": "76755bc0dcd95fad098404cfc24627485a3df230",
+    "title": "Issue 862: change relative_seek() behaviour",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "seekable"
+    ],
+    "suites": [
+      "tests.test_more.SeekableTest"
+    ],
+    "count": 12,
+    "symptoms": [
+      "test_relative_seek"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "76d01b1a34c39a7fe08625396177e1c83cb4a610255d576de649590397d46be4",
+      "more_itertools/more.py": "d0b2f2f2b94b4baa49bf8e8d7edadcb4d307931cf2e09c0d58c86f0e5ef8b723",
+      "more_itertools/recipes.py": "f7d600951f87d47b27ea2aa5319dad29bea8e5adfe35c54079ee9a1494719678",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "b6501c91da7d6fd93ce8582cffacb8d47e7f201a9817ec7fac1beb3378a06aa0"
+    }
+  },
+  {
+    "id": "ab72fc8",
+    "revision": "ab72fc8a4e120678525c3e2b67203c6cea462204",
+    "base": "c8baa10e66de18662114b71edcfa32f5dfdd2881",
+    "title": "Fix unique_in_window to match described behavior",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "unique_in_window"
+    ],
+    "suites": [
+      "tests.test_more.UniqueInWindowTests"
+    ],
+    "count": 3,
+    "symptoms": [
+      "test_basic"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "993cd7b161831e2556e71f331f3711bb58a650cceb12d2675217ec37e741ad5e",
+      "more_itertools/more.py": "5e9701847facd63912c0551074bc2441ff88290a20906bc9fb21189b924791fa",
+      "more_itertools/recipes.py": "222106da88ec53405b8a6d5643a2dcb834f5c091af7f1e4b2a449a4be9e75baf",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "2c1027dd3537e918c51e6fe0074c83972c3e5b2df6ecf3061b0190419e56775d"
+    }
+  },
+  {
+    "id": "cd0a3a8",
+    "revision": "cd0a3a87d231033db06a3c222fe893025e398a86",
+    "base": "7c1b6482a00cb9c1f76061c12be192ed5043e5ea",
+    "title": "Issue #707: fix ``iterate()`` to enable ``func`` to raise StopIteration",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "iterate"
+    ],
+    "suites": [
+      "tests.test_more.IterateTests"
+    ],
+    "count": 3,
+    "symptoms": [
+      "test_func_controls_iteration_stop"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "993cd7b161831e2556e71f331f3711bb58a650cceb12d2675217ec37e741ad5e",
+      "more_itertools/more.py": "5cf6ea1b7e4dd750e1649d56a4baed849e8ef8a9f40fd33f4c4acdf431cf7025",
+      "more_itertools/recipes.py": "0cefbdf5ded415e70fbf55ad54ababa3740cf186f3cf83c3c970e1fbf4aece67",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "4c233e510dfc04dd9387b478d4451e65fdc8c3f2e0c06f9b3c2513a400a96bcf"
+    }
+  },
+  {
+    "id": "9245cd0",
+    "revision": "9245cd04c043d0d646497934df72549943d5f868",
+    "base": "6793bd3e4ed15318746ed2511733f12a9932eb64",
+    "title": "Fix issue 658 for split_after",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "split_after"
+    ],
+    "suites": [
+      "tests.test_more.SplitAfterTest"
+    ],
+    "count": 4,
+    "symptoms": [
+      "test_max_split"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "e4f350329cb8d34b39181de3716c338ded110b0f24d1bbd4f56fc2e3d5747ddd",
+      "more_itertools/more.py": "1669ad913fa3ebda882e4c4410b939651a192bc4add5583f7ce196d2c4c577b8",
+      "more_itertools/recipes.py": "a2b23a42f4a2936571184c034aa35fa99085c6d580f361356740532dd744beb7",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "010a62832d1abc8245e5766294699b6f42ef778edfb5279e2bda68716b57a167"
+    }
+  },
+  {
+    "id": "cfea57a",
+    "revision": "cfea57a30c1c66022975f877d703f80c1e7a0d14",
+    "base": "a89d4143883f81ff0d7299057ffae855aa303e78",
+    "title": "Add `strict` parameter to `is_sorted` for strict ordering check",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "is_sorted"
+    ],
+    "suites": [
+      "tests.test_more.IsSortedTests"
+    ],
+    "count": 1,
+    "symptoms": [
+      "test_basic"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "a96e9f4b302f81d81c72f8ba6a71b2c5326f77df21cd77ddb8072a27421dd17d",
+      "more_itertools/more.py": "720ee190fb505d2e24b18cc67e309c27640e0f02dfdf42e7b8f31ab34de1f9e1",
+      "more_itertools/recipes.py": "5bfa79d212ccb948c12615c5ae2012315cce09de19ab8d75bc5b03a6eca663b8",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "31990770d4447f97ef473b90dc887351f6f19be035257c8c793dbfbd78c84839"
+    }
+  },
+  {
+    "id": "8208096",
+    "revision": "82080967e4eaf89c448fc033cdb9fdc0ee9bdd2f",
+    "base": "cb8c8e1750b0a077bc62f8ad426cc5f1339942d8",
+    "title": "Handle empty in zip_broadcast",
+    "file": "more_itertools/more.py",
+    "targets": [
+      "zip_broadcast"
+    ],
+    "suites": [
+      "tests.test_more.ZipBroadcastTests"
+    ],
+    "count": 4,
+    "symptoms": [
+      "test_empty"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "0bbb177df1d35ccdcffa268b3cf7ea7e60e8c4e7e540c24b70cede77da778da9",
+      "more_itertools/more.py": "e9a4eaf746c87b56351c1074996c7b5d7e7b6ee264f44e3280c19f309ae36a0d",
+      "more_itertools/recipes.py": "524364aec672aa2c202c700d0539af3210af68d4af48d621c8ea73fc9739e436",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_more.py": "bc890b9e525474432ba0b8f519da8f8ae136c1661e74006932b0b15f90bde1ee"
+    }
+  },
+  {
+    "id": "1fd388b",
+    "revision": "1fd388bc237923e92574ae272cd8c71eab4b886c",
+    "base": "b656ecc0a64e328549a9858af1c4b609f9922b07",
+    "title": "Validate running window sizes through the index protocol",
+    "file": "more_itertools/recipes.py",
+    "targets": [
+      "running_mean",
+      "running_min",
+      "running_max",
+      "running_statistics"
+    ],
+    "suites": [
+      "tests.test_recipes.RunningWindowSizeTests"
+    ],
+    "count": 3,
+    "symptoms": [
+      "test_index_protocol",
+      "test_noninteger_window",
+      "test_nonpositive_index"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "64017077069d350f9b86abf7c7a61ddb3d7ad5c5f37b105ad5eb4fc11a5850e1",
+      "more_itertools/recipes.py": "e73ba8f1d785f6e3c3b5222bf5ec499977c53555b85970f625cf986d5f4be4db",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_recipes.py": "3bd29d44e99492ea8d720593fa0778b35edd933321de18dc6ebf8f24192a6dc4"
+    }
+  },
+  {
+    "id": "d64a7d6",
+    "revision": "d64a7d6971bfd31c5719d02f0001e58de85683d1",
+    "base": "5d946b3590bfe92f1465c1b9b9830dd434745c84",
+    "title": "Raise for negative tail sizes on sized iterables",
+    "file": "more_itertools/recipes.py",
+    "targets": [
+      "tail"
+    ],
+    "suites": [
+      "tests.test_recipes.TailTests"
+    ],
+    "count": 7,
+    "symptoms": [
+      "test_sized_negative"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "95e9af91c2d706004b7a1189607e708badf702018a1386ebfc1811131ec28d18",
+      "more_itertools/recipes.py": "e32043683f5f718de35ee4c27293f2c32f9ca6666437fe5659e68258490efb54",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_recipes.py": "a6214d2a13ae210b382a6ca068b5607c14f541541c99f624519d2b6d8a4ccf49"
+    }
+  },
+  {
+    "id": "43decdd",
+    "revision": "43decdd76072519fbf1392fb3d066ad26601c147",
+    "base": "c5538f9ff7f3fa92ac0fe378b5c70486494c040b",
+    "title": "Support negative start/stop in iter_index for general iterables",
+    "file": "more_itertools/recipes.py",
+    "targets": [
+      "iter_index"
+    ],
+    "suites": [
+      "tests.test_recipes.IterIndexTests"
+    ],
+    "count": 4,
+    "symptoms": [
+      "test_negative_start_and_stop"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "19cb2d318e8d45eb7d56136a55f1452c9469d21597571c31d752aa8232a2c07b",
+      "more_itertools/more.py": "bb21b555cd2d13f17036e01608d09d4984f23b202a46dd78e493978dfd71c4e0",
+      "more_itertools/recipes.py": "6aff1f84b0a70b96c102e3b92a70539255f1489765fc54140b1c1478f95b4828",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_recipes.py": "079858307c5a9604c12f2241249b69bc1f1a48d947aa13fa50d1e68dab343c77"
+    }
+  },
+  {
+    "id": "de81c47",
+    "revision": "de81c47f7f7eb642adf9d1dd4a68a6098733a5eb",
+    "base": "4c7e4e2c7dc058972c7b024e9fc22369017810c3",
+    "title": "Issue 821: key argument for all_equal",
+    "file": "more_itertools/recipes.py",
+    "targets": [
+      "all_equal"
+    ],
+    "suites": [
+      "tests.test_recipes.AllEqualTests"
+    ],
+    "count": 6,
+    "symptoms": [
+      "test_key"
+    ],
+    "hashes": {
+      "more_itertools/__init__.py": "568760172449be99c76c0320b1e61188feebf76f0514e01a92642b97a27cf28b",
+      "more_itertools/more.py": "2917bea6bc4b7d0ec2639496ba4e473b2a294e09d6b63875d71e3c6e2b743ca4",
+      "more_itertools/recipes.py": "0bf87aa49a93c9ccc4bf872b0eb25166ff51bcac979be4b2465f2734a104edd0",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_recipes.py": "8b626267763a7b40280b1d0fb33d6fb35d791eddfead7bc30222a5a32ff39d1f"
+    }
+  }
+]

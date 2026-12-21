@@ -1,5 +1,13 @@
 # Lean Planes | Implementation plan
 
+## 2026-12-21 | Development validation and approval correction
+
+The [40-task development run](bench/production/RESULTS.md) verified 29 distinct historical More Itertools repairs after issue tests, reviewer judgment, whole-module controls and test integrity checks. The 72.5% result remains below the proposed 90% threshold. This public, single-library replay cannot establish unattended production readiness.
+
+The fresh six-file replay blocked all three incorrect files before review, including both prior false endorsements. A correct file with a malformed verdict also stopped. Benchmark approval now requires verified evidence and an explicit reviewer vote. The execution loop records no approval when the reviewer fails, exceeds the budget or lacks a receipt. Human acceptance remains required. Windows signing and macOS are deferred.
+
+Windows regression ran 378 tests with 365 passes, 13 platform or opt-in skips and no failures. The plugin passed 30/30. After adding the fresh replay assertion and final integrity check, 30 focused Node tests and three Python tests passed. The platform skips were not rerun in this pass.
+
 ## 2026-12-21 | Post-release checks
 
 Keep serial execution and human acceptance. The [worktree pilot](bench/m19/RESULTS.md) verified three of six assignments in each arm. Two incorrect fixed-route answers received model approval. The independent checks rejected both. The new readiness evaluator only reports whether to request human review.

@@ -68,14 +68,18 @@ export function execute(ticket:Ticket, config:Config, host:Host) {
     const usage=r?.usage
     const valid=usage && dimensions.every(k=>Number.isFinite(usage[k]) && usage[k]>=0 &&
       (k==='usd'||Number.isSafeInteger(usage[k])))
-    calls.push({role,ok:r?.ok===true,usage:valid?{input:usage.input,output:usage.output,usd:usage.usd}:null,
-      approved:role==='reviewer'?r?.approved===true:undefined})
+    const receipt={role,ok:r?.ok===true,usage:valid?{input:usage.input,output:usage.output,usd:usage.usd}:null,
+      approved:role==='reviewer'?false:undefined}
+    calls.push(receipt)
     if (!usage || !valid) return 'usage'
     for(const k of dimensions) spent[k]+=usage[k]
     const stop=exhausted()
     if(stop) return stop
     if(r.ok!==true) return 'agent'
-    if(role==='reviewer' && r.approved!==true) return 'review'
+    if(role==='reviewer'){
+      if(r.approved!==true || checks.at(-1)?.passed!==true) return 'review'
+      receipt.approved=true
+    }
     if(role==='explorer') {
       if(!r.note || !/\S+\.\w+:\d+|\bNOT FOUND\b/.test(r.note)) return 'agent'
       exploration=r.note.slice(0,1000)
