@@ -22,8 +22,9 @@ export function counters(result) {
   const u=result?.usage
   if(!u || ![u.input_tokens,u.cache_creation_input_tokens,u.cache_read_input_tokens,u.output_tokens]
     .every(n=>Number.isSafeInteger(n)&&n>=0) || !Number.isFinite(result.total_cost_usd) || result.total_cost_usd<0) return null
-  return {input:u.input_tokens+u.cache_creation_input_tokens+u.cache_read_input_tokens,
-    output:u.output_tokens,usd:result.total_cost_usd}
+  const input=u.input_tokens+u.cache_creation_input_tokens+u.cache_read_input_tokens
+  if(!Number.isSafeInteger(input)) return null
+  return {input,output:u.output_tokens,usd:result.total_cost_usd}
 }
 
 function brief(role,{goal,hypothesis,exploration,evidence}) {

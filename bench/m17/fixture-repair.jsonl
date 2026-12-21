@@ -1,0 +1,25 @@
+{"id":"sum","policy":"fixed","role":"explorer","model":"haiku","usd":0.00047490000000000005,"input":2,"write":1873,"read":960,"output":181}
+{"id":"sum","policy":"fixed","role":"writer","model":"sonnet","usd":0.0083,"input":2,"write":1980,"read":960,"output":28}
+{"id":"sum","policy":"fixed","role":"reviewer","model":"opus","usd":0.015444,"input":2,"write":1888,"read":960,"output":7}
+{"policy":"fixed","id":"sum","experiment":"fixture-repair","verified":true,"approved":true,"exact":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":12745,"usd":0.0242189,"input":8627,"output":216}
+{"id":"sum","policy":"auto","role":"writer","model":"sonnet","usd":0.007852,"input":2,"write":1868,"read":960,"output":28}
+{"policy":"auto","id":"sum","experiment":"fixture-repair","verified":true,"approved":true,"exact":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":6676,"usd":0.007852,"input":2830,"output":28}
+{"id":"limit","policy":"auto","role":"writer","model":"sonnet","usd":0.008036,"input":2,"write":1869,"read":960,"output":46}
+{"policy":"auto","id":"limit","experiment":"fixture-repair","verified":true,"approved":true,"exact":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":4365,"usd":0.008036,"input":2831,"output":46}
+{"id":"limit","policy":"fixed","role":"explorer","model":"haiku","usd":0.0004956,"input":2,"write":1874,"read":960,"output":222}
+{"id":"limit","policy":"fixed","role":"writer","model":"sonnet","usd":0.008456,"input":2,"write":1974,"read":960,"output":46}
+{"id":"limit","policy":"fixed","role":"reviewer","model":"opus","usd":0.015604,"input":2,"write":1908,"read":960,"output":7}
+{"policy":"fixed","id":"limit","experiment":"fixture-repair","verified":true,"approved":true,"exact":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":12326,"usd":0.0245556,"input":8642,"output":275}
+{"id":"boundary","policy":"fixed","role":"explorer","model":"haiku","usd":0.00047670000000000004,"input":2,"write":1877,"read":960,"output":183}
+{"id":"boundary","policy":"fixed","role":"writer","model":"sonnet","usd":0.008042,"input":2,"write":1948,"read":960,"output":15}
+{"id":"boundary","policy":"fixed","role":"reviewer","model":"opus","usd":0.01538,"input":2,"write":1880,"read":960,"output":7}
+{"policy":"fixed","id":"boundary","experiment":"fixture-repair","verified":true,"approved":true,"exact":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":12404,"usd":0.023898700000000002,"input":8591,"output":205}
+{"id":"boundary","policy":"auto","role":"writer","model":"sonnet","usd":0.007738,"input":2,"write":1872,"read":960,"output":15}
+{"policy":"auto","id":"boundary","experiment":"fixture-repair","verified":true,"approved":true,"exact":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":4313,"usd":0.007738,"input":2834,"output":15}
+{"id":"refund","policy":"auto","role":"writer","model":"sonnet","usd":0.007872,"input":2,"write":1873,"read":960,"output":28}
+{"policy":"auto","id":"refund","experiment":"fixture-repair","verified":true,"approved":true,"exact":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":4167,"usd":0.007872,"input":2835,"output":28}
+{"id":"refund","policy":"fixed","role":"explorer","model":"haiku","usd":0.00047940000000000005,"input":2,"write":1878,"read":960,"output":188}
+{"id":"refund","policy":"fixed","role":"writer","model":"sonnet","usd":0.008236,"input":2,"write":1964,"read":960,"output":28}
+{"id":"refund","policy":"fixed","role":"reviewer","model":"opus","usd":0.015492,"input":2,"write":1894,"read":960,"output":7}
+{"policy":"fixed","id":"refund","experiment":"fixture-repair","verified":true,"approved":true,"exact":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":13192,"usd":0.0242074,"input":8622,"output":223}
+{"baseline":{"assigned":4,"complete":true,"passed":4,"firstPass":4,"input":34482,"output":919,"elapsedMs":50667,"usd":0.0968806,"perSuccess":0.02422015},"candidate":{"assigned":4,"complete":true,"passed":4,"firstPass":4,"input":11330,"output":117,"elapsedMs":19521,"usd":0.031498,"perSuccess":0.0078745},"matched":true,"losses":[],"decision":"eligible for review"}

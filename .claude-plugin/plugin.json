@@ -1,6 +1,6 @@
 {
   "name": "lean-planes",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Three-plane token budget: Sonnet writes, Opus reviews risky changes, Haiku explores read-only. Guards, context warning, evidence gate, usage log and phase report.",
   "license": "Apache-2.0",
   "keywords": [

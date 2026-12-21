@@ -1,4 +1,8 @@
-# Current handoff · 2026-12-19 · local v0.5.0
+# Current handoff · 2026-12-21 · v0.6.0
+
+See [verification results](PLAN.md) and the [live repair pilot](bench/m17/REPAIRS.md). Use the JavaScript plugin with supervised acceptance and serial execution. Windows trusted signing requires repository protection, SignPath configuration and an approved publisher. macOS was excluded from this pass.
+
+## Earlier handoff · 2026-12-19 · local v0.5.0
 
 Current M12 status is in [PLAN.md](PLAN.md#m12--cross-platform-distribution-and-mods). Windows GNU and Linux lifecycle tests passed. Visual Studio Build Tools and SDK installed. Application Control blocked the MSVC build scripts and the unsigned cross-built engine. macOS, trusted signing and publication remain open.
 

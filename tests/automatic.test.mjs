@@ -27,3 +27,9 @@ test('charge failed roles and flag missing receipts',()=>{
   assert.ok(Math.abs(result.usd-0.3)<1e-8)
   assert.equal(accounting([...calls,{usage:null}]),null)
 })
+test('reject unsafe receipt totals',()=>{
+  for(const key of ['input','output','usd']){
+    const usage={input:0,output:0,usd:0,[key]:key==='usd'?Number.MAX_VALUE:Number.MAX_SAFE_INTEGER}
+    assert.equal(accounting([{usage},{usage}]),null)
+  }
+})

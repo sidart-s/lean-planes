@@ -148,6 +148,7 @@ import { holdouts } from './holdouts.mjs'
 test('missing cost or missing cache coverage is never counted as free',()=>{
   const result={usage:{input_tokens:10,cache_read_input_tokens:30,cache_creation_input_tokens:20,output_tokens:9},total_cost_usd:0.03}
   assert.deepEqual(counters(result),{input:60,output:9,usd:0.03})
+  assert.equal(counters({...result,usage:{...result.usage,input_tokens:Number.MAX_SAFE_INTEGER}}),null)
   assert.equal(counters({...result,total_cost_usd:null}),null)
   assert.equal(counters({...result,usage:{...result.usage,cache_read_input_tokens:undefined}}),null)
 })

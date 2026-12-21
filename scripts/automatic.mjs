@@ -31,6 +31,7 @@ export function accounting(calls){
     const n=usage?.[k]
     if(!Number.isFinite(n)||n<0||(k!=='usd'&&!Number.isSafeInteger(n))) return null
     total[k]+=n
+    if(!Number.isFinite(total[k]) || (k!=='usd' && !Number.isSafeInteger(total[k]))) return null
   }
   return total
 }

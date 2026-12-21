@@ -28,3 +28,10 @@ test('aggregate improvement keeps individual losses visible',()=>{
   const trial=rows(.5).reverse().map((r,i)=>({...r,id:String(i)}))
   assert.deepEqual(compare(rows(),trial).losses,['0'])
 })
+test('reject overflow in either cohort',()=>{
+  for(const key of ['input','output','usd','elapsedMs']){
+    const bad=rows().map(r=>({...r,[key]:['input','output'].includes(key)?Number.MAX_SAFE_INTEGER:Number.MAX_VALUE}))
+    assert.equal(compare(bad,rows(.5)).matched,false)
+    assert.equal(compare(rows(),bad).matched,false)
+  }
+})

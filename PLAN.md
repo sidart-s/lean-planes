@@ -1,8 +1,17 @@
 # Lean Planes | Implementation plan
 
-**P3 Windows and Linux lifecycle verified. macOS, trusted signing and release remain open. Keep acceptance supervised and execution serial. Live delivery economics and unattended rollout remain unverified.**
+## 2026-12-21 | v0.6.0 source verification
 
-## Handoff for the next session
+Windows and Linux checks passed. Keep fixed serial execution and explicit human acceptance. macOS was excluded. No signed executable is included.
+
+- Reviewed the consolidated delta from origin/main ac801e1 through 9c8d3dd, focusing on approval authority, worker isolation, release workflows and cost accounting. This was a maintainer review. Added failing checks for unsafe cache-inclusive input counters, receipt totals and comparison totals. Reject overflow at each boundary. All 35 focused cases passed after fixes.
+- Windows Node 26.12.1 ran 372 tests across tests, bench and bench/codec. 359 passed and 13 were platform or opt-in skips. Claude plugin tests passed 30/30. Temporary-profile JavaScript install, test upgrade, rollback and uninstall preserved local settings.
+- Covered all 13 skips separately on Linux from the 9c8d3dd source snapshot. Seven restart checks, packaged engine, detached worktree and dashboard PTY passed in Docker. Docker blocked nested namespaces. The two worker probes and the width comparison passed twice as an unprivileged user in an offline Debian 6.1 QEMU guest. Serial and width-two times in ms were 23858 and 22882, then 31882 and 22454 in reverse order. Integrated trees and simulated usage matched. Two runs cannot establish a reliable speedup.
+- [Live comparison](bench/m17/REPAIRS.md) used 32 tool-free Claude Pro calls. The four one-line fixture repairs passed under both routes. A separate method-name exercise had one fixed-route failure. No general delivery savings claim.
+- M19 remains observation-only. Supervised controls cover seven scenarios. Rollback preserves pending review and journals. No production cohort establishes intervention or safe recovery rates. Automatic acceptance stays disabled.
+- GitHub main was unprotected and the signpath-production environment was absent. No local signing certificate was available. Follow [SignPath setup](signpath/README.md) with an approved identity before distributing signed binaries.
+
+## Earlier consolidation handoff
 
 - Resume on `codex/consolidated` from the current branch tip. It includes main at ac801e1, four M13–M18 verification commits through 8faa739, and the engine, dashboard, packaging and supervised rollout work. The older M9 worktree is preserved separately.
 - Read-only review found two defects. Commit 46f1ce7 validates citation ranges and observation counters. Commit 2cb7681 records the offline replay. All 11 regression cases passed after fixes. Across reruns 357 Node tests and 30 plugin tests passed, with 13 Node skips. See details below.

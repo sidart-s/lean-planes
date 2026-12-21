@@ -1,0 +1,25 @@
+{"id":"pages","policy":"fixed","role":"explorer","model":"haiku","usd":0.0006297,"input":2,"write":2600,"read":0,"output":219}
+{"id":"pages","policy":"fixed","role":"writer","model":"sonnet","usd":0.010882000000000001,"input":2,"write":2707,"read":0,"output":5}
+{"id":"pages","policy":"fixed","role":"reviewer","model":"opus","usd":0.020884,"input":2,"write":2592,"read":0,"output":7}
+{"policy":"fixed","id":"pages","experiment":"method-repair","verified":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":12654,"usd":0.0323957,"input":7905,"output":231}
+{"id":"pages","policy":"auto","role":"writer","model":"sonnet","usd":0.006646,"input":2,"write":1624,"read":960,"output":5}
+{"policy":"auto","id":"pages","experiment":"method-repair","verified":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":4112,"usd":0.006646,"input":2586,"output":5}
+{"id":"clamp","policy":"auto","role":"writer","model":"sonnet","usd":0.006614,"input":2,"write":1621,"read":960,"output":3}
+{"policy":"auto","id":"clamp","experiment":"method-repair","verified":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":4004,"usd":0.006614,"input":2583,"output":3}
+{"id":"clamp","policy":"fixed","role":"explorer","model":"haiku","usd":0.0005012,"input":2,"write":1637,"read":960,"output":328}
+{"id":"clamp","policy":"fixed","role":"writer","model":"sonnet","usd":0.0070739999999999996,"input":2,"write":1736,"read":960,"output":3}
+{"id":"clamp","policy":"fixed","role":"reviewer","model":"opus","usd":0.013356,"input":2,"write":1627,"read":960,"output":7}
+{"policy":"fixed","id":"clamp","experiment":"method-repair","verified":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":12428,"usd":0.0209312,"input":7886,"output":338}
+{"id":"debt","policy":"fixed","role":"explorer","model":"haiku","usd":0.00041410000000000004,"input":2,"write":1634,"read":960,"output":155}
+{"id":"debt","policy":"fixed","role":"writer","model":"sonnet","usd":0.006928,"input":2,"write":1697,"read":960,"output":4}
+{"id":"debt","policy":"fixed","role":"reviewer","model":"opus","usd":0.01334,"input":2,"write":1625,"read":960,"output":7}
+{"policy":"fixed","id":"debt","experiment":"method-repair","verified":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":28113,"usd":0.0206821,"input":7842,"output":166}
+{"id":"debt","policy":"auto","role":"writer","model":"sonnet","usd":0.006612000000000001,"input":2,"write":1618,"read":960,"output":4}
+{"policy":"auto","id":"debt","experiment":"method-repair","verified":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":4377,"usd":0.006612000000000001,"input":2580,"output":4}
+{"id":"whole","policy":"auto","role":"writer","model":"sonnet","usd":0.006626,"input":2,"write":1619,"read":960,"output":5}
+{"policy":"auto","id":"whole","experiment":"method-repair","verified":true,"firstPass":true,"critical":false,"retries":0,"elapsedMs":7455,"usd":0.006626,"input":2581,"output":5}
+{"id":"whole","policy":"fixed","role":"explorer","model":"haiku","usd":0.0004753,"input":2,"write":1635,"read":960,"output":277}
+{"id":"whole","policy":"fixed","role":"writer","model":"sonnet","usd":0.00716,"input":2,"write":1745,"read":960,"output":8}
+{"id":"whole","policy":"fixed","role":"reviewer","model":"opus","usd":0.0144,"input":2,"write":1630,"read":960,"output":58}
+{"policy":"fixed","id":"whole","experiment":"method-repair","verified":false,"firstPass":false,"critical":false,"retries":0,"elapsedMs":13498,"usd":0.0220353,"input":7896,"output":343}
+{"baseline":{"assigned":4,"complete":true,"passed":3,"firstPass":3,"input":31529,"output":1078,"elapsedMs":66693,"usd":0.0960443,"perSuccess":0.032014766666666666},"candidate":{"assigned":4,"complete":true,"passed":4,"firstPass":4,"input":10330,"output":17,"elapsedMs":19948,"usd":0.026498,"perSuccess":0.0066245},"matched":true,"losses":[],"decision":"eligible for review"}
