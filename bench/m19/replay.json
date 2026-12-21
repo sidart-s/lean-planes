@@ -1,0 +1,163 @@
+{
+  "node": "v26.12.1",
+  "platform": "win32",
+  "history": [
+    {
+      "revision": "e84dcf003d2f34f1d4bd938fdf50a8d2740c9aba",
+      "ms": 4930,
+      "cases": [
+        {
+          "name": "partial successes never count as passed tasks",
+          "pass": false
+        },
+        {
+          "name": "observable paths need both sides and open decisions need a default value",
+          "pass": false
+        },
+        {
+          "name": "ticket file names must agree with their ids and empty graphs fail",
+          "pass": false
+        },
+        {
+          "name": "relative fixture paths protect tracked edits",
+          "pass": false
+        },
+        {
+          "name": "missing reproducer on base cannot substitute for a red commit",
+          "pass": false
+        },
+        {
+          "name": "new red test files are checked for skips",
+          "pass": false
+        },
+        {
+          "name": "a differently named copy of the reproducer is not a suite",
+          "pass": false
+        },
+        {
+          "name": "held-out paths must be pinned exactly, including spaces and inherited names",
+          "pass": false
+        },
+        {
+          "name": "held-out file changes during execution invalidate the result",
+          "pass": false,
+          "error": "original runner rejected the pinned filename with spaces before execution"
+        }
+      ]
+    },
+    {
+      "revision": "6eb951c519c26fa11b66bac2517de88bf8391334",
+      "ms": 5268,
+      "cases": [
+        {
+          "name": "partial successes never count as passed tasks",
+          "pass": true
+        },
+        {
+          "name": "observable paths need both sides and open decisions need a default value",
+          "pass": true
+        },
+        {
+          "name": "ticket file names must agree with their ids and empty graphs fail",
+          "pass": true
+        },
+        {
+          "name": "relative fixture paths protect tracked edits",
+          "pass": true
+        },
+        {
+          "name": "missing reproducer on base cannot substitute for a red commit",
+          "pass": true
+        },
+        {
+          "name": "new red test files are checked for skips",
+          "pass": true
+        },
+        {
+          "name": "a differently named copy of the reproducer is not a suite",
+          "pass": true
+        },
+        {
+          "name": "held-out paths must be pinned exactly, including spaces and inherited names",
+          "pass": true
+        },
+        {
+          "name": "held-out file changes during execution invalidate the result",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "revision": "46f1ce741e487627e5433d735dbb980434b1d7cb",
+      "ms": 5185,
+      "cases": [
+        {
+          "name": "partial successes never count as passed tasks",
+          "pass": true
+        },
+        {
+          "name": "observable paths need both sides and open decisions need a default value",
+          "pass": true
+        },
+        {
+          "name": "ticket file names must agree with their ids and empty graphs fail",
+          "pass": true
+        },
+        {
+          "name": "relative fixture paths protect tracked edits",
+          "pass": true
+        },
+        {
+          "name": "missing reproducer on base cannot substitute for a red commit",
+          "pass": true
+        },
+        {
+          "name": "new red test files are checked for skips",
+          "pass": true
+        },
+        {
+          "name": "a differently named copy of the reproducer is not a suite",
+          "pass": true
+        },
+        {
+          "name": "held-out paths must be pinned exactly, including spaces and inherited names",
+          "pass": true
+        },
+        {
+          "name": "held-out file changes during execution invalidate the result",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "review": [
+    {
+      "revision": "124d98254cefc7984bd5f9c076b705afa4ad9a21",
+      "ms": 121,
+      "cases": [
+        {
+          "name": "citation ranges reject malformed read arguments",
+          "pass": false
+        },
+        {
+          "name": "fractional counters cannot qualify for observation",
+          "pass": false
+        }
+      ]
+    },
+    {
+      "revision": "46f1ce741e487627e5433d735dbb980434b1d7cb",
+      "ms": 123,
+      "cases": [
+        {
+          "name": "citation ranges reject malformed read arguments",
+          "pass": true
+        },
+        {
+          "name": "fractional counters cannot qualify for observation",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

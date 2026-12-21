@@ -1,5 +1,11 @@
 # Lean Planes | Implementation plan
 
+## 2026-12-21 | Post-release checks
+
+Keep serial execution and human acceptance. The [worktree pilot](bench/m19/RESULTS.md) verified three of six assignments in each arm. Two incorrect fixed-route answers received model approval. The independent checks rejected both. The new readiness evaluator only reports whether to request human review.
+
+GitHub now blocks force pushes and deletion on main. The [Windows x64 build](https://github.com/sidart-s/lean-planes/actions/runs/50703944008) passed MSVC compilation and native parity. The main-only signpath-production environment requires owner review with self-review disabled. Signing still requires an approved identity, the environment settings in [SignPath setup](signpath/README.md) and a second authorized participant. No signed executable has been released.
+
 ## 2026-12-21 | v0.6.0 source verification
 
 Windows and Linux checks passed. Keep fixed serial execution and explicit human acceptance. macOS was excluded. No signed executable is included.

@@ -1,0 +1,122 @@
+{
+  "checks": [
+    {
+      "id": "phase",
+      "parent": "bab8beb",
+      "reference": "ec119d5",
+      "seeded": false,
+      "before": "fail",
+      "after": "pass"
+    },
+    {
+      "id": "repos",
+      "parent": "bab8beb",
+      "reference": "ec119d5",
+      "seeded": false,
+      "before": "fail",
+      "after": "pass"
+    },
+    {
+      "id": "ambiguous",
+      "parent": "bab8beb",
+      "reference": "ec119d5",
+      "seeded": false,
+      "before": "fail",
+      "after": "pass"
+    },
+    {
+      "id": "retry",
+      "parent": "bab8beb",
+      "reference": "ec119d5",
+      "seeded": false,
+      "before": "fail",
+      "after": "pass"
+    },
+    {
+      "id": "merge",
+      "parent": "bab8beb",
+      "reference": "ec119d5",
+      "seeded": false,
+      "before": "fail",
+      "after": "pass"
+    },
+    {
+      "id": "cache",
+      "parent": "ec119d5",
+      "reference": "ccabff3",
+      "seeded": false,
+      "before": "fail",
+      "after": "pass"
+    },
+    {
+      "id": "unknown",
+      "parent": "ec119d5",
+      "reference": "ccabff3",
+      "seeded": false,
+      "before": "fail",
+      "after": "pass"
+    },
+    {
+      "id": "evidence",
+      "parent": "3f65d41",
+      "reference": "87d1a33",
+      "seeded": true,
+      "before": "fail",
+      "after": "pass"
+    },
+    {
+      "id": "dashboard",
+      "parent": "3f65d41",
+      "reference": "87d1a33",
+      "seeded": true,
+      "before": "fail",
+      "after": "pass"
+    },
+    {
+      "id": "swarm",
+      "parent": "3f65d41",
+      "reference": "87d1a33",
+      "seeded": true,
+      "before": "fail",
+      "after": "pass"
+    }
+  ],
+  "totals": [
+    {
+      "revision": "9c8d3dd3a079463a5f26dc085e612742b357c869",
+      "ms": 139,
+      "cases": [
+        {
+          "name": "missing cost or missing cache coverage is never counted as free",
+          "pass": false
+        },
+        {
+          "name": "reject unsafe receipt totals",
+          "pass": false
+        },
+        {
+          "name": "reject overflow in either cohort",
+          "pass": false
+        }
+      ]
+    },
+    {
+      "revision": "77939969bd591c214b259314e59ceea3d07ac94e",
+      "ms": 149,
+      "cases": [
+        {
+          "name": "missing cost or missing cache coverage is never counted as free",
+          "pass": true
+        },
+        {
+          "name": "reject unsafe receipt totals",
+          "pass": true
+        },
+        {
+          "name": "reject overflow in either cohort",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

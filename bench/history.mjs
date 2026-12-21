@@ -8,7 +8,7 @@ const root=join(import.meta.dirname,'..')
 const fixed='6eb951c519c26fa11b66bac2517de88bf8391334'
 const candidate='46f1ce741e487627e5433d735dbb980434b1d7cb'
 const git=(...args)=>execFileSync('git',args,{cwd:root})
-function replay(revisions,suites,flags,expected){
+export function replay(revisions,suites,flags,expected){
   const tests=suites.map(path=>git('show',revisions[1]+':'+path))
   const runs=[]
   for(const [i,revision] of revisions.entries()){
@@ -38,7 +38,9 @@ function replay(revisions,suites,flags,expected){
   }
   return runs
 }
-const history=replay([fixed+'^',fixed,candidate],['bench/m6-gaps.test.mjs'],[],9)
-const review=replay([candidate+'^',candidate],['bench/review.test.mjs','tests/acceptance.test.mjs'],
-  ['--test-name-pattern=^(citation ranges reject|fractional counters cannot)'],2)
-console.log(JSON.stringify({node:process.version,platform:process.platform,history,review},null,2))
+if(import.meta.main){
+  const history=replay([fixed+'^',fixed,candidate],['bench/m6-gaps.test.mjs'],[],9)
+  const review=replay([candidate+'^',candidate],['bench/review.test.mjs','tests/acceptance.test.mjs'],
+    ['--test-name-pattern=^(citation ranges reject|fractional counters cannot)'],2)
+  console.log(JSON.stringify({node:process.version,platform:process.platform,history,review},null,2))
+}
