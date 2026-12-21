@@ -1,5 +1,9 @@
 # Lean Planes | Implementation plan
 
+## Seven-repository holdout in progress
+
+The [checkpoint](bench/production/holdout40/RESULTS.md) records 14 verified repairs and 521 replay checks. Claude Pro reached its usage limit with 15 of 40 first-stage decisions complete. The final rate is unknown. Windows signing and macOS remain deferred.
+
 ## 2026-12-21 | Diagnostic improvements and rerun
 
 The [six-repository rerun](bench/production/fresh40/rerun/RESULTS.md) verified 36/40 automatically (90%) on the same cohort. Seven prior failures passed and one Markdown task regressed. All 36 approvals passed independent replay with 12,455 checks. The offline audit and five adapter and import tests passed. Keep human approval. Windows signing and macOS remain pending.

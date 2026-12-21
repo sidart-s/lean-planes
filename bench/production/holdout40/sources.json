@@ -1,0 +1,18 @@
+{
+  "mahmoud/boltons": "d31d821d56c8f7756af9c30a864077f2e5855321",
+  "marshmallow-code/marshmallow": "91094c2c2ce05ac4a1a3f8d4748843e6c928d3a4",
+  "pytoolz/toolz": "451af60dec590a6010e2babdbf391ea8f815122f",
+  "dgilland/pydash": "1d9fc7e480803cd7e57a130f1b591ebc3d6e45b9",
+  "dateutil/dateutil": "b06a4e661a5439e7214497413363c81686d8e1e0",
+  "tkrajina/gpxpy": "120b03988024816a789458383eb9e2fea3b4b3b1",
+  "jd/tenacity": "72a0d432ffbd14ef7f5d8d41798a3c296db53cfd",
+  "pytest-dev/pluggy": "1169f9560a5fb00a0c34e4faf655818b3077de05",
+  "cpburnz/python-pathspec": "2652cc449c08370a395764594b46a78d5b4ad139",
+  "tkem/cachetools": "e1d6511a04d61a819c61691965b5bbdc7511418c",
+  "theskumar/python-dotenv": "4fbc6ff07215367ece731006855e732d1405992c",
+  "jquast/wcwidth": "e7bee81ff11c35fd1bf03de8dbd048a24f7b7f63",
+  "SethMMorton/natsort": "e9a3a2a307580a1f2be8c57bba50fba45789ada0",
+  "hukkin/tomli": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+  "r1chardj0n3s/parse": "f2cddeb909f09fae7b9c5680339fee648a87b2ef",
+  "python-humanize/humanize": "064703fce8ba943a3d026d69e9720f1e963b5195"
+}

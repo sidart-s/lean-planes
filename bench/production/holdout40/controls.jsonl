@@ -1,0 +1,176 @@
+{"id": "73838fc27f", "base": {"tests": 96, "failed": ["tests/test_ioutils.py::TestSpooledStringIO::test_readline_zero_length"], "status": "fail"}, "reference": {"tests": 96, "failed": [], "status": "pass"}}
+{"id": "ec33a65aba", "base": {"tests": 49, "failed": ["tests/test_ttl.py::TTLCacheTest::test_ttl_timer_backwards"], "status": "fail"}, "reference": {"tests": 49, "failed": [], "status": "pass"}}
+{"id": "318888db38", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "020756edf2", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "ad0124d976", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "ab5c9db937", "base": {"tests": 72, "failed": ["tests/test_parse.py::test_invalid_timezone_hours[{:tt}-12:00 +24:00]", "tests/test_parse.py::test_invalid_timezone_hours[{:tt}-12:00 -2400]", "tests/test_parse.py::test_invalid_timezone_hours[{:ti}-2024-01-01T10:00+99:00]", "tests/test_parse.py::test_invalid_timezone_hours[{:te}-Mon, 01 Jan 2024 10:00:00 +4500]", "tests/test_parse.py::test_invalid_timezone_hours[{:tg}-01/01/2024 10:00 -30:00]"], "status": "invalid"}, "reference": {}}
+{"id": "1d9fc7e480", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "4fbc6ff072", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "0e50a887a9", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "7c3c45cf57", "base": {"tests": 135, "failed": [], "status": "pass"}, "reference": {}}
+{"id": "e1fdb94bc9", "base": {"tests": 8, "failed": ["tests/test_misc.py::TestMiscellaneous::test_key_recursion_limit"], "status": "fail"}, "reference": {"tests": 8, "failed": [], "status": "pass"}}
+{"id": "c290e10dc3", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "1c2db4664d", "base": {"tests": 13, "failed": ["tests/test_fileutils.py::test_rotate_file_full_rotation", "tests/test_fileutils.py::test_rotate_file_full_rotation_no_ext", "tests/test_fileutils.py::test_rotate_file_keep_one"], "status": "fail"}, "reference": {"tests": 13, "failed": [], "status": "pass"}}
+{"id": "fd503adb7d", "base": {"tests": 83, "failed": ["tests/test_cachedmethod.py::UnboundMethodTest::test_class_call_without_instance"], "status": "fail"}, "reference": {"tests": 83, "failed": [], "status": "pass"}}
+{"id": "8bf85bbcbf", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "434abf5f63", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "5a0fbb36ee", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "19cc9b58ed", "base": {"tests": 81, "failed": ["tests/test_bugs.py::test_d_type_space_sign_with_base_prefix"], "status": "fail"}, "reference": {"tests": 81, "failed": [], "status": "pass"}}
+{"id": "0f03f2e247", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "f215c0274d", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "5f187f117d", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "a2af454834", "base": {"tests": 135, "failed": [], "status": "pass"}, "reference": {}}
+{"id": "9eb2125ef4", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "6fd6039ed8", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "2ecf547be0", "base": {"tests": 1, "failed": ["tests/test_excutils.py::test_cause_str_outside_handler"], "status": "fail"}, "reference": {"tests": 1, "failed": [], "status": "pass"}}
+{"id": "77ae12cea3", "base": {}, "reference": {}}
+{"id": "392aef707c", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "b4bdecd474", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "441d1a7409", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "bc1999b1eb", "base": {"tests": 77, "failed": ["tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00Z-None]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00Z-0]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00Z-1]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00Z-2]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00Z-3]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00Z-4]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00Z-5]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00.501902+08:00-None]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00.501902+08:00-0]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00.501902+08:00-1]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00.501902+08:00-2]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00.501902+08:00-3]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00.501902+08:00-4]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00.501902+08:00-5]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00-05:30-None]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00-05:30-0]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00-05:30-1]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00-05:30-2]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00-05:30-3]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00-05:30-4]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00-05:30-5]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00+00:00-None]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00+00:00-0]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00+00:00-1]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00+00:00-2]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00+00:00-3]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00+00:00-4]", "tests/test_bugs.py::test_copying_datetime_results[{:ti}-2026-11-02T10:30:00+00:00-5]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30 +0800-None]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30 +0800-0]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30 +0800-1]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30 +0800-2]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30 +0800-3]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30 +0800-4]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30 +0800-5]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30:00.123456 -0530-None]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30:00.123456 -0530-0]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30:00.123456 -0530-1]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30:00.123456 -0530-2]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30:00.123456 -0530-3]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30:00.123456 -0530-4]", "tests/test_bugs.py::test_copying_datetime_results[{:tt}-10:30:00.123456 -0530-5]"], "status": "fail"}, "reference": {"tests": 77, "failed": [], "status": "pass"}}
+{"id": "9b582249a2", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "e0310e5bb3", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "1e5aec84f4", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "b3c5a9f921", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "12314bde5b", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "346fd33581", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "69a1214879", "base": {"tests": 6, "failed": ["tests/test_tbutils_parsed_exc.py::test_parsed_exc_multiline_source"], "status": "fail"}, "reference": {"tests": 6, "failed": [], "status": "pass"}}
+{"id": "5cf074fc11", "base": {"tests": 83, "failed": ["tests/test_cachedmethod.py::ClassMethodTest::test_outer_decorator"], "status": "fail"}, "reference": {"tests": 83, "failed": [], "status": "pass"}}
+{"id": "ca892b368a", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "5761beab39", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "def59286fc", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "0f6e9e5fd0", "base": {"tests": 13, "failed": ["tests/test_bugs.py::test_case_insensitive_month_names"], "status": "fail"}, "reference": {"tests": 13, "failed": [], "status": "pass"}}
+{"id": "1f6cfb31d7", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "3f0e3e0b46", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "9b6b791bf6", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "c650fb4520", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "2a2aa62f1b", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "b2d3c692d2", "base": {"tests": 94, "failed": [], "status": "pass"}, "reference": {}}
+{"id": "1e6c79503e", "base": {"tests": 17, "failed": ["tests/test_timeutils.py::test_isoparse_timezone_suffix", "tests/test_timeutils.py::test_dt_to_timestamp_naive_tzinfo", "tests/test_timeutils.py::test_parse_timedelta_rejects_garbage", "tests/test_timeutils.py::test_daterange_month_step_clamps_day"], "status": "fail"}, "reference": {"tests": 17, "failed": [], "status": "pass"}}
+{"id": "163d67d7b1", "base": {"tests": 68, "failed": ["tests/test_cached.py::PickleTest::test_copy_partial"], "status": "fail"}, "reference": {"tests": 68, "failed": [], "status": "pass"}}
+{"id": "ffdf407fdf", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "7dff08fcb7", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "16f430a5da", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "c38631edb6", "base": {"tests": 59, "failed": ["tests/test_parse.py::test_invalid_timezone_minutes[+01:60]", "tests/test_parse.py::test_invalid_timezone_minutes[-0199]", "tests/test_parse.py::test_invalid_timezone_minutes[+160]", "tests/test_parse.py::test_invalid_timezone_minutes[-1:99]"], "status": "invalid"}, "reference": {}}
+{"id": "c21750730b", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "bca6644d9a", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "a7c783059e", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "40fad186ba", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "4e245a4bbb", "base": {"tests": 6, "failed": ["tests/test_error.py::TestError::test_type_error"], "status": "fail"}, "reference": {"tests": 6, "failed": [], "status": "pass"}}
+{"id": "030b4b53a6", "base": {"tests": 3, "failed": ["tests/test_justify.py::test_center"], "status": "fail"}, "reference": {"tests": 3, "failed": [], "status": "pass"}}
+{"id": "59bd0fbc60", "base": {"tests": 16, "failed": ["tests/test_mathutils.py::test_bits_negative_len", "tests/test_mathutils.py::test_bits_rshift_past_width"], "status": "fail"}, "reference": {"tests": 16, "failed": [], "status": "pass"}}
+{"id": "56e0fd5c73", "base": {"tests": 82, "failed": ["tests/test_cachedmethod.py::NoneMethodTest::test_decorator"], "status": "fail"}, "reference": {"tests": 82, "failed": [], "status": "pass"}}
+{"id": "e46732ed23", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "fcb0f9abd6", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "e1eb6fb7bc", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "bcf2f66197", "base": {"tests": 55, "failed": ["tests/test_parse.py::test_datetimes"], "status": "invalid"}, "reference": {}}
+{"id": "3c7cfd84ab", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "da0c82054f", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "651ceb2b1c", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "29d398bd21", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "8b962e1349", "base": {"tests": 6, "failed": ["tests/test_misc.py::TestMiscellaneous::test_incorrect_load"], "status": "fail"}, "reference": {"tests": 6, "failed": [], "status": "pass"}}
+{"id": "9b5816796c", "base": {"tests": 152, "failed": ["tests/test_width.py::test_zwj_with_non_emoji_chars", "tests/test_width.py::test_vs16_after_control_chars"], "status": "fail"}, "reference": {"tests": 152, "failed": [], "status": "pass"}}
+{"id": "f387b64c4b", "base": {"tests": 33, "failed": ["tests/test_strutils.py::test_bytes2human", "tests/test_strutils.py::test_pluralize_z", "tests/test_strutils.py::test_multi_replace_compiled_flags", "tests/test_strutils.py::test_slugify_backslash", "tests/test_strutils.py::test_strip_ansi_non_utf8_bytes", "tests/test_strutils.py::test_html2text_trailing_ampersand", "tests/test_strutils.py::test_gunzip_bytes_multi_member"], "status": "fail"}, "reference": {"tests": 33, "failed": [], "status": "pass"}}
+{"id": "a14178f0cd", "base": {"tests": 30, "failed": ["tests/test_lfu.py::LFUCacheTest::test_lfu_copy_use_counts"], "status": "fail"}, "reference": {"tests": 30, "failed": ["tests/test_lfu.py::LFUCacheTest::test_lfu_copy_use_counts"], "status": "fail"}}
+{"id": "984526c024", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "902f99c415", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "7f08e4b8d7", "base": {"tests": 15, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "4e2b93a87f", "base": {"tests": 55, "failed": ["tests/test_parse.py::test_flexible_time_preserves_timezone[+0530]", "tests/test_parse.py::test_flexible_time_preserves_timezone[-0430]", "tests/test_parse.py::test_flexible_time_preserves_timezone[+00:00]", "tests/test_parse.py::test_flexible_time_preserves_timezone[+0000]"], "status": "invalid"}, "reference": {}}
+{"id": "168517cd60", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "9f3b8b50e4", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "f6516a740a", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "4ee186c109", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "486c156d96", "base": {"tests": 4, "failed": ["tests/test_misc.py::test_own_pyproject"], "status": "fail"}, "reference": {"tests": 4, "failed": ["tests/test_misc.py::test_own_pyproject"], "status": "fail"}}
+{"id": "e604f5a3e1", "base": {"tests": 12, "failed": ["tests/test_jsonutils.py::test_reverse_iter_lines", "tests/test_jsonutils.py::test_jsonl_iterator", "tests/test_jsonutils.py::test_jsonl_iterator_rel_seek_negative", "tests/test_jsonutils.py::test_reverse_iter_lines_leading_empty_lines", "tests/test_jsonutils.py::test_reverse_iter_lines_stringio", "tests/test_jsonutils.py::test_jsonl_iterator_text_cur_byte_pos"], "status": "fail"}, "reference": {"tests": 12, "failed": ["tests/test_jsonutils.py::test_reverse_iter_lines", "tests/test_jsonutils.py::test_jsonl_iterator", "tests/test_jsonutils.py::test_jsonl_iterator_rel_seek_negative"], "status": "fail"}}
+{"id": "8a85ef71f2", "base": {"tests": 56, "failed": ["tests/test_cached.py::CustomCacheTest::test_decorator_info"], "status": "fail"}, "reference": {"tests": 56, "failed": [], "status": "pass"}}
+{"id": "b48b37b187", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "ec2178c26b", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "6982bad8c2", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "382c9f3696", "base": {"tests": 52, "failed": ["tests/test_parse.py::test_flexible_dates_inferred_year_leap_day", "tests/test_parse.py::test_flexible_dates_inferred_year_day_of_year"], "status": "invalid"}, "reference": {}}
+{"id": "2814a4891b", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "8411987b93", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "1196090e7c", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "1106b9a168", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "31c85a1846", "base": {"tests": 3, "failed": ["tests/test_error.py::test_invalid_char_quotes"], "status": "fail"}, "reference": {"tests": 3, "failed": [], "status": "pass"}}
+{"id": "3fe7b949a2", "base": {"tests": 13, "failed": ["tests/test_listutils.py::test_barrel_list_list_compat_matches_list", "tests/test_listutils.py::test_barrel_list_del_stepped_slice_matches_list"], "status": "fail"}, "reference": {"tests": 13, "failed": [], "status": "pass"}}
+{"id": "e96310286e", "base": {"tests": 29, "failed": ["tests/test_lfu.py::LFUCacheTest::test_lfu_tie", "tests/test_lfu.py::LFUCacheTest::test_lfu_tie_insert_only"], "status": "fail"}, "reference": {"tests": 29, "failed": [], "status": "pass"}}
+{"id": "08cf2c3026", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "f07eadc87d", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "ba6803d571", "base": {"tests": 12, "failed": ["tests/test_bugs.py::test_microsecond_precision_issue162"], "status": "fail"}, "reference": {"tests": 12, "failed": [], "status": "pass"}}
+{"id": "d9db978ca9", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "9acba4af31", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "53506ef59c", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "3233040287", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "775e4ac947", "base": {"tests": 4, "failed": ["tests/test_misc.py::test_own_pyproject"], "status": "fail"}, "reference": {"tests": 4, "failed": ["tests/test_misc.py::test_own_pyproject"], "status": "fail"}}
+{"id": "4e5faa3d7e", "base": {"tests": 88, "failed": ["tests/test_ioutils.py::TestSpooledBytesIO::test_buffer_write_rollover_uses_byte_count", "tests/test_ioutils.py::TestSpooledBytesIO::test_buffered_writer_flush", "tests/test_ioutils.py::TestSpooledBytesIO::test_write_returns_byte_count", "tests/test_ioutils.py::TestSpooledStringIO::test_negative_destination_rejected_without_moving", "tests/test_ioutils.py::TestSpooledStringIO::test_relative_backwards_seek_uses_character_position", "tests/test_ioutils.py::TestSpooledStringIO::test_write_returns_character_count"], "status": "fail"}, "reference": {"tests": 88, "failed": [], "status": "pass"}}
+{"id": "2155487f31", "base": {"tests": 75, "failed": [], "status": "pass"}, "reference": {}}
+{"id": "823ad6096e", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "c1e727e16b", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "7e23b4aa77", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "137bc3dc0b", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "ab94ae71b8", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "124e3a67c7", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "948211d852", "base": {"tests": 4, "failed": ["tests/test_misc.py::test_own_pyproject"], "status": "fail"}, "reference": {"tests": 4, "failed": ["tests/test_misc.py::test_own_pyproject"], "status": "fail"}}
+{"id": "5150802911", "base": {"tests": 5, "failed": ["tests/test_jsonutils.py::test_reverse_iter_lines", "tests/test_jsonutils.py::test_jsonl_iterator", "tests/test_jsonutils.py::test_jsonl_iterator_rel_seek_negative", "tests/test_jsonutils.py::test_jsonl_explicit_end_seek"], "status": "fail"}, "reference": {"tests": 5, "failed": ["tests/test_jsonutils.py::test_reverse_iter_lines", "tests/test_jsonutils.py::test_jsonl_iterator", "tests/test_jsonutils.py::test_jsonl_iterator_rel_seek_negative"], "status": "fail"}}
+{"id": "38c135da40", "base": {"tests": 6, "failed": [], "status": "pass"}, "reference": {}}
+{"id": "7574e0cc37", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "024b5d09e9", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "4bd2bcf620", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "1ecb57dd7d", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "ba5829dd26", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "a02b51a20f", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "5ab9ec926d", "base": {"tests": 2, "failed": ["tests/test_misc.py::test_parse_float"], "status": "fail"}, "reference": {"tests": 2, "failed": [], "status": "pass"}}
+{"id": "efff866a3b", "base": {"tests": 14, "failed": ["tests/test_mathutils.py::test_empty_bits_conversions"], "status": "fail"}, "reference": {"tests": 14, "failed": [], "status": "pass"}}
+{"id": "b34643f371", "base": {"tests": 60, "failed": ["tests/test_cachedmethod.py::UnboundMethodTest::test_class_call_keyword_receiver"], "status": "fail"}, "reference": {"tests": 60, "failed": [], "status": "pass"}}
+{"id": "c2c410c152", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "65374df0c3", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "2e00f9b2ff", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "490b116e65", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "9e6cf5557c", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "42b70f9079", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "27be26fa4d", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "5eb6cc0455", "base": {"tests": 12, "failed": ["tests/test_mathutils.py::test_bits"], "status": "fail"}, "reference": {"tests": 12, "failed": [], "status": "pass"}}
+{"id": "36d4e87f3f", "base": {"tests": 59, "failed": ["tests/test_cachedmethod.py::CacheMethodTest::test_cond_pending_keyword"], "status": "fail"}, "reference": {"tests": 59, "failed": [], "status": "pass"}}
+{"id": "0a06a3d4a1", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "070dde08ba", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "f8fbb41e41", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "a53d652f06", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "818a04a561", "base": {"tests": 4, "failed": [], "status": "pass"}, "reference": {}}
+{"id": "213446e8f5", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "8789df2cc3", "base": {"tests": 11, "failed": ["tests/test_timeutils.py::test_relative_time_defaults_to_matching_timezone"], "status": "fail"}, "reference": {"tests": 11, "failed": [], "status": "pass"}}
+{"id": "7cfc812172", "base": {"tests": 32, "failed": ["tests/test_ttl.py::TTLCacheTest::test_ttl_expiration_overflow"], "status": "fail"}, "reference": {"tests": 32, "failed": [], "status": "pass"}}
+{"id": "a47a89ea91", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "19ca8dce2d", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "bb266b64f6", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "914c68ef0e", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "c557ba0c36", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "1b2b4efa5b", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "f5f5cd867e", "base": {"tests": 51, "failed": ["tests/test_iterutils.py::test_guiderator_size_bounds"], "status": "fail"}, "reference": {"tests": 51, "failed": [], "status": "pass"}}
+{"id": "ec0b97b8a4", "base": {"tests": 52, "failed": ["tests/test_cachedmethod.py::InheritanceTest::test_super_decorated_override", "tests/test_cachedmethod.py::InheritanceTest::test_super_multilevel_override", "tests/test_cachedmethod.py::InheritanceTest::test_super_undecorated_override"], "status": "fail"}, "reference": {"tests": 52, "failed": [], "status": "pass"}}
+{"id": "b172d67eac", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "2bf3ae6ac6", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "3b060ebe27", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "ee15221e7c", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "71320dafb7", "base": {"tests": 57, "failed": ["tests/test_04_gitignore_spec.py::GitIgnoreSpecPatternTest::test_15_issue_93_c_2_invalid"], "status": "fail"}, "reference": {"tests": 57, "failed": [], "status": "pass"}}
+{"id": "0bdf1d9e5f", "base": {"tests": 2, "failed": ["tests/test_utils.py::test_find_ordinal"], "status": "fail"}, "reference": {"tests": 2, "failed": [], "status": "pass"}}
+{"id": "970051b664", "base": {"tests": 11, "failed": ["tests/test_namedutils.py::test_empty_field_name_raises_value_error[namedtuple]", "tests/test_namedutils.py::test_empty_field_name_raises_value_error[namedlist]", "tests/test_namedutils.py::test_empty_type_name_raises_value_error[namedtuple]", "tests/test_namedutils.py::test_empty_type_name_raises_value_error[namedlist]"], "status": "fail"}, "reference": {"tests": 11, "failed": [], "status": "pass"}}
+{"id": "aa73a19299", "base": {"tests": 49, "failed": ["tests/test_cachedmethod.py::UnboundMethodTest::test_base_class_call", "tests/test_cachedmethod.py::UnboundMethodTest::test_class_call"], "status": "fail"}, "reference": {"tests": 49, "failed": [], "status": "pass"}}
+{"id": "717518400d", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "a45329dfde", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "8a9b5eec5d", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "157282ce24", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "3bf33b4409", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "9decba3e57", "base": {"tests": 4, "failed": ["tests/test_ecoutils.py::test_scrub_does_not_resolve_the_host", "tests/test_ecoutils.py::test_scrub_does_not_read_the_cwd"], "status": "fail"}, "reference": {"tests": 4, "failed": [], "status": "pass"}}
+{"id": "bcf9e8176e", "base": {"tests": 29, "failed": ["tests/test_rr.py::RRCacheTest::test_rr_popitem_empty_custom_choice"], "status": "fail"}, "reference": {"tests": 29, "failed": [], "status": "pass"}}
+{"id": "ba532d9ae4", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "2b84b56e9a", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "71126f5f73", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "45848bb780", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "a662bbb487", "base": {"tests": 94, "failed": ["tests/test_tenacity.py::TestWaitConditions::test_wait_random_exponential", "tests/test_tenacity.py::TestRetryTyping::test_retry_type_annotations"], "status": "fail"}, "reference": {"tests": 94, "failed": ["tests/test_tenacity.py::TestRetryTyping::test_retry_type_annotations"], "status": "fail"}}
+{"id": "d45cc414e3", "base": {"tests": 126, "failed": ["tests/test_urlutils.py::test_parse_qsl_encoding"], "status": "fail"}, "reference": {"tests": 126, "failed": [], "status": "pass"}}
+{"id": "9b7fe6ca65", "base": {"tests": 41, "failed": ["tests/test_cached.py::NoneWrapperTest::test_decorator", "tests/test_cached.py::NoneWrapperTest::test_decorator_attributes", "tests/test_cached.py::NoneWrapperTest::test_decorator_clear", "tests/test_cached.py::NoneWrapperTest::test_decorator_info"], "status": "fail"}, "reference": {"tests": 41, "failed": [], "status": "pass"}}
+{"id": "906a38cb95", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "76bc28ae74", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "6c044b3410", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "134ed435c9", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}
+{"id": "78c8d4bc85", "base": {"tests": 0, "failed": [], "status": "invalid"}, "reference": {}}

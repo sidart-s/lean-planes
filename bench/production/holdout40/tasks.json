@@ -1,0 +1,1563 @@
+[
+  {
+    "id": "73838fc27f",
+    "repo": "boltons",
+    "revision": "73838fc27f1ee99f84fce7ab5ad52fb07cc4524c",
+    "base": "8a49b74eb9854f781f64d3a5d55f82482fe49685",
+    "title": "ioutils: return '' from SpooledStringIO.readline(0) (#607)",
+    "file": "boltons/ioutils.py",
+    "targets": [
+      "SpooledStringIO"
+    ],
+    "suites": [
+      "tests/test_ioutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "ba0f4ee941c9a000b66251d4a39263a8ed009c2a3e0b77b8665c8aeff7ebe730",
+      "boltons/cacheutils.py": "21724c8e4536f90831d0e6fb876319d72ffdc5a3f54f94709d45c94b24c37e80",
+      "boltons/debugutils.py": "06ea49b3d15c88c29565d7f695a750ac49306ca5eb5a920fda8edbc62d943ead",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "68d9a7a55dd50b577d470d0df4f537e57f056da6e4749014d408c153bc8b1e7f",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "338812bcae52534d9f477f57d2aabbb902968875455cde2af0afc5512827b1a8",
+      "boltons/fileutils.py": "4d06b1aef83af8178da79d44b358ce9fbeddb0a7cf4f413a46169281cb18796f",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "c950203489b989be96dbe762aedea579f9269d8525521a93052dafdb3637b572",
+      "boltons/gcutils.py": "54676a5eb6d5b685bfda870d0e82c619c531428005361a713d3129d3f7f72935",
+      "boltons/ioutils.py": "66f7c387eab5514c92ecb41fc93c15ac94fef91d3e8dcdee01ee55263886eecf",
+      "boltons/iterutils.py": "8f62bb690159f7d88eb3bbf38caa15df7d0495b4022ba175fc716629c1495241",
+      "boltons/jsonutils.py": "b5916907775951cd6e4f96faf1d945c892f8a7540920e0b9abdc198842c20ddc",
+      "boltons/listutils.py": "5330c20a1cf4a0e960e39c70a18f6c77266550c308e561ac9b6a38c477e818a1",
+      "boltons/mathutils.py": "f832235006d1a1fac34ff0d83f0f9819d00a3086cfb4df6169212b4d8d31d4fe",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "73c3b51e22e08cbb88ede14d89e31df377a7329e8961d8b1ca06d672a2931294",
+      "boltons/pathutils.py": "3d1ae1d04766115ead50597bb32503e3930d969fd2872be88466c7a9627d4af0",
+      "boltons/queueutils.py": "ce2c3741d8034dd80253ecb13805ad93b74a548d5d006876f7d730facdbad09f",
+      "boltons/setutils.py": "4ef544f50e9e64858a9b4bf24fc72a8824f502f973eb1cea8467b3610b3eb4f4",
+      "boltons/socketutils.py": "f4b6acaf3f2ec5ed6bcfcfc7ac35aa5505afceffa279af932bb02154ec9e07b1",
+      "boltons/statsutils.py": "374e390e77eadbe15c1fecba3883e2e1e94cda5d50f1cdc1acd47ae3a553cc64",
+      "boltons/strutils.py": "0ec4e98a5fa6368199915d0f488b129e4e5cb8d330b6663d76a79992beb15dd3",
+      "boltons/tableutils.py": "8be8ad817e22b731ad22acbf0b43d58f7be73b6f8e9595678e3f6c5eb2104252",
+      "boltons/tbutils.py": "68bc5bdfb0a1fd85aac58c36a73ac59e8e33953edd41a56deaddb50d0193c4f5",
+      "boltons/timeutils.py": "0dbfcce519a4b46f3872e1ce2e0ad8e7cee12755341f996ede06cc973f079963",
+      "boltons/typeutils.py": "622ff62ccb8228f81dbb4139d0248accf233f3f65fd820868fedcbd66d3e0c51",
+      "boltons/urlutils.py": "34aa7c7750051e3c537890bb107ec5e24d347b2c27444a3070c0e362454ebd02",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_ioutils.py": "2295913c833c8f6d54dc3cb101fcb684737237dca36f024fcf9c2f4f0429ad8e"
+    },
+    "referenceHash": "cea0b0fdaa00e1711bd7a2d9782422b3f6e61679ddda04bdbd5bbd339371ce5b",
+    "count": 96,
+    "symptoms": [
+      "test_readline_zero_length"
+    ]
+  },
+  {
+    "id": "ec33a65aba",
+    "repo": "cachetools",
+    "revision": "ec33a65abac52f1e04a3946274b3ccbfcd819f0b",
+    "base": "f281fbf9b3d403586327ef559dba546b114bda2d",
+    "title": "Fix #489: Do not let TTLCache items expire before items set earlier.",
+    "file": "cachetools/__init__.py",
+    "targets": [
+      "TTLCache"
+    ],
+    "suites": [
+      "tests/test_ttl.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "2601ab4887748836dd8d999f62e11cbcde4961fb3526d6cf9374b555554d49ea",
+      "cachetools/_cached.py": "bbdadf685e8a599ed765ebc362d592765a54c3790474bc893633f927a64582bf",
+      "cachetools/_cachedmethod.py": "4f118cf83577a72bdb2efd2f752dcd556e35f12c6cb053429c3a114f539334fe",
+      "cachetools/_decorator.py": "edc72b6dcde0a12dbe8459a86bf39d153eaef9dd00793398162f69129df54659",
+      "cachetools/_descriptor.py": "64e3db81b97b7b5f72267d4699658a65dd1d10ad9d3dca8af724ef6d913a2e55",
+      "cachetools/func.py": "e7aa66718794008f6dc72328ee05701f827b70692dd7780fd5b2e8364c477c12",
+      "cachetools/keys.py": "335731b45dcff3a4569e7a490818636266498933d414994d6f39253d52274e7b",
+      "tests/__init__.py": "3e64b794559b8e3bf9979aea71fa45023428b529776c2623dc444681c31fd5fb",
+      "tests/test_ttl.py": "82771dba3095ab33002f3364dc9ac04dc2ce4b485d833d8b920589ee287d5398"
+    },
+    "referenceHash": "063762d102266c41775f71eb4d26e1c5654890f10f52eb40d4fa4ae2b29e149e",
+    "count": 49,
+    "symptoms": [
+      "test_ttl_timer_backwards"
+    ]
+  },
+  {
+    "id": "e1fdb94bc9",
+    "repo": "tomli",
+    "revision": "e1fdb94bc998377f1c2545c7cd4f70ff2a3fb4e4",
+    "base": "c20c49113890c226ffb27a67befe20d14fcf0c73",
+    "title": "Limit number of parts of a key (#286)",
+    "file": "tomli/_parser.py",
+    "targets": [
+      "parse_key"
+    ],
+    "suites": [
+      "tests/test_misc.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "aa982afeeaf7680a506d90e6745be70e482f61921db7e76d3a0490e481f4fd7b",
+      "tests/test_misc.py": "de197036aa3652ce9a21d687324beab6908e96f9ca638324c82028fbabad48bf",
+      "tomli/__init__.py": "6a1b438c6240d8cff0595bc6a73c78609b56c6b581c7aa84f861f9f946281020",
+      "tomli/_parser.py": "b717804cb137cc7c99faeb215ed61fad9dcba08b3b273405d96d8a2f583024f8",
+      "tomli/_re.py": "a12359fe294523a72112e434d58452a14c9d050affa2417f9927474e4166bfdd",
+      "tomli/_types.py": "f864c6d9552a929c7032ace654ee05ef26ca75d21b027b801d77e65907138b74"
+    },
+    "referenceHash": "a412234c86bf710b361e0943276961f0e25fa6d7c36ba7a0e7eec87a3e018c7b",
+    "count": 8,
+    "symptoms": [
+      "test_key_recursion_limit"
+    ]
+  },
+  {
+    "id": "19cc9b58ed",
+    "repo": "parse",
+    "revision": "19cc9b58ed5114542792873394d1a771cfe291da",
+    "base": "c8ec45a494c2abccd71849e1848e126a83eb6105",
+    "title": "Detect the base prefix after a space sign in the d type",
+    "file": "parse/__init__.py",
+    "targets": [
+      "int_convert"
+    ],
+    "suites": [
+      "tests/test_bugs.py"
+    ],
+    "hashes": {
+      "parse/__init__.py": "0577ad881667e5e105acefd2ba9ca405d866f648c60496fe336d74105334b818",
+      "tests/test_bugs.py": "d128f68a271538254311ce06448134ac8d391d4d57230a662dc36786263df719"
+    },
+    "referenceHash": "646a82ac7d815258efe5376adfecc1def35df2ed6828410da6e42e7713e08832",
+    "count": 81,
+    "symptoms": [
+      "test_d_type_space_sign_with_base_prefix"
+    ]
+  },
+  {
+    "id": "030b4b53a6",
+    "repo": "wcwidth",
+    "revision": "030b4b53a604e28553a677dcffd64d3f3cb6d64d",
+    "base": "a1b9a8382ca4848bd2728b71e324d98e9d85747a",
+    "title": "Bugfix our center() padding algorithm (#188)",
+    "file": "wcwidth/wcwidth.py",
+    "targets": [
+      "center"
+    ],
+    "suites": [
+      "tests/test_justify.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "bffdae470504de14c992e5bae7a74bae40e233d6a5eca2f58ffbf01917344533",
+      "tests/conftest.py": "9beb12085c293a7e71d033da73b564e7898b3a5a1dfa35b0d447dea28c4da0d7",
+      "tests/test_justify.py": "5da5fc3978e2073db7393576a1947531a23ecdb44bd48131c27449ede5b5d2e5",
+      "wcwidth/__init__.py": "8ce9955368664f62a21fd262f44b05322e582b6641f105a49fd4aaec72dd3045",
+      "wcwidth/bisearch.py": "a05e169fb24f9245109455cc18c7013c32fc5429008ab8d752c1a3f7905387ba",
+      "wcwidth/control_codes.py": "34690fb17340fcc48d1ff1b5c508ef0e05f89928fe929d532df2cff86214cf4f",
+      "wcwidth/escape_sequences.py": "3a61d4163ddfed4732c11d2240c99a0fac7d9d05e14216386c10e48d776b8c94",
+      "wcwidth/grapheme.py": "6b17e95b3950c4e8e1aefc8f6d5992817685b09711fe1f9283e6f3ff1b116f0a",
+      "wcwidth/table_ambiguous.py": "eb3caa59442a02cc1fa45dc97ac2e3ac735e421237d297cfeba19f1e6fa3983f",
+      "wcwidth/table_grapheme.py": "00ac3b86cc1e1643f6dc2028e4fdce4fa6e06b7e5536157aa8ef473a7b1d07f6",
+      "wcwidth/table_vs16.py": "4d673f1e07a7f76e8c3be116fe715dc80b0ead75663f4f4dd26b077535e26d7f",
+      "wcwidth/table_wide.py": "4d386d5583e817012db172615b1071f353f72d510330efb7ec2365966ad8fe5d",
+      "wcwidth/table_zero.py": "f509e7b34edaf2b03027f161dcb798404b2b4c89e47e20841f8a04f5646a02bc",
+      "wcwidth/textwrap.py": "7a0f1085e9f5d1cd0e9c688504b10130e7366a8fae507ee9c50fc59efb0aff1a",
+      "wcwidth/unicode_versions.py": "8d8a6663d77d610859cdff4cbc16e10421d1a6dd8c4b4c4ac8e71232fce10753",
+      "wcwidth/wcwidth.py": "4f97fbf3dc967b2e8194d54728164ad1757d376181a0367e6d106243df1547a6"
+    },
+    "referenceHash": "ede2328fe2eb1295486573e2c532c01b0d68d43de02333a11dad140d30411a4a",
+    "count": 3,
+    "symptoms": [
+      "test_center"
+    ]
+  },
+  {
+    "id": "71320dafb7",
+    "repo": "python-pathspec",
+    "revision": "71320dafb7e1c772cff407b0e0692f4439df61dc",
+    "base": "921e661f704db88960c8d913f7ccb92e878ec208",
+    "title": "fix: ignore invalid gitignore bracket ranges",
+    "file": "pathspec/patterns/gitignore/base.py",
+    "targets": [
+      "_GitIgnoreBasePattern"
+    ],
+    "suites": [
+      "tests/test_04_gitignore_spec.py"
+    ],
+    "hashes": {
+      "pathspec/__init__.py": "d0f9d909e715a38523b1f0341051ac0148a4cb3d6348316640ff600a82975bf6",
+      "pathspec/_backends/__init__.py": "0a3817e2e48f302e541f88b2fc8add157adc2d0fe0c0af0c296e506eca73fee1",
+      "pathspec/_backends/_utils.py": "9838db1a99dd3b2564b7d16e7b458358a4e493e8d5a8e7a3a1ff41bfda7302b1",
+      "pathspec/_backends/agg.py": "9da1c5a985cc479de1c2d807b441ebc0d244045a5b5166dd31b174ce0bb11e51",
+      "pathspec/_backends/hyperscan/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pathspec/_backends/hyperscan/_base.py": "fb2517feb0bc05204d47260284e027bf253d51745e070bb29d312794828b488c",
+      "pathspec/_backends/hyperscan/base.py": "a1f7d052f47f396033172833c36f7ce3b5089c769366ce97f8db474c34ca56c2",
+      "pathspec/_backends/hyperscan/gitignore.py": "1eda825d88267286805c0311ba93a6cddd6c097a6cc2976fddc68a840575a287",
+      "pathspec/_backends/hyperscan/pathspec.py": "abb302f34cd88bbf2aea16a02fc4643990e2444b40a933473f505effe5ee022f",
+      "pathspec/_backends/re2/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pathspec/_backends/re2/_base.py": "d18cd841d6e4d231e6f57cccb92abd7a86dbc2022adba44be55bb51e488f9595",
+      "pathspec/_backends/re2/base.py": "6186fe38a1b77d6a45afa38aad0a06eb89a9e8f60af32e6119fbd4fe212afe0b",
+      "pathspec/_backends/re2/gitignore.py": "7191e1bb1c76b27891ed55678780189655846047628ac581acaadc1c4fb7d723",
+      "pathspec/_backends/re2/pathspec.py": "13eccda4c957d36c8f9ee6e07efa5d388918fd06247b880ad048ee23d7e1669a",
+      "pathspec/_backends/simple/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pathspec/_backends/simple/gitignore.py": "01327855b1b0d4e1d7e610a2aa8c015132e6219616e5d920c9432466e482be1d",
+      "pathspec/_backends/simple/pathspec.py": "67379bb2dd9ebcdf3e8ee66be70e95070228c7b2d3a184f82b6cc3e09a7733b5",
+      "pathspec/_meta.py": "deb681ec541f2799e8dff0ccd57729adabc1af94b4f025db5baca1be6f926943",
+      "pathspec/_typing.py": "7d9ec9b490a3afdea49965573dbd5f86bceb4ea32dfe955a6883fef3b98c5be9",
+      "pathspec/_version.py": "074dff733b0c2ae215dda3037257710ce1d90a5de46ac141345286b24931b640",
+      "pathspec/backend.py": "1e12c5e239fbaf990fd970376eb930d3a0dab8097fcab5b31580fe6a5eab3a7b",
+      "pathspec/gitignore.py": "e4914a27a90e1bf444c7ae79b82a068153eb8dc51c90ca365f3e939448a736d6",
+      "pathspec/pathspec.py": "d362dd67fbf230e187164ff5e890c027511fdf5625cad1b925f391edf0326502",
+      "pathspec/pattern.py": "4b511079f3420a1c11b62eac3df883e9380272b75802b8846280a75bc8c7e188",
+      "pathspec/patterns/__init__.py": "4c5c227638b8babd28c1ff6c5e42f22aca7dd006fcd4803e372e8936a72727e5",
+      "pathspec/patterns/gitignore/__init__.py": "31a48065dd030e0d2f087f64d4bb256898c1270e43917e2dcbe16e2e6075cffe",
+      "pathspec/patterns/gitignore/base.py": "9befc1bc55698a8359bdf1fc592f20216fe26cf52f8d7a5925a9222e5a04b3fb",
+      "pathspec/patterns/gitignore/basic.py": "eae0401248b42b41a763238331a8b6b7977c44f18c2219bb01599f38e8c07280",
+      "pathspec/patterns/gitignore/spec.py": "a1ae9f963301cf5fc61ccb7974514699beeeac4cb74b4c6c8a80386806c4da01",
+      "pathspec/patterns/gitwildmatch.py": "6c5d8f52d73d80e147b85c07274df9c7dd72dd1f009f9748639a1189bca5b1ca",
+      "pathspec/util.py": "b7f231615cc1f853413e28494d0c7366063d985e172523de23d816f7f3ebcfad",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_04_gitignore_spec.py": "174e29378642d17249b58fae0502f608ad4ee5e676be153ecf0ed495596390f9"
+    },
+    "referenceHash": "5fe6b5c2db304f66fe9f571e082fbb8127ca7954e224c5b8856b69b99ccadd71",
+    "count": 57,
+    "symptoms": [
+      "test_15_issue_93_c_2_invalid"
+    ]
+  },
+  {
+    "id": "0bdf1d9e5f",
+    "repo": "tenacity",
+    "revision": "0bdf1d9e5f42b7179e7aae52cb70d26283a4c5ed",
+    "base": "d4e868d6b8368c00b5a1fad54de36c2c8c3a0fb3",
+    "title": "Fix ordinal suffix generation for numbers ending in 11, 12, 13 (#556)",
+    "file": "tenacity/_utils.py",
+    "targets": [
+      "find_ordinal"
+    ],
+    "suites": [
+      "tests/test_utils.py"
+    ],
+    "hashes": {
+      "tenacity/__init__.py": "8f4bed57919393702b562309921c215cf5949a719dd37ec1d61a062b69954194",
+      "tenacity/_utils.py": "dedf514d0821a880376dd14a7c91502568a090dbe68f62b3c1c8ba18ce9203f7",
+      "tenacity/after.py": "3c8aaec27de67e3aad8db2d258f16294c37dcf4def00505b3576b9368e88f05d",
+      "tenacity/asyncio/__init__.py": "7202ae5bdd655677a0ff74c10898569ba82aca5d066963926072aaf3231b3658",
+      "tenacity/asyncio/retry.py": "ca6bbc17525f01eadce6f0ced15e3eda40af1d7ab271eda3a4ed4d96de9a2b12",
+      "tenacity/before.py": "5df4a45b6bf18d9d219d8abbcd09bee5cba13fe7087909e0542e311ab7440b15",
+      "tenacity/before_sleep.py": "289acd9d3d85eaae547b862ce766fbd5cf209afba1606caeadf5ce4f2f2bceb3",
+      "tenacity/nap.py": "7d15af9f3d5a2336c8abd029de00240198031faa28e73c4cad4e99395072ab42",
+      "tenacity/retry.py": "719ac0cd698ca803912a39b3f41d4fab62af9fd197d999f3b3fdf26e0bd0c271",
+      "tenacity/stop.py": "c10bb019f08bc3c387d42df1d06f651fdc6d242ca182f89e3d0e341d1014839e",
+      "tenacity/tornadoweb.py": "d28591c569092628d5a194ff9d127621de981e6719d15e925086861c3729c2ef",
+      "tenacity/wait.py": "14b246f704c5bc3a64c0cacaf10116ec386e7b6db01ed39aa1265637c938b0f9",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_utils.py": "3032069682f3796aa2a66ea970de2f2901164422c9b67a557259bc82860ac856"
+    },
+    "referenceHash": "1c202446a704d8b963e4c0b830d60d0ee85bb7ace4d6350a3fad612153fc8086",
+    "count": 2,
+    "symptoms": [
+      "test_find_ordinal"
+    ]
+  },
+  {
+    "id": "1c2db4664d",
+    "repo": "boltons",
+    "revision": "1c2db4664d24cea0f3f466772c730a5f78919b36",
+    "base": "fe1ce8bcc4df6f76cba8fbcd1559fa774c34b334",
+    "title": "fileutils: keep the requested number of rotate_file generations (#483)",
+    "file": "boltons/fileutils.py",
+    "targets": [
+      "rotate_file"
+    ],
+    "suites": [
+      "tests/test_fileutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "ba0f4ee941c9a000b66251d4a39263a8ed009c2a3e0b77b8665c8aeff7ebe730",
+      "boltons/cacheutils.py": "21724c8e4536f90831d0e6fb876319d72ffdc5a3f54f94709d45c94b24c37e80",
+      "boltons/debugutils.py": "06ea49b3d15c88c29565d7f695a750ac49306ca5eb5a920fda8edbc62d943ead",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "94215cdfbe640a32660d69d96f69afca71ea0d1d57ff8b9e93d535c80c4c2552",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "338812bcae52534d9f477f57d2aabbb902968875455cde2af0afc5512827b1a8",
+      "boltons/fileutils.py": "8d686d2612c3560ba2ba8be720db83d3b1acc9f493f371eceb62fad35ae2a15c",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "c950203489b989be96dbe762aedea579f9269d8525521a93052dafdb3637b572",
+      "boltons/gcutils.py": "54676a5eb6d5b685bfda870d0e82c619c531428005361a713d3129d3f7f72935",
+      "boltons/ioutils.py": "66f7c387eab5514c92ecb41fc93c15ac94fef91d3e8dcdee01ee55263886eecf",
+      "boltons/iterutils.py": "8f62bb690159f7d88eb3bbf38caa15df7d0495b4022ba175fc716629c1495241",
+      "boltons/jsonutils.py": "b5916907775951cd6e4f96faf1d945c892f8a7540920e0b9abdc198842c20ddc",
+      "boltons/listutils.py": "5330c20a1cf4a0e960e39c70a18f6c77266550c308e561ac9b6a38c477e818a1",
+      "boltons/mathutils.py": "f832235006d1a1fac34ff0d83f0f9819d00a3086cfb4df6169212b4d8d31d4fe",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "73c3b51e22e08cbb88ede14d89e31df377a7329e8961d8b1ca06d672a2931294",
+      "boltons/pathutils.py": "3d1ae1d04766115ead50597bb32503e3930d969fd2872be88466c7a9627d4af0",
+      "boltons/queueutils.py": "ce2c3741d8034dd80253ecb13805ad93b74a548d5d006876f7d730facdbad09f",
+      "boltons/setutils.py": "4ef544f50e9e64858a9b4bf24fc72a8824f502f973eb1cea8467b3610b3eb4f4",
+      "boltons/socketutils.py": "f4b6acaf3f2ec5ed6bcfcfc7ac35aa5505afceffa279af932bb02154ec9e07b1",
+      "boltons/statsutils.py": "374e390e77eadbe15c1fecba3883e2e1e94cda5d50f1cdc1acd47ae3a553cc64",
+      "boltons/strutils.py": "0ec4e98a5fa6368199915d0f488b129e4e5cb8d330b6663d76a79992beb15dd3",
+      "boltons/tableutils.py": "8be8ad817e22b731ad22acbf0b43d58f7be73b6f8e9595678e3f6c5eb2104252",
+      "boltons/tbutils.py": "68bc5bdfb0a1fd85aac58c36a73ac59e8e33953edd41a56deaddb50d0193c4f5",
+      "boltons/timeutils.py": "0dbfcce519a4b46f3872e1ce2e0ad8e7cee12755341f996ede06cc973f079963",
+      "boltons/typeutils.py": "622ff62ccb8228f81dbb4139d0248accf233f3f65fd820868fedcbd66d3e0c51",
+      "boltons/urlutils.py": "3a3837a9be5d9d635afda2e9fdc95a0fc92c00c34007b46e90c2b6b51a0fe88a",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_fileutils.py": "0f1454dde4e0bb214ed8780742f2a95a6591eb01ba0337f2cfb0ec1493bbd88c"
+    },
+    "referenceHash": "4d06b1aef83af8178da79d44b358ce9fbeddb0a7cf4f413a46169281cb18796f",
+    "count": 13,
+    "symptoms": [
+      "test_rotate_file_full_rotation",
+      "test_rotate_file_full_rotation_no_ext",
+      "test_rotate_file_keep_one"
+    ]
+  },
+  {
+    "id": "fd503adb7d",
+    "repo": "cachetools",
+    "revision": "fd503adb7d1da7aa600230ffd7340ae2f23b0cd2",
+    "base": "77ae12cea3a4f883fd118274ac64a2c09046b568",
+    "title": "Reject None as the receiver of unbound @cachedmethod calls.",
+    "file": "cachetools/_descriptor.py",
+    "targets": [
+      "_Unbound"
+    ],
+    "suites": [
+      "tests/test_cachedmethod.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "b4cd6786f0b4f5a733518120e0efe9eb5ee8918cda61b2a85d77b35dd0036bd2",
+      "cachetools/_cached.py": "bbdadf685e8a599ed765ebc362d592765a54c3790474bc893633f927a64582bf",
+      "cachetools/_cachedmethod.py": "4f118cf83577a72bdb2efd2f752dcd556e35f12c6cb053429c3a114f539334fe",
+      "cachetools/_decorator.py": "edc72b6dcde0a12dbe8459a86bf39d153eaef9dd00793398162f69129df54659",
+      "cachetools/_descriptor.py": "ce01e375c9534742f5dd239f519751f628c52d22f844931308162895d356d7c6",
+      "cachetools/func.py": "e7aa66718794008f6dc72328ee05701f827b70692dd7780fd5b2e8364c477c12",
+      "cachetools/keys.py": "335731b45dcff3a4569e7a490818636266498933d414994d6f39253d52274e7b",
+      "tests/__init__.py": "e2bee4775974e8c7195cc152aa1581c89af203da31861d494cbf2d6a1b005835",
+      "tests/test_cachedmethod.py": "1aefbb76344b5637492b8eda4839bc95d69002e1af8bdc23e03cb9717cbd23c4"
+    },
+    "referenceHash": "c529efa89abc2ca8a994d36a08f2ce4a5f05d93ad6bfd9729f765d8059c52f1e",
+    "count": 83,
+    "symptoms": [
+      "test_class_call_without_instance"
+    ]
+  },
+  {
+    "id": "4e245a4bbb",
+    "repo": "tomli",
+    "revision": "4e245a4bbbefed99e550e196095ea65c851cf31d",
+    "base": "facdab0f5aacc5eb223753c42604d5de7bdaee9d",
+    "title": "`tomli.loads`: Raise TypeError not AttributeError. Improve message (#229)",
+    "file": "tomli/_parser.py",
+    "targets": [
+      "loads"
+    ],
+    "suites": [
+      "tests/test_error.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "aa982afeeaf7680a506d90e6745be70e482f61921db7e76d3a0490e481f4fd7b",
+      "tests/test_error.py": "17ad70afb613a105d79deb17338b5cd6a10a7030e0cfea24fa089830d69c4576",
+      "tomli/__init__.py": "26153057ae830758381efb7551009531d7c2bbe220015f055e6bc353da27c5de",
+      "tomli/_parser.py": "587e33123a213261932571bd74e40cefbd439a54adf28e284be061db553fee9a",
+      "tomli/_re.py": "75b8e0e428594f6dca6bdcfd0c73977ddb52a4fc147dd80c5e78fc34ea25cbec",
+      "tomli/_types.py": "f864c6d9552a929c7032ace654ee05ef26ca75d21b027b801d77e65907138b74"
+    },
+    "referenceHash": "d9139117e567c0aca28873ef8abecf78038154a658a115fcc9a90be909f4796c",
+    "count": 6,
+    "symptoms": [
+      "test_type_error"
+    ]
+  },
+  {
+    "id": "bc1999b1eb",
+    "repo": "parse",
+    "revision": "bc1999b1eb557aa8638f15f34e088ddd2fc57fc2",
+    "base": "7f07b64089338ee7b7db85a752eb45c4816c2657",
+    "title": "Fix pickling of timezone-aware parse results",
+    "file": "parse/__init__.py",
+    "targets": [
+      "FixedTzOffset"
+    ],
+    "suites": [
+      "tests/test_bugs.py"
+    ],
+    "hashes": {
+      "parse/__init__.py": "14ec4b001da9b7773a01bad4cee8bec61af963750fe5720358fca1af56dbf782",
+      "tests/test_bugs.py": "b4f234679a15ca84214ff682c92abce0ea03f15e02b139379087b26aadbed1cf"
+    },
+    "referenceHash": "c33c7ee109d354ac62e149b0f4d1d6af931f62006fec2ac6c721386d5b91a0be",
+    "count": 77,
+    "symptoms": [
+      "test_copying_datetime_results"
+    ]
+  },
+  {
+    "id": "9b5816796c",
+    "repo": "wcwidth",
+    "revision": "9b5816796c81782c84539889f7e22af995e4f464",
+    "base": "7a398cb802974af80441948254d02d21a82252be",
+    "title": "improve width() performance (#181)",
+    "file": "wcwidth/wcwidth.py",
+    "targets": [
+      "width"
+    ],
+    "suites": [
+      "tests/test_width.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "bffdae470504de14c992e5bae7a74bae40e233d6a5eca2f58ffbf01917344533",
+      "tests/conftest.py": "9beb12085c293a7e71d033da73b564e7898b3a5a1dfa35b0d447dea28c4da0d7",
+      "tests/test_width.py": "1fda9f0bccb9cc8afe46934af785f4c020e081fc8f66f222a7ff84d96e54e933",
+      "wcwidth/__init__.py": "50ef44a23bad67daab21fd3dca97adcc34b55eb2e52b07ba69ac9350e4a97fc2",
+      "wcwidth/bisearch.py": "c82cdc159648cd6763611a0ffa0481cddbfad6106c8931d25eb010b585fd0433",
+      "wcwidth/control_codes.py": "34690fb17340fcc48d1ff1b5c508ef0e05f89928fe929d532df2cff86214cf4f",
+      "wcwidth/escape_sequences.py": "e15c9137a2676cc0cde28b80bf95e1bd6500555d61883a626ad11b3fa46a2032",
+      "wcwidth/grapheme.py": "ff42700f3d1a226d65032e639124bff93f699bc2dfbf0c104c8077ace7ea4432",
+      "wcwidth/table_ambiguous.py": "eb3caa59442a02cc1fa45dc97ac2e3ac735e421237d297cfeba19f1e6fa3983f",
+      "wcwidth/table_grapheme.py": "00ac3b86cc1e1643f6dc2028e4fdce4fa6e06b7e5536157aa8ef473a7b1d07f6",
+      "wcwidth/table_vs16.py": "4d673f1e07a7f76e8c3be116fe715dc80b0ead75663f4f4dd26b077535e26d7f",
+      "wcwidth/table_wide.py": "4d386d5583e817012db172615b1071f353f72d510330efb7ec2365966ad8fe5d",
+      "wcwidth/table_zero.py": "f509e7b34edaf2b03027f161dcb798404b2b4c89e47e20841f8a04f5646a02bc",
+      "wcwidth/textwrap.py": "7f74e487964806c8e9613e5dac26ab25ec63dd80f618a62c2124f0bdf430625a",
+      "wcwidth/unicode_versions.py": "5e9ad5724664f45385ae641a4b11270ea6bc1beabc877ea3ef34671548fa5782",
+      "wcwidth/wcwidth.py": "bfb614e6867f6d852ffce2803487dfea7a5018b62a702bde5dbc145f6467f2b6"
+    },
+    "referenceHash": "6fd30673ffa7609d833092f61a759d298d3f1392db1826fde2b899ffd87cb7ac",
+    "count": 152,
+    "symptoms": [
+      "test_vs16_after_control_chars",
+      "test_zwj_with_non_emoji_chars"
+    ]
+  },
+  {
+    "id": "2ecf547be0",
+    "repo": "boltons",
+    "revision": "2ecf547be07e4458fa6b22129d208402392317c9",
+    "base": "69a1214879f872c8d1ed9686444ec647fc7ab8d5",
+    "title": "excutils: render causes wrapped outside an exception handler (#562)",
+    "file": "boltons/excutils.py",
+    "targets": [
+      "ExceptionCauseMixin"
+    ],
+    "suites": [
+      "tests/test_excutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "ba0f4ee941c9a000b66251d4a39263a8ed009c2a3e0b77b8665c8aeff7ebe730",
+      "boltons/cacheutils.py": "21724c8e4536f90831d0e6fb876319d72ffdc5a3f54f94709d45c94b24c37e80",
+      "boltons/debugutils.py": "06ea49b3d15c88c29565d7f695a750ac49306ca5eb5a920fda8edbc62d943ead",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "94215cdfbe640a32660d69d96f69afca71ea0d1d57ff8b9e93d535c80c4c2552",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "c950203489b989be96dbe762aedea579f9269d8525521a93052dafdb3637b572",
+      "boltons/gcutils.py": "54676a5eb6d5b685bfda870d0e82c619c531428005361a713d3129d3f7f72935",
+      "boltons/ioutils.py": "66f7c387eab5514c92ecb41fc93c15ac94fef91d3e8dcdee01ee55263886eecf",
+      "boltons/iterutils.py": "8f62bb690159f7d88eb3bbf38caa15df7d0495b4022ba175fc716629c1495241",
+      "boltons/jsonutils.py": "b5916907775951cd6e4f96faf1d945c892f8a7540920e0b9abdc198842c20ddc",
+      "boltons/listutils.py": "5330c20a1cf4a0e960e39c70a18f6c77266550c308e561ac9b6a38c477e818a1",
+      "boltons/mathutils.py": "f832235006d1a1fac34ff0d83f0f9819d00a3086cfb4df6169212b4d8d31d4fe",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "ce2c3741d8034dd80253ecb13805ad93b74a548d5d006876f7d730facdbad09f",
+      "boltons/setutils.py": "4ef544f50e9e64858a9b4bf24fc72a8824f502f973eb1cea8467b3610b3eb4f4",
+      "boltons/socketutils.py": "f4b6acaf3f2ec5ed6bcfcfc7ac35aa5505afceffa279af932bb02154ec9e07b1",
+      "boltons/statsutils.py": "374e390e77eadbe15c1fecba3883e2e1e94cda5d50f1cdc1acd47ae3a553cc64",
+      "boltons/strutils.py": "0ec4e98a5fa6368199915d0f488b129e4e5cb8d330b6663d76a79992beb15dd3",
+      "boltons/tableutils.py": "8be8ad817e22b731ad22acbf0b43d58f7be73b6f8e9595678e3f6c5eb2104252",
+      "boltons/tbutils.py": "68bc5bdfb0a1fd85aac58c36a73ac59e8e33953edd41a56deaddb50d0193c4f5",
+      "boltons/timeutils.py": "0dbfcce519a4b46f3872e1ce2e0ad8e7cee12755341f996ede06cc973f079963",
+      "boltons/typeutils.py": "622ff62ccb8228f81dbb4139d0248accf233f3f65fd820868fedcbd66d3e0c51",
+      "boltons/urlutils.py": "3a3837a9be5d9d635afda2e9fdc95a0fc92c00c34007b46e90c2b6b51a0fe88a",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_excutils.py": "96c3c988b09eb08c16108b788e20bf5cf59e7022102f395fa8edd2a6239c5fd6"
+    },
+    "referenceHash": "338812bcae52534d9f477f57d2aabbb902968875455cde2af0afc5512827b1a8",
+    "count": 1,
+    "symptoms": [
+      "test_cause_str_outside_handler"
+    ]
+  },
+  {
+    "id": "5cf074fc11",
+    "repo": "cachetools",
+    "revision": "5cf074fc11f51f540b1af65d8ec7ad5297c4f66a",
+    "base": "163d67d7b16287fb30a2986fd35898092a4d475c",
+    "title": "Improve error message for decorators applied on top of @cachedmethod.",
+    "file": "cachetools/_descriptor.py",
+    "targets": [
+      "_MethodDescriptor"
+    ],
+    "suites": [
+      "tests/test_cachedmethod.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "4ee3c895b924ecc46fc9d90d73d4bfcbaf26705af4f3e7a7a9f88c3bfb9e9125",
+      "cachetools/_cached.py": "bc691e4b72248da363c61800d78629c5b9f29a86c26c5681f644410d5dce9d46",
+      "cachetools/_cachedmethod.py": "f08ad3d9fa6f91a0a11172573825f460b323e47f9518838698ca0546061e1494",
+      "cachetools/_decorator.py": "8209ace6b20016327fd57aca97544d7ba774c9a0c3a62fc5c70aa219b2172962",
+      "cachetools/_descriptor.py": "0169b07f1f6e75fe637822740dafb1009bf38f0d5e723f12aa278d949e2238f9",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "335731b45dcff3a4569e7a490818636266498933d414994d6f39253d52274e7b",
+      "tests/__init__.py": "24983809503b75049009d56b80fb79c6d63bd52226686e22a9b0831b19a4cd30",
+      "tests/test_cachedmethod.py": "6ad54e356402c28d3226260d8bb4eb6fcceb7559d1e31693bb6aa0453e359a4e"
+    },
+    "referenceHash": "85e176566d86ad24a0d10d1cea95cba86de01a5610d57555020b1942f29f5335",
+    "count": 83,
+    "symptoms": [
+      "test_outer_decorator"
+    ]
+  },
+  {
+    "id": "8b962e1349",
+    "repo": "tomli",
+    "revision": "8b962e13490a569d4aab90076451def23ed6c6d8",
+    "base": "e4da05c35a41a4d53fce7af292b94506b1ea68a7",
+    "title": "Raise a friendly `TypeError` for wrong file mode (#175)",
+    "file": "tomli/_parser.py",
+    "targets": [
+      "load"
+    ],
+    "suites": [
+      "tests/test_misc.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "9fb9cc471d8907a1ce839b5b70b60833087db6d0d19fee96cb89e952c11666f9",
+      "tests/test_misc.py": "8783e1d82ebee99c692b04ad5d507f74390031815ae0abc14c9bd41ae4a1d302",
+      "tomli/__init__.py": "c1bf4ff73c9b97798ab48626e73e4d8c6bb14cfcbc27457c9533d34742eff0c2",
+      "tomli/_parser.py": "d1d84d2be4bd7c46e2edf49f49c657585069ce25c5d39b67a5a9e4d0580b1035",
+      "tomli/_re.py": "e93d9669674edb2009a968cdf8402168db5b747a872f578fb988a92645917538",
+      "tomli/_types.py": "baa6d8d1e15d8f09321a7e66a1fd98556eebca8a940efe02095bf12601ee59a8"
+    },
+    "referenceHash": "ee9a8827df2343497b18d2fdc3b80383bc9a15b3e2ea9ba62f276f086a7ec85b",
+    "count": 6,
+    "symptoms": [
+      "test_incorrect_load"
+    ]
+  },
+  {
+    "id": "0f6e9e5fd0",
+    "repo": "parse",
+    "revision": "0f6e9e5fd00f0558ea652508f0c07a0a5e602bdc",
+    "base": "74d40e31f001e3f1cf05a997d08488d2cf5a1df3",
+    "title": "Normalise month names before the MONTHS_MAP lookup",
+    "file": "parse/__init__.py",
+    "targets": [
+      "date_convert"
+    ],
+    "suites": [
+      "tests/test_bugs.py"
+    ],
+    "hashes": {
+      "parse/__init__.py": "60b004135fe41fa249335a5e3c85520d5013edb9be9c5e765c8e0024ae05a1af",
+      "tests/test_bugs.py": "0418dd482bdcb551e7de985c3702189a2946d0f9031917b6297cd66d2ebf3367"
+    },
+    "referenceHash": "12d52dc4bc6c7911c88b3a110004e701d6d0ee6c4e8ef80bcf3119472f5f49bc",
+    "count": 13,
+    "symptoms": [
+      "test_case_insensitive_month_names"
+    ]
+  },
+  {
+    "id": "69a1214879",
+    "repo": "boltons",
+    "revision": "69a1214879f872c8d1ed9686444ec647fc7ab8d5",
+    "base": "76e92098de2f87d0c44e6a68a329d71f12fd51f5",
+    "title": "tbutils: parse multiline source blocks from Python 3.13+ tracebacks (#520)",
+    "file": "boltons/tbutils.py",
+    "targets": [
+      "ParsedException"
+    ],
+    "suites": [
+      "tests/test_tbutils_parsed_exc.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "ba0f4ee941c9a000b66251d4a39263a8ed009c2a3e0b77b8665c8aeff7ebe730",
+      "boltons/cacheutils.py": "21724c8e4536f90831d0e6fb876319d72ffdc5a3f54f94709d45c94b24c37e80",
+      "boltons/debugutils.py": "06ea49b3d15c88c29565d7f695a750ac49306ca5eb5a920fda8edbc62d943ead",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "94215cdfbe640a32660d69d96f69afca71ea0d1d57ff8b9e93d535c80c4c2552",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "c950203489b989be96dbe762aedea579f9269d8525521a93052dafdb3637b572",
+      "boltons/gcutils.py": "54676a5eb6d5b685bfda870d0e82c619c531428005361a713d3129d3f7f72935",
+      "boltons/ioutils.py": "66f7c387eab5514c92ecb41fc93c15ac94fef91d3e8dcdee01ee55263886eecf",
+      "boltons/iterutils.py": "8f62bb690159f7d88eb3bbf38caa15df7d0495b4022ba175fc716629c1495241",
+      "boltons/jsonutils.py": "b5916907775951cd6e4f96faf1d945c892f8a7540920e0b9abdc198842c20ddc",
+      "boltons/listutils.py": "5330c20a1cf4a0e960e39c70a18f6c77266550c308e561ac9b6a38c477e818a1",
+      "boltons/mathutils.py": "f832235006d1a1fac34ff0d83f0f9819d00a3086cfb4df6169212b4d8d31d4fe",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "ce2c3741d8034dd80253ecb13805ad93b74a548d5d006876f7d730facdbad09f",
+      "boltons/setutils.py": "4ef544f50e9e64858a9b4bf24fc72a8824f502f973eb1cea8467b3610b3eb4f4",
+      "boltons/socketutils.py": "f4b6acaf3f2ec5ed6bcfcfc7ac35aa5505afceffa279af932bb02154ec9e07b1",
+      "boltons/statsutils.py": "374e390e77eadbe15c1fecba3883e2e1e94cda5d50f1cdc1acd47ae3a553cc64",
+      "boltons/strutils.py": "0ec4e98a5fa6368199915d0f488b129e4e5cb8d330b6663d76a79992beb15dd3",
+      "boltons/tableutils.py": "8be8ad817e22b731ad22acbf0b43d58f7be73b6f8e9595678e3f6c5eb2104252",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "0dbfcce519a4b46f3872e1ce2e0ad8e7cee12755341f996ede06cc973f079963",
+      "boltons/typeutils.py": "622ff62ccb8228f81dbb4139d0248accf233f3f65fd820868fedcbd66d3e0c51",
+      "boltons/urlutils.py": "3a3837a9be5d9d635afda2e9fdc95a0fc92c00c34007b46e90c2b6b51a0fe88a",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_tbutils_parsed_exc.py": "30312d68d634150cb4e104be2cae52b8fa902dcd2ce1e369d68b5e5a1dd3d245"
+    },
+    "referenceHash": "68bc5bdfb0a1fd85aac58c36a73ac59e8e33953edd41a56deaddb50d0193c4f5",
+    "count": 6,
+    "symptoms": [
+      "test_parsed_exc_multiline_source"
+    ]
+  },
+  {
+    "id": "163d67d7b1",
+    "repo": "cachetools",
+    "revision": "163d67d7b16287fb30a2986fd35898092a4d475c",
+    "base": "56e0fd5c73ecc8a203618290238431b2f4e79570",
+    "title": "Fix #479: Fix copying @cached wrappers of callables without __qualname__.",
+    "file": "cachetools/_cached.py",
+    "targets": [
+      "_WrapperBase"
+    ],
+    "suites": [
+      "tests/test_cached.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "4ee3c895b924ecc46fc9d90d73d4bfcbaf26705af4f3e7a7a9f88c3bfb9e9125",
+      "cachetools/_cached.py": "6383295e33b69737d46cb30e9dd06d3e8cb7df851d0b0e2cf9b0d6d990feeaa9",
+      "cachetools/_cachedmethod.py": "f08ad3d9fa6f91a0a11172573825f460b323e47f9518838698ca0546061e1494",
+      "cachetools/_decorator.py": "8209ace6b20016327fd57aca97544d7ba774c9a0c3a62fc5c70aa219b2172962",
+      "cachetools/_descriptor.py": "0169b07f1f6e75fe637822740dafb1009bf38f0d5e723f12aa278d949e2238f9",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "335731b45dcff3a4569e7a490818636266498933d414994d6f39253d52274e7b",
+      "tests/__init__.py": "24983809503b75049009d56b80fb79c6d63bd52226686e22a9b0831b19a4cd30",
+      "tests/test_cached.py": "f51fe14754dd5570f37f7cc3be6b48913c3852a99be7f54239694a5fb576283a"
+    },
+    "referenceHash": "bc691e4b72248da363c61800d78629c5b9f29a86c26c5681f644410d5dce9d46",
+    "count": 68,
+    "symptoms": [
+      "test_copy_partial"
+    ]
+  },
+  {
+    "id": "31c85a1846",
+    "repo": "tomli",
+    "revision": "31c85a18468adbb5f2e892aa96cf0930ac04f93c",
+    "base": "a8c87f6e8b687e54ff34ccf331f64cb819ccbf2f",
+    "title": "Error messages: Surround illegal character by only one pair of quotation marks",
+    "file": "tomli/_parser.py",
+    "targets": [
+      "skip_until",
+      "parse_basic_str"
+    ],
+    "suites": [
+      "tests/test_error.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_error.py": "63b7d2d2ef91a8d1e89e1c18b48510952954d97edad7524a63c05e5c08c6d4d8",
+      "tomli/__init__.py": "3856fb59e76aac482a9fa67b1de9be2725929263695190956d55669b7633bc03",
+      "tomli/_parser.py": "986772a208126aefcb90ef8770715d790fed9c98c2584f46cbd6efdcd4fb0b90",
+      "tomli/_re.py": "2e395f2b0b1f98b2ed8988571265dc513eafb30b88d30422531eafd4868edd1a"
+    },
+    "referenceHash": "8b738f636ad91e755ccaafcbb13494b13ada59ab2311fdfd06b55b2c2ef473f2",
+    "count": 3,
+    "symptoms": [
+      "test_invalid_char_quotes"
+    ]
+  },
+  {
+    "id": "ba6803d571",
+    "repo": "parse",
+    "revision": "ba6803d57179a4b026c8ed51d970156653153b62",
+    "base": "738447715c76f8ebc460b33320307faccafbc599",
+    "title": "Fix microsecond precision loss in timestamp parsing",
+    "file": "parse.py",
+    "targets": [
+      "date_convert"
+    ],
+    "suites": [
+      "tests/test_bugs.py"
+    ],
+    "hashes": {
+      "parse.py": "5ed40f26621818c2cc3b7fbbafa5ce7c606cafd7fe9c5c29a71074273f7abf63",
+      "tests/test_bugs.py": "8fc7ee183792084fa47c0cd889c7a3c7d1cfbe5b9df6b7b5ee13d9b9fe6c7302"
+    },
+    "referenceHash": "2698dc9972e19d837dbc8cf9fb0c750bb5f60b7dee75b4d9bddddd66d2e27464",
+    "count": 12,
+    "symptoms": [
+      "test_microsecond_precision_issue162"
+    ]
+  },
+  {
+    "id": "1e6c79503e",
+    "repo": "boltons",
+    "revision": "1e6c79503e0926a64618b840d009aab58e176abb",
+    "base": "59bd0fbc60352f5fe1ca96b758f363fb67729a66",
+    "title": "timeutils: parse isoparse timezone suffixes, fix naive tzinfo, garbage timedeltas, month-end dateranges (#594, #568, #548, #546, #507)",
+    "file": "boltons/timeutils.py",
+    "targets": [
+      "dt_to_timestamp",
+      "isoparse",
+      "parse_timedelta",
+      "daterange"
+    ],
+    "suites": [
+      "tests/test_timeutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "ba0f4ee941c9a000b66251d4a39263a8ed009c2a3e0b77b8665c8aeff7ebe730",
+      "boltons/cacheutils.py": "21724c8e4536f90831d0e6fb876319d72ffdc5a3f54f94709d45c94b24c37e80",
+      "boltons/debugutils.py": "06ea49b3d15c88c29565d7f695a750ac49306ca5eb5a920fda8edbc62d943ead",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "94215cdfbe640a32660d69d96f69afca71ea0d1d57ff8b9e93d535c80c4c2552",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "f290815c9dbe5c4d73ade849935dfb2814411a89aeff89c7afef60c7b3aaba72",
+      "boltons/gcutils.py": "54676a5eb6d5b685bfda870d0e82c619c531428005361a713d3129d3f7f72935",
+      "boltons/ioutils.py": "66f7c387eab5514c92ecb41fc93c15ac94fef91d3e8dcdee01ee55263886eecf",
+      "boltons/iterutils.py": "7fb67f49dc1d895051549b523c2e21161e3c1f4e21590fa7fd09039386d08510",
+      "boltons/jsonutils.py": "b5916907775951cd6e4f96faf1d945c892f8a7540920e0b9abdc198842c20ddc",
+      "boltons/listutils.py": "5330c20a1cf4a0e960e39c70a18f6c77266550c308e561ac9b6a38c477e818a1",
+      "boltons/mathutils.py": "f832235006d1a1fac34ff0d83f0f9819d00a3086cfb4df6169212b4d8d31d4fe",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "ce2c3741d8034dd80253ecb13805ad93b74a548d5d006876f7d730facdbad09f",
+      "boltons/setutils.py": "4ef544f50e9e64858a9b4bf24fc72a8824f502f973eb1cea8467b3610b3eb4f4",
+      "boltons/socketutils.py": "f4b6acaf3f2ec5ed6bcfcfc7ac35aa5505afceffa279af932bb02154ec9e07b1",
+      "boltons/statsutils.py": "0c4d05a17b14244a880e5047c1823d1e1e522e6c5ee76c6b47f54d8bde791e68",
+      "boltons/strutils.py": "0ec4e98a5fa6368199915d0f488b129e4e5cb8d330b6663d76a79992beb15dd3",
+      "boltons/tableutils.py": "0f01e27d91ab37d322db529f3e08873feefcea822fdbf760262093b3e01524ff",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "27f8f2999b698a3e6064f24b1ff312ef86358592a503ad2c0c5b4fd265ff430c",
+      "boltons/typeutils.py": "622ff62ccb8228f81dbb4139d0248accf233f3f65fd820868fedcbd66d3e0c51",
+      "boltons/urlutils.py": "97b79a16a63184d2a1c97111db42f02bba8c52b21dae2629ed3ced30125f05fb",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_timeutils.py": "e5931e99a3bbed87cfe826e7a9e8028488fd279f86985c2321ae8dfb458ebffb"
+    },
+    "referenceHash": "0dbfcce519a4b46f3872e1ce2e0ad8e7cee12755341f996ede06cc973f079963",
+    "count": 17,
+    "symptoms": [
+      "test_daterange_month_step_clamps_day",
+      "test_dt_to_timestamp_naive_tzinfo",
+      "test_isoparse_timezone_suffix",
+      "test_parse_timedelta_rejects_garbage"
+    ]
+  },
+  {
+    "id": "56e0fd5c73",
+    "repo": "cachetools",
+    "revision": "56e0fd5c73ecc8a203618290238431b2f4e79570",
+    "base": "c128aa5e538ba73a1ffd18f1f8608473e702a3b0",
+    "title": "Fail early if @cachedmethod.cache is not callable.",
+    "file": "cachetools/__init__.py",
+    "targets": [
+      "cachedmethod"
+    ],
+    "suites": [
+      "tests/test_cachedmethod.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "6c226cfd202ae167e8fab834672898b948da55df60a752d9b96057aefed90d61",
+      "cachetools/_cached.py": "6383295e33b69737d46cb30e9dd06d3e8cb7df851d0b0e2cf9b0d6d990feeaa9",
+      "cachetools/_cachedmethod.py": "f08ad3d9fa6f91a0a11172573825f460b323e47f9518838698ca0546061e1494",
+      "cachetools/_decorator.py": "8209ace6b20016327fd57aca97544d7ba774c9a0c3a62fc5c70aa219b2172962",
+      "cachetools/_descriptor.py": "0169b07f1f6e75fe637822740dafb1009bf38f0d5e723f12aa278d949e2238f9",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "335731b45dcff3a4569e7a490818636266498933d414994d6f39253d52274e7b",
+      "tests/__init__.py": "24983809503b75049009d56b80fb79c6d63bd52226686e22a9b0831b19a4cd30",
+      "tests/test_cachedmethod.py": "e14d0042a871a231609f9940f73d9d6ea0fbe994175442d24e5fad571e8a5568"
+    },
+    "referenceHash": "4ee3c895b924ecc46fc9d90d73d4bfcbaf26705af4f3e7a7a9f88c3bfb9e9125",
+    "count": 82,
+    "symptoms": [
+      "test_decorator"
+    ]
+  },
+  {
+    "id": "5ab9ec926d",
+    "repo": "tomli",
+    "revision": "5ab9ec926d9dc1ef79e66215edd51285371fe8a0",
+    "base": "37a543b74bb1633478aea9f3a6a450a550bdeb63",
+    "title": "NEW: Allow float parse func customisation (#2)",
+    "file": "tomli/_parser.py",
+    "targets": [
+      "loads",
+      "ParseState",
+      "_parse_value"
+    ],
+    "suites": [
+      "tests/test_misc.py"
+    ],
+    "hashes": {
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/test_misc.py": "950d2f0b2ff80e1b921ab31b669f32c82758cbc83df4dca51004c0fc61039a16",
+      "tomli/__init__.py": "ab45035bc1d9cbd4a706b39bb3a01c1daef263d241aff14d3b7d6a886d78682d",
+      "tomli/_parser.py": "7551171e493418864bb2c42755f80ae8eb8dcc63ff33179e31995a58961506d2",
+      "tomli/_re.py": "7c20f3eaf860a395be7d905e21eb8a4b56ca2c89a59b2f6f72a9437010ad85f2"
+    },
+    "referenceHash": "f2ee0dfde54fe6535aba7eedda18c2c9c65a2ede7bb488e21626c022cddba171",
+    "count": 2,
+    "symptoms": [
+      "test_parse_float"
+    ]
+  },
+  {
+    "id": "59bd0fbc60",
+    "repo": "boltons",
+    "revision": "59bd0fbc60352f5fe1ca96b758f363fb67729a66",
+    "base": "f387b64c4b7c4267ea94bcfcd229923ab2f598ea",
+    "title": "mathutils: reject negative Bits lengths and clamp right shifts (#604, #495)",
+    "file": "boltons/mathutils.py",
+    "targets": [
+      "Bits"
+    ],
+    "suites": [
+      "tests/test_mathutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "ba0f4ee941c9a000b66251d4a39263a8ed009c2a3e0b77b8665c8aeff7ebe730",
+      "boltons/cacheutils.py": "21724c8e4536f90831d0e6fb876319d72ffdc5a3f54f94709d45c94b24c37e80",
+      "boltons/debugutils.py": "06ea49b3d15c88c29565d7f695a750ac49306ca5eb5a920fda8edbc62d943ead",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "94215cdfbe640a32660d69d96f69afca71ea0d1d57ff8b9e93d535c80c4c2552",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "f290815c9dbe5c4d73ade849935dfb2814411a89aeff89c7afef60c7b3aaba72",
+      "boltons/gcutils.py": "54676a5eb6d5b685bfda870d0e82c619c531428005361a713d3129d3f7f72935",
+      "boltons/ioutils.py": "66f7c387eab5514c92ecb41fc93c15ac94fef91d3e8dcdee01ee55263886eecf",
+      "boltons/iterutils.py": "7fb67f49dc1d895051549b523c2e21161e3c1f4e21590fa7fd09039386d08510",
+      "boltons/jsonutils.py": "b5916907775951cd6e4f96faf1d945c892f8a7540920e0b9abdc198842c20ddc",
+      "boltons/listutils.py": "5330c20a1cf4a0e960e39c70a18f6c77266550c308e561ac9b6a38c477e818a1",
+      "boltons/mathutils.py": "c4f32563bb0a9281d5b7a3770c661e5a3ae3c6c3ae2644f5ff0a608edce2d5e6",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "ce2c3741d8034dd80253ecb13805ad93b74a548d5d006876f7d730facdbad09f",
+      "boltons/setutils.py": "4ef544f50e9e64858a9b4bf24fc72a8824f502f973eb1cea8467b3610b3eb4f4",
+      "boltons/socketutils.py": "f4b6acaf3f2ec5ed6bcfcfc7ac35aa5505afceffa279af932bb02154ec9e07b1",
+      "boltons/statsutils.py": "0c4d05a17b14244a880e5047c1823d1e1e522e6c5ee76c6b47f54d8bde791e68",
+      "boltons/strutils.py": "0ec4e98a5fa6368199915d0f488b129e4e5cb8d330b6663d76a79992beb15dd3",
+      "boltons/tableutils.py": "0f01e27d91ab37d322db529f3e08873feefcea822fdbf760262093b3e01524ff",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "27f8f2999b698a3e6064f24b1ff312ef86358592a503ad2c0c5b4fd265ff430c",
+      "boltons/typeutils.py": "622ff62ccb8228f81dbb4139d0248accf233f3f65fd820868fedcbd66d3e0c51",
+      "boltons/urlutils.py": "97b79a16a63184d2a1c97111db42f02bba8c52b21dae2629ed3ced30125f05fb",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_mathutils.py": "56fc062f5fce1a77f066468743b354a22bcd21a8df136efbb45937aecb4af842"
+    },
+    "referenceHash": "f832235006d1a1fac34ff0d83f0f9819d00a3086cfb4df6169212b4d8d31d4fe",
+    "count": 16,
+    "symptoms": [
+      "test_bits_negative_len",
+      "test_bits_rshift_past_width"
+    ]
+  },
+  {
+    "id": "8a85ef71f2",
+    "repo": "cachetools",
+    "revision": "8a85ef71f2bcb48efe2b1cdf0a72e415f91ee6da",
+    "base": "a6f073a71633373bdec6d40d39bbef3383ce022a",
+    "title": "Require custom cache classes to support __len__.",
+    "file": "cachetools/__init__.py",
+    "targets": [
+      "cached",
+      "cachedmethod"
+    ],
+    "suites": [
+      "tests/test_cached.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "9752c9ac4d250bcea90151ba288647bd7abd6724a88ba76ca962227ac2014b35",
+      "cachetools/_cached.py": "129236d3f5b2e6bfc396dabac76d3b62afc75f2034f358a72f5898f602bf93ca",
+      "cachetools/_cachedmethod.py": "a0f08189f8133821b7782ad5a1e865a6e6cec67f7ac3748753f7b4be7dd1e797",
+      "cachetools/_descriptor.py": "c85d8f7f48471524b41a75333227f7c5addfde0b5d3f99f95282e3eacf4622ce",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "a4abf97ebc7523245d67c616d9f42886a40d09a52dd0582ae8435815a4f08224",
+      "tests/__init__.py": "01504c124b96d9d677db220bd1346437051fdf547731191c5f8905e35b5cf5c1",
+      "tests/test_cached.py": "f7d21cde5936c0d7d07cf7723c815ca73a9e8ff08964fae210ad4e27375e7efa"
+    },
+    "referenceHash": "e7794d86a208ae24ea34711ee39e992ffdd340a72eb4d189c046b38192c36522",
+    "count": 56,
+    "symptoms": [
+      "test_decorator_info"
+    ]
+  },
+  {
+    "id": "f387b64c4b",
+    "repo": "boltons",
+    "revision": "f387b64c4b7c4267ea94bcfcd229923ab2f598ea",
+    "base": "6e0ab7b09acb71ba9d8f2412d6a01a3bda98af5f",
+    "title": "strutils: fix backslash punctuation, non-UTF-8 strip_ansi, html2text tail, z plurals, multi-member gunzip, MultiReplace flags, bytes2human (#492, #501, #571, #586, #576, #567, #508, #525)",
+    "file": "boltons/strutils.py",
+    "targets": [
+      "pluralize",
+      "strip_ansi",
+      "asciify",
+      "bytes2human",
+      "html2text",
+      "gunzip_bytes",
+      "MultiReplace"
+    ],
+    "suites": [
+      "tests/test_strutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "ba0f4ee941c9a000b66251d4a39263a8ed009c2a3e0b77b8665c8aeff7ebe730",
+      "boltons/cacheutils.py": "21724c8e4536f90831d0e6fb876319d72ffdc5a3f54f94709d45c94b24c37e80",
+      "boltons/debugutils.py": "06ea49b3d15c88c29565d7f695a750ac49306ca5eb5a920fda8edbc62d943ead",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "94215cdfbe640a32660d69d96f69afca71ea0d1d57ff8b9e93d535c80c4c2552",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "f290815c9dbe5c4d73ade849935dfb2814411a89aeff89c7afef60c7b3aaba72",
+      "boltons/gcutils.py": "54676a5eb6d5b685bfda870d0e82c619c531428005361a713d3129d3f7f72935",
+      "boltons/ioutils.py": "66f7c387eab5514c92ecb41fc93c15ac94fef91d3e8dcdee01ee55263886eecf",
+      "boltons/iterutils.py": "7fb67f49dc1d895051549b523c2e21161e3c1f4e21590fa7fd09039386d08510",
+      "boltons/jsonutils.py": "b5916907775951cd6e4f96faf1d945c892f8a7540920e0b9abdc198842c20ddc",
+      "boltons/listutils.py": "5330c20a1cf4a0e960e39c70a18f6c77266550c308e561ac9b6a38c477e818a1",
+      "boltons/mathutils.py": "c4f32563bb0a9281d5b7a3770c661e5a3ae3c6c3ae2644f5ff0a608edce2d5e6",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "ce2c3741d8034dd80253ecb13805ad93b74a548d5d006876f7d730facdbad09f",
+      "boltons/setutils.py": "4ef544f50e9e64858a9b4bf24fc72a8824f502f973eb1cea8467b3610b3eb4f4",
+      "boltons/socketutils.py": "f4b6acaf3f2ec5ed6bcfcfc7ac35aa5505afceffa279af932bb02154ec9e07b1",
+      "boltons/statsutils.py": "0c4d05a17b14244a880e5047c1823d1e1e522e6c5ee76c6b47f54d8bde791e68",
+      "boltons/strutils.py": "c5ecb7efd3b2e86f92545c18d8d72193f45a1bd1d0edaf3da65868aa0e8bcdda",
+      "boltons/tableutils.py": "0f01e27d91ab37d322db529f3e08873feefcea822fdbf760262093b3e01524ff",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "27f8f2999b698a3e6064f24b1ff312ef86358592a503ad2c0c5b4fd265ff430c",
+      "boltons/typeutils.py": "622ff62ccb8228f81dbb4139d0248accf233f3f65fd820868fedcbd66d3e0c51",
+      "boltons/urlutils.py": "97b79a16a63184d2a1c97111db42f02bba8c52b21dae2629ed3ced30125f05fb",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_strutils.py": "4664a12cb01e1f8eb610d6d4cdd2c884d9a28ab68ce271d72ab0c071118c0f53"
+    },
+    "referenceHash": "0ec4e98a5fa6368199915d0f488b129e4e5cb8d330b6663d76a79992beb15dd3",
+    "count": 33,
+    "symptoms": [
+      "test_bytes2human",
+      "test_gunzip_bytes_multi_member",
+      "test_html2text_trailing_ampersand",
+      "test_multi_replace_compiled_flags",
+      "test_pluralize_z",
+      "test_slugify_backslash",
+      "test_strip_ansi_non_utf8_bytes"
+    ]
+  },
+  {
+    "id": "e96310286e",
+    "repo": "cachetools",
+    "revision": "e96310286ed0f5a8bcb5a2f52adc1bab7ebe8634",
+    "base": "825bf661a71b910693b0b289ec3ee12978046b73",
+    "title": "Fix #461: Use OrderedDict for defined and faster LFUCache eviction.",
+    "file": "cachetools/__init__.py",
+    "targets": [
+      "LFUCache"
+    ],
+    "suites": [
+      "tests/test_lfu.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "1d8b8fcd461afec6a755171990e173f6080f09706e5d2e85249165057227f448",
+      "cachetools/_cached.py": "90e2df70e55683f4d6f95fe04daa0e4f36d1e4ce50ea3a79b37e77c3dba1034b",
+      "cachetools/_cachedmethod.py": "c0623918a651fa7b4b58101471315ab91f460b77e53b8da9f1e636ec2a106140",
+      "cachetools/_descriptor.py": "b299ee1d678ea2498347315b5cbfd5e5d98c997d626e16fa9eeef62cd9aad2c4",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "a4abf97ebc7523245d67c616d9f42886a40d09a52dd0582ae8435815a4f08224",
+      "tests/__init__.py": "01504c124b96d9d677db220bd1346437051fdf547731191c5f8905e35b5cf5c1",
+      "tests/test_lfu.py": "1a94216847c04e48d72ce71e6e592b52cdc6c3309707ec6e5d4efb8dca502dba"
+    },
+    "referenceHash": "6a3df9e8a65d10747ecc701a4e7d9104d4730348bcaa8881c4a247b758cddcb3",
+    "count": 29,
+    "symptoms": [
+      "test_lfu_tie",
+      "test_lfu_tie_insert_only"
+    ]
+  },
+  {
+    "id": "3fe7b949a2",
+    "repo": "boltons",
+    "revision": "3fe7b949a2307002c3e4dbecb858372f77f6bb78",
+    "base": "4e5faa3d7e4008d89e0d8bf1ea87b6d9a061a16d",
+    "title": "listutils: fix BarrelList list-compat methods; add sort(key, reverse) and index(start, stop) (#596, #544, #540, #538, #532, #530, #517, #575, #549, #514, #550, #592)",
+    "file": "boltons/listutils.py",
+    "targets": [
+      "BarrelList"
+    ],
+    "suites": [
+      "tests/test_listutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "ba0f4ee941c9a000b66251d4a39263a8ed009c2a3e0b77b8665c8aeff7ebe730",
+      "boltons/cacheutils.py": "77f6c35dc6332482c2f3f57b13059f3c1962641fbb7a6212aa7fd221c6d8aaad",
+      "boltons/debugutils.py": "e701ab82126836aa661f7e9272a9a8b339814ae602977b47213f0aebacfda283",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "6319c07cb68f18c2bfc01aa4393d0423463cf5d6357f229173d2d1e485e7b656",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "f290815c9dbe5c4d73ade849935dfb2814411a89aeff89c7afef60c7b3aaba72",
+      "boltons/gcutils.py": "e82a32093560c14bb8298532681a3338d2ec6f48d20ccf2f1a4496dd67a17f97",
+      "boltons/ioutils.py": "e4e73aaeb038bc240f687e8390c60f471a6b5b673a534c54cb9c9af101b995d2",
+      "boltons/iterutils.py": "7fb67f49dc1d895051549b523c2e21161e3c1f4e21590fa7fd09039386d08510",
+      "boltons/jsonutils.py": "46b92387597863e6a12d489a370220d03c2d70ebc795121f000d2b724b0fb50a",
+      "boltons/listutils.py": "5f45432e942b04040d3cc917f08a7a9fee7fc5339768591fa946ae0298ca882d",
+      "boltons/mathutils.py": "c4f32563bb0a9281d5b7a3770c661e5a3ae3c6c3ae2644f5ff0a608edce2d5e6",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "a60f04f5f27803429c7a79f3f51f9b286cba3bd997f122161f252c66ca0499bb",
+      "boltons/setutils.py": "d385936effa655abbd6bae772c08089e6c9ac8b266eff13105f4386fe1a58b43",
+      "boltons/socketutils.py": "b2d5da2d58dd3d05c14153a83f36da928fe6285a4a44850c2eab9877c1959adc",
+      "boltons/statsutils.py": "0c4d05a17b14244a880e5047c1823d1e1e522e6c5ee76c6b47f54d8bde791e68",
+      "boltons/strutils.py": "c5ecb7efd3b2e86f92545c18d8d72193f45a1bd1d0edaf3da65868aa0e8bcdda",
+      "boltons/tableutils.py": "0f01e27d91ab37d322db529f3e08873feefcea822fdbf760262093b3e01524ff",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "27f8f2999b698a3e6064f24b1ff312ef86358592a503ad2c0c5b4fd265ff430c",
+      "boltons/typeutils.py": "4da2b26d71386ee9010dfb52104e461ecba486ba5544a8cf50d9e26cd34e9c09",
+      "boltons/urlutils.py": "0de5f96e627483f3de1dce10fc4e5f8d913a36c800166842cd55970d4ddd0812",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_listutils.py": "121e1a852df238e2a722133836d3f3d82ebe7c882f63a62a5203c6bc1c74bff0"
+    },
+    "referenceHash": "5330c20a1cf4a0e960e39c70a18f6c77266550c308e561ac9b6a38c477e818a1",
+    "count": 13,
+    "symptoms": [
+      "test_barrel_list_del_stepped_slice_matches_list",
+      "test_barrel_list_list_compat_matches_list"
+    ]
+  },
+  {
+    "id": "b34643f371",
+    "repo": "cachetools",
+    "revision": "b34643f37174751df37016899f4e7f5f6b189012",
+    "base": "36d4e87f3fd6ec557323e150dcb40123312f2730",
+    "title": "Fix @cachedmethod class access with receiver as keyword argument.",
+    "file": "cachetools/_descriptor.py",
+    "targets": [
+      "_Unbound"
+    ],
+    "suites": [
+      "tests/test_cachedmethod.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "c9a28b2cafe876de585901d75278355771cb47e408fed4d598a9a6b8b7127622",
+      "cachetools/_cached.py": "f5c72f55adea90b993e76f08823dc433cfcf239028258ece91a678d41cd3af54",
+      "cachetools/_cachedmethod.py": "832f6e6cdaa5faf8826723150cd9b3a807d50520b27e8d2745596a7fc3298707",
+      "cachetools/_descriptor.py": "95f60d49c8bc8ce870c337cdf019038ce5e092393dc4e4ce3688cfa3478d9e8c",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "9550bd6914744c2fc6fd211dfb83cdae2d6206b1a1bfcf052d017cb23b39b49e",
+      "tests/__init__.py": "01504c124b96d9d677db220bd1346437051fdf547731191c5f8905e35b5cf5c1",
+      "tests/test_cachedmethod.py": "6b345676658f3c4a75525da0644d477a28fe7270d3d9918c654c9c925477fd48"
+    },
+    "referenceHash": "b181a4915e87d5d77f5f45decfa20437f6d7aca59e48f9a0e2f679fe9205963a",
+    "count": 60,
+    "symptoms": [
+      "test_class_call_keyword_receiver"
+    ]
+  },
+  {
+    "id": "4e5faa3d7e",
+    "repo": "boltons",
+    "revision": "4e5faa3d7e4008d89e0d8bf1ea87b6d9a061a16d",
+    "base": "961dcff3f42e73b245aef65e377fe82763b257bb",
+    "title": "Fix spooled stream write compatibility and backwards text seeks (#513)",
+    "file": "boltons/ioutils.py",
+    "targets": [
+      "SpooledBytesIO",
+      "SpooledStringIO"
+    ],
+    "suites": [
+      "tests/test_ioutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "ba0f4ee941c9a000b66251d4a39263a8ed009c2a3e0b77b8665c8aeff7ebe730",
+      "boltons/cacheutils.py": "77f6c35dc6332482c2f3f57b13059f3c1962641fbb7a6212aa7fd221c6d8aaad",
+      "boltons/debugutils.py": "e701ab82126836aa661f7e9272a9a8b339814ae602977b47213f0aebacfda283",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "6319c07cb68f18c2bfc01aa4393d0423463cf5d6357f229173d2d1e485e7b656",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "f290815c9dbe5c4d73ade849935dfb2814411a89aeff89c7afef60c7b3aaba72",
+      "boltons/gcutils.py": "e82a32093560c14bb8298532681a3338d2ec6f48d20ccf2f1a4496dd67a17f97",
+      "boltons/ioutils.py": "36727e503a7483d1f91efc7cd837e502dc4b560e1bff5f7f9e66cda09421b6bc",
+      "boltons/iterutils.py": "7fb67f49dc1d895051549b523c2e21161e3c1f4e21590fa7fd09039386d08510",
+      "boltons/jsonutils.py": "46b92387597863e6a12d489a370220d03c2d70ebc795121f000d2b724b0fb50a",
+      "boltons/listutils.py": "5f45432e942b04040d3cc917f08a7a9fee7fc5339768591fa946ae0298ca882d",
+      "boltons/mathutils.py": "c4f32563bb0a9281d5b7a3770c661e5a3ae3c6c3ae2644f5ff0a608edce2d5e6",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "a60f04f5f27803429c7a79f3f51f9b286cba3bd997f122161f252c66ca0499bb",
+      "boltons/setutils.py": "d385936effa655abbd6bae772c08089e6c9ac8b266eff13105f4386fe1a58b43",
+      "boltons/socketutils.py": "b2d5da2d58dd3d05c14153a83f36da928fe6285a4a44850c2eab9877c1959adc",
+      "boltons/statsutils.py": "0c4d05a17b14244a880e5047c1823d1e1e522e6c5ee76c6b47f54d8bde791e68",
+      "boltons/strutils.py": "c5ecb7efd3b2e86f92545c18d8d72193f45a1bd1d0edaf3da65868aa0e8bcdda",
+      "boltons/tableutils.py": "0f01e27d91ab37d322db529f3e08873feefcea822fdbf760262093b3e01524ff",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "27f8f2999b698a3e6064f24b1ff312ef86358592a503ad2c0c5b4fd265ff430c",
+      "boltons/typeutils.py": "4da2b26d71386ee9010dfb52104e461ecba486ba5544a8cf50d9e26cd34e9c09",
+      "boltons/urlutils.py": "0de5f96e627483f3de1dce10fc4e5f8d913a36c800166842cd55970d4ddd0812",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_ioutils.py": "cc9b6dec8438ad98ffea457c730152d9f60135d1235f03dbb4e94bf4b6b9121f"
+    },
+    "referenceHash": "e4e73aaeb038bc240f687e8390c60f471a6b5b673a534c54cb9c9af101b995d2",
+    "count": 88,
+    "symptoms": [
+      "test_buffer_write_rollover_uses_byte_count",
+      "test_buffered_writer_flush",
+      "test_negative_destination_rejected_without_moving",
+      "test_relative_backwards_seek_uses_character_position",
+      "test_write_returns_byte_count",
+      "test_write_returns_character_count"
+    ]
+  },
+  {
+    "id": "36d4e87f3f",
+    "repo": "cachetools",
+    "revision": "36d4e87f3fd6ec557323e150dcb40123312f2730",
+    "base": "6f23e2a7b75a42d30cb9d890ab3ca4059ee01bfd",
+    "title": "Forward \"pending\" keyword argument in cached methods.",
+    "file": "cachetools/_cachedmethod.py",
+    "targets": [
+      "_condition"
+    ],
+    "suites": [
+      "tests/test_cachedmethod.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "c9a28b2cafe876de585901d75278355771cb47e408fed4d598a9a6b8b7127622",
+      "cachetools/_cached.py": "f5c72f55adea90b993e76f08823dc433cfcf239028258ece91a678d41cd3af54",
+      "cachetools/_cachedmethod.py": "fab3db052680d7b779e5ccbf3a91247419e40eed95c438a2fbb527f43a9f9978",
+      "cachetools/_descriptor.py": "95f60d49c8bc8ce870c337cdf019038ce5e092393dc4e4ce3688cfa3478d9e8c",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "9550bd6914744c2fc6fd211dfb83cdae2d6206b1a1bfcf052d017cb23b39b49e",
+      "tests/__init__.py": "01504c124b96d9d677db220bd1346437051fdf547731191c5f8905e35b5cf5c1",
+      "tests/test_cachedmethod.py": "8fd70fc7f326b69f2f4f91879efa0704071de2fcb10efcbc944c5f9d19d1600c"
+    },
+    "referenceHash": "832f6e6cdaa5faf8826723150cd9b3a807d50520b27e8d2745596a7fc3298707",
+    "count": 59,
+    "symptoms": [
+      "test_cond_pending_keyword"
+    ]
+  },
+  {
+    "id": "efff866a3b",
+    "repo": "boltons",
+    "revision": "efff866a3b66fdafc817894390742e1d8bc025e5",
+    "base": "5eb6cc045560abf320712f262346ae95fb66d448",
+    "title": "mathutils: preserve empty Bits through conversions (#468)",
+    "file": "boltons/mathutils.py",
+    "targets": [
+      "Bits"
+    ],
+    "suites": [
+      "tests/test_mathutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "57d162d009438f94f8bc71c8b527fc963eb951066f890c97730d4adc27f2c160",
+      "boltons/cacheutils.py": "cb22998f46013d91c96b28e141bfc75de274f793e384b3db9a9db59b0c820ea5",
+      "boltons/debugutils.py": "e701ab82126836aa661f7e9272a9a8b339814ae602977b47213f0aebacfda283",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "6319c07cb68f18c2bfc01aa4393d0423463cf5d6357f229173d2d1e485e7b656",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "f290815c9dbe5c4d73ade849935dfb2814411a89aeff89c7afef60c7b3aaba72",
+      "boltons/gcutils.py": "e82a32093560c14bb8298532681a3338d2ec6f48d20ccf2f1a4496dd67a17f97",
+      "boltons/ioutils.py": "36727e503a7483d1f91efc7cd837e502dc4b560e1bff5f7f9e66cda09421b6bc",
+      "boltons/iterutils.py": "7fb67f49dc1d895051549b523c2e21161e3c1f4e21590fa7fd09039386d08510",
+      "boltons/jsonutils.py": "df39d7d0bde25e1470719b7cdc5fdde043458c560a081ecc5cefce7e6303f9b1",
+      "boltons/listutils.py": "13a9a7b530a9238e7f6f0860a46846be9887903beb1db8eb4197b3282042e4e0",
+      "boltons/mathutils.py": "0aeac3312b66b3919ec93f35e9785c62f3d79bf6db82d60f3b5a3140b3d30ae5",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "a60f04f5f27803429c7a79f3f51f9b286cba3bd997f122161f252c66ca0499bb",
+      "boltons/setutils.py": "e420972df0a995919e69c0fea60ab31eb5afa07e91088a96218c2a9ddbecbef8",
+      "boltons/socketutils.py": "b2d5da2d58dd3d05c14153a83f36da928fe6285a4a44850c2eab9877c1959adc",
+      "boltons/statsutils.py": "b1e494927c70cbe0737ea8ec86b137fee141e2bd11c74ae70cfe7b5a31aedb2f",
+      "boltons/strutils.py": "942cf2e33492fa6eb48508d74cd96cf2545dec50c26a2ab361bbf81507317943",
+      "boltons/tableutils.py": "0f01e27d91ab37d322db529f3e08873feefcea822fdbf760262093b3e01524ff",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "27f8f2999b698a3e6064f24b1ff312ef86358592a503ad2c0c5b4fd265ff430c",
+      "boltons/typeutils.py": "4da2b26d71386ee9010dfb52104e461ecba486ba5544a8cf50d9e26cd34e9c09",
+      "boltons/urlutils.py": "a887ad3d6b4edaf12724d52063f25ec176b202ade6bcfe114964a6ff7a5968c4",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_mathutils.py": "4ebade6be193eec32db47e6f329816e335bf7d462acbe4874b4b811699a9df32"
+    },
+    "referenceHash": "c4f32563bb0a9281d5b7a3770c661e5a3ae3c6c3ae2644f5ff0a608edce2d5e6",
+    "count": 14,
+    "symptoms": [
+      "test_empty_bits_conversions"
+    ]
+  },
+  {
+    "id": "7cfc812172",
+    "repo": "cachetools",
+    "revision": "7cfc8121722879e31fd82aa748f915690c336100",
+    "base": "ec0b97b8a43dbd61fa83d702dadd2ff21131bd26",
+    "title": "Compute TTL expiration before changing cache state",
+    "file": "cachetools/__init__.py",
+    "targets": [
+      "TTLCache"
+    ],
+    "suites": [
+      "tests/test_ttl.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "c595cd9ea1ce7e52be423397398f33ad9fb8074d568bd664f229570e97f7a660",
+      "cachetools/_cached.py": "f918cb6517d3d2fdb3e5eaecbf187b069b3cb1d7c999791f5f2561c9f49f7f5c",
+      "cachetools/_cachedmethod.py": "6a500507f70afec58b0f3cc5df22332029d90c0c3a25ec0256009ba94e9ab9b9",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "9550bd6914744c2fc6fd211dfb83cdae2d6206b1a1bfcf052d017cb23b39b49e",
+      "tests/__init__.py": "72d99005a5d409aa14990b42b54646b726a4f3ca7a091a6f4831ff7701293eb8",
+      "tests/test_ttl.py": "963e7553e31dbaed08c853d028883e09cc37e3d6ea918b24803555665b827376"
+    },
+    "referenceHash": "630c4d9cb244d36f9ad8796de935f5a0779d9f35d5e34de003cea8d79f6c5eab",
+    "count": 32,
+    "symptoms": [
+      "test_ttl_expiration_overflow"
+    ]
+  },
+  {
+    "id": "5eb6cc0455",
+    "repo": "boltons",
+    "revision": "5eb6cc045560abf320712f262346ae95fb66d448",
+    "base": "19bd337cad0760945dfe0245434d8253156ee390",
+    "title": "mathutils: resolve negative Bits indices (#450)",
+    "file": "boltons/mathutils.py",
+    "targets": [
+      "Bits"
+    ],
+    "suites": [
+      "tests/test_mathutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "57d162d009438f94f8bc71c8b527fc963eb951066f890c97730d4adc27f2c160",
+      "boltons/cacheutils.py": "cb22998f46013d91c96b28e141bfc75de274f793e384b3db9a9db59b0c820ea5",
+      "boltons/debugutils.py": "e701ab82126836aa661f7e9272a9a8b339814ae602977b47213f0aebacfda283",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "6319c07cb68f18c2bfc01aa4393d0423463cf5d6357f229173d2d1e485e7b656",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "f290815c9dbe5c4d73ade849935dfb2814411a89aeff89c7afef60c7b3aaba72",
+      "boltons/gcutils.py": "e82a32093560c14bb8298532681a3338d2ec6f48d20ccf2f1a4496dd67a17f97",
+      "boltons/ioutils.py": "36727e503a7483d1f91efc7cd837e502dc4b560e1bff5f7f9e66cda09421b6bc",
+      "boltons/iterutils.py": "7fb67f49dc1d895051549b523c2e21161e3c1f4e21590fa7fd09039386d08510",
+      "boltons/jsonutils.py": "df39d7d0bde25e1470719b7cdc5fdde043458c560a081ecc5cefce7e6303f9b1",
+      "boltons/listutils.py": "13a9a7b530a9238e7f6f0860a46846be9887903beb1db8eb4197b3282042e4e0",
+      "boltons/mathutils.py": "3d81dc8b44136299857373a8f53d50dbf0be7aabfa34e7bcfee7c6b41b3b3236",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "a60f04f5f27803429c7a79f3f51f9b286cba3bd997f122161f252c66ca0499bb",
+      "boltons/setutils.py": "e420972df0a995919e69c0fea60ab31eb5afa07e91088a96218c2a9ddbecbef8",
+      "boltons/socketutils.py": "b2d5da2d58dd3d05c14153a83f36da928fe6285a4a44850c2eab9877c1959adc",
+      "boltons/statsutils.py": "b1e494927c70cbe0737ea8ec86b137fee141e2bd11c74ae70cfe7b5a31aedb2f",
+      "boltons/strutils.py": "942cf2e33492fa6eb48508d74cd96cf2545dec50c26a2ab361bbf81507317943",
+      "boltons/tableutils.py": "0f01e27d91ab37d322db529f3e08873feefcea822fdbf760262093b3e01524ff",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "27f8f2999b698a3e6064f24b1ff312ef86358592a503ad2c0c5b4fd265ff430c",
+      "boltons/typeutils.py": "4da2b26d71386ee9010dfb52104e461ecba486ba5544a8cf50d9e26cd34e9c09",
+      "boltons/urlutils.py": "a887ad3d6b4edaf12724d52063f25ec176b202ade6bcfe114964a6ff7a5968c4",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_mathutils.py": "9331906c1e944368f677e06731bda4fb114a50d8eb1df992fe87767e644ea94b"
+    },
+    "referenceHash": "0aeac3312b66b3919ec93f35e9785c62f3d79bf6db82d60f3b5a3140b3d30ae5",
+    "count": 12,
+    "symptoms": [
+      "test_bits"
+    ]
+  },
+  {
+    "id": "ec0b97b8a4",
+    "repo": "cachetools",
+    "revision": "ec0b97b8a43dbd61fa83d702dadd2ff21131bd26",
+    "base": "aa73a19299432530eb9b1c0f9acecde6ad96c9e0",
+    "title": "Fix #437: Preserve cachedmethod super dispatch and expand inheritance coverage",
+    "file": "cachetools/_cachedmethod.py",
+    "targets": [
+      "_DescriptorBase"
+    ],
+    "suites": [
+      "tests/test_cachedmethod.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "c595cd9ea1ce7e52be423397398f33ad9fb8074d568bd664f229570e97f7a660",
+      "cachetools/_cached.py": "f918cb6517d3d2fdb3e5eaecbf187b069b3cb1d7c999791f5f2561c9f49f7f5c",
+      "cachetools/_cachedmethod.py": "0ccfc42617544389ba70d2b5f1c3de12e2b08c2b508d2a55a097ef49d98d49d0",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "9550bd6914744c2fc6fd211dfb83cdae2d6206b1a1bfcf052d017cb23b39b49e",
+      "tests/__init__.py": "72d99005a5d409aa14990b42b54646b726a4f3ca7a091a6f4831ff7701293eb8",
+      "tests/test_cachedmethod.py": "0d276a016da5a1bd034dbb547f9cd11ff59c1854e4681b8dc223099fc55553e1"
+    },
+    "referenceHash": "6a500507f70afec58b0f3cc5df22332029d90c0c3a25ec0256009ba94e9ab9b9",
+    "count": 52,
+    "symptoms": [
+      "test_super_decorated_override",
+      "test_super_multilevel_override",
+      "test_super_undecorated_override"
+    ]
+  },
+  {
+    "id": "8789df2cc3",
+    "repo": "boltons",
+    "revision": "8789df2cc35a4d9ddfebfa59c14f3e80e34234e1",
+    "base": "dfd632467c06089a19427e14010e83f57502c9bc",
+    "title": "timeutils: match timezone for default relative time (#469)",
+    "file": "boltons/timeutils.py",
+    "targets": [
+      "decimal_relative_time"
+    ],
+    "suites": [
+      "tests/test_timeutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "57d162d009438f94f8bc71c8b527fc963eb951066f890c97730d4adc27f2c160",
+      "boltons/cacheutils.py": "cb22998f46013d91c96b28e141bfc75de274f793e384b3db9a9db59b0c820ea5",
+      "boltons/debugutils.py": "e701ab82126836aa661f7e9272a9a8b339814ae602977b47213f0aebacfda283",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "6319c07cb68f18c2bfc01aa4393d0423463cf5d6357f229173d2d1e485e7b656",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "f290815c9dbe5c4d73ade849935dfb2814411a89aeff89c7afef60c7b3aaba72",
+      "boltons/gcutils.py": "e82a32093560c14bb8298532681a3338d2ec6f48d20ccf2f1a4496dd67a17f97",
+      "boltons/ioutils.py": "36727e503a7483d1f91efc7cd837e502dc4b560e1bff5f7f9e66cda09421b6bc",
+      "boltons/iterutils.py": "7fb67f49dc1d895051549b523c2e21161e3c1f4e21590fa7fd09039386d08510",
+      "boltons/jsonutils.py": "df39d7d0bde25e1470719b7cdc5fdde043458c560a081ecc5cefce7e6303f9b1",
+      "boltons/listutils.py": "13a9a7b530a9238e7f6f0860a46846be9887903beb1db8eb4197b3282042e4e0",
+      "boltons/mathutils.py": "3d81dc8b44136299857373a8f53d50dbf0be7aabfa34e7bcfee7c6b41b3b3236",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "a60f04f5f27803429c7a79f3f51f9b286cba3bd997f122161f252c66ca0499bb",
+      "boltons/setutils.py": "e420972df0a995919e69c0fea60ab31eb5afa07e91088a96218c2a9ddbecbef8",
+      "boltons/socketutils.py": "b2d5da2d58dd3d05c14153a83f36da928fe6285a4a44850c2eab9877c1959adc",
+      "boltons/statsutils.py": "b1e494927c70cbe0737ea8ec86b137fee141e2bd11c74ae70cfe7b5a31aedb2f",
+      "boltons/strutils.py": "942cf2e33492fa6eb48508d74cd96cf2545dec50c26a2ab361bbf81507317943",
+      "boltons/tableutils.py": "0f01e27d91ab37d322db529f3e08873feefcea822fdbf760262093b3e01524ff",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "e8578217075b8eaa94222a12eb272865bc96934f0e5907fe8c8d1ad76cba63dc",
+      "boltons/typeutils.py": "4da2b26d71386ee9010dfb52104e461ecba486ba5544a8cf50d9e26cd34e9c09",
+      "boltons/urlutils.py": "a887ad3d6b4edaf12724d52063f25ec176b202ade6bcfe114964a6ff7a5968c4",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_timeutils.py": "94fe3c442187110e726c1ad4f5a0f8a9231702ee56792473ba87cd942da2fb48"
+    },
+    "referenceHash": "aa7d98c70beb44c7a8ae76e5b22a9c3a865b09a2d5586ddcd24e8f7065557604",
+    "count": 11,
+    "symptoms": [
+      "test_relative_time_defaults_to_matching_timezone"
+    ]
+  },
+  {
+    "id": "aa73a19299",
+    "repo": "cachetools",
+    "revision": "aa73a19299432530eb9b1c0f9acecde6ad96c9e0",
+    "base": "0985ec0d8fefdce90bcbba2dfe88117dad9bb6f6",
+    "title": "Fix #435: Restore class access to cached instance methods (#436)",
+    "file": "cachetools/_cachedmethod.py",
+    "targets": [
+      "_DescriptorBase"
+    ],
+    "suites": [
+      "tests/test_cachedmethod.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "c595cd9ea1ce7e52be423397398f33ad9fb8074d568bd664f229570e97f7a660",
+      "cachetools/_cached.py": "f918cb6517d3d2fdb3e5eaecbf187b069b3cb1d7c999791f5f2561c9f49f7f5c",
+      "cachetools/_cachedmethod.py": "d02cd5a8c33e8b244f78c6ce26580dbfb89ed521fb25b637d5cec6070e390ce0",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "9550bd6914744c2fc6fd211dfb83cdae2d6206b1a1bfcf052d017cb23b39b49e",
+      "tests/__init__.py": "72d99005a5d409aa14990b42b54646b726a4f3ca7a091a6f4831ff7701293eb8",
+      "tests/test_cachedmethod.py": "6aa279f273afcb7690af1bc18711263efb298783e688e5bb1f9db299aacd6b8d"
+    },
+    "referenceHash": "0ccfc42617544389ba70d2b5f1c3de12e2b08c2b508d2a55a097ef49d98d49d0",
+    "count": 49,
+    "symptoms": [
+      "test_base_class_call",
+      "test_class_call"
+    ]
+  },
+  {
+    "id": "f5f5cd867e",
+    "repo": "boltons",
+    "revision": "f5f5cd867ee98f15def2b6a19bfba203de29b961",
+    "base": "970051b66474ac37383c5d990c169c794e20eb88",
+    "title": "iterutils: correct inclusive GUIDerator size message (#451)",
+    "file": "boltons/iterutils.py",
+    "targets": [
+      "GUIDerator"
+    ],
+    "suites": [
+      "tests/test_iterutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "57d162d009438f94f8bc71c8b527fc963eb951066f890c97730d4adc27f2c160",
+      "boltons/cacheutils.py": "cb22998f46013d91c96b28e141bfc75de274f793e384b3db9a9db59b0c820ea5",
+      "boltons/debugutils.py": "e701ab82126836aa661f7e9272a9a8b339814ae602977b47213f0aebacfda283",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "6319c07cb68f18c2bfc01aa4393d0423463cf5d6357f229173d2d1e485e7b656",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "f290815c9dbe5c4d73ade849935dfb2814411a89aeff89c7afef60c7b3aaba72",
+      "boltons/gcutils.py": "e82a32093560c14bb8298532681a3338d2ec6f48d20ccf2f1a4496dd67a17f97",
+      "boltons/ioutils.py": "36727e503a7483d1f91efc7cd837e502dc4b560e1bff5f7f9e66cda09421b6bc",
+      "boltons/iterutils.py": "9e196584a6ec6cba8cf175b8a2d99567802d75ba23bac1234255d57beebbe35b",
+      "boltons/jsonutils.py": "df39d7d0bde25e1470719b7cdc5fdde043458c560a081ecc5cefce7e6303f9b1",
+      "boltons/listutils.py": "13a9a7b530a9238e7f6f0860a46846be9887903beb1db8eb4197b3282042e4e0",
+      "boltons/mathutils.py": "3d81dc8b44136299857373a8f53d50dbf0be7aabfa34e7bcfee7c6b41b3b3236",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "a60f04f5f27803429c7a79f3f51f9b286cba3bd997f122161f252c66ca0499bb",
+      "boltons/setutils.py": "e420972df0a995919e69c0fea60ab31eb5afa07e91088a96218c2a9ddbecbef8",
+      "boltons/socketutils.py": "b2d5da2d58dd3d05c14153a83f36da928fe6285a4a44850c2eab9877c1959adc",
+      "boltons/statsutils.py": "b1e494927c70cbe0737ea8ec86b137fee141e2bd11c74ae70cfe7b5a31aedb2f",
+      "boltons/strutils.py": "942cf2e33492fa6eb48508d74cd96cf2545dec50c26a2ab361bbf81507317943",
+      "boltons/tableutils.py": "0f01e27d91ab37d322db529f3e08873feefcea822fdbf760262093b3e01524ff",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "e8578217075b8eaa94222a12eb272865bc96934f0e5907fe8c8d1ad76cba63dc",
+      "boltons/typeutils.py": "4da2b26d71386ee9010dfb52104e461ecba486ba5544a8cf50d9e26cd34e9c09",
+      "boltons/urlutils.py": "a887ad3d6b4edaf12724d52063f25ec176b202ade6bcfe114964a6ff7a5968c4",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_iterutils.py": "3c1678baebaaace978f2e41cf3d6dd47b20391a3f91d9996eac2f02824c79e6d"
+    },
+    "referenceHash": "7fb67f49dc1d895051549b523c2e21161e3c1f4e21590fa7fd09039386d08510",
+    "count": 51,
+    "symptoms": [
+      "test_guiderator_size_bounds"
+    ]
+  },
+  {
+    "id": "bcf9e8176e",
+    "repo": "cachetools",
+    "revision": "bcf9e8176ebe16da58751fce971c98ffe045ede1",
+    "base": "eadb91cc9d54a57d6738386bc5c575ff3c7d22ec",
+    "title": "Fix #423: Detect an empty RRCache before calling choice.",
+    "file": "cachetools/__init__.py",
+    "targets": [
+      "RRCache"
+    ],
+    "suites": [
+      "tests/test_rr.py"
+    ],
+    "hashes": {
+      "cachetools/__init__.py": "525ba807fed4af10744f068b5f9b81710903b6f73ee897469d3bf615847e2bd0",
+      "cachetools/_cached.py": "e4a75ee34a6d1b582ec8567080ca90eca9c330f0c8f878b7372a861dbc1e18f4",
+      "cachetools/_cachedmethod.py": "ad2e75ebb6d3131225f36ce63c6f281700e675aff79ce2d447f8e97132b4ecb4",
+      "cachetools/func.py": "87724e4fc82303fd5172cc9fd03c7aaf6a767c6c477f3cb74a245fc45ebf7816",
+      "cachetools/keys.py": "9550bd6914744c2fc6fd211dfb83cdae2d6206b1a1bfcf052d017cb23b39b49e",
+      "tests/__init__.py": "72d99005a5d409aa14990b42b54646b726a4f3ca7a091a6f4831ff7701293eb8",
+      "tests/test_rr.py": "995ee7555ebe96c8b4f988c23a8923de980b5f0c42ca073906988e28dd773ec2"
+    },
+    "referenceHash": "2ea1726e82d41a54dd039417a974217978e4875387607a581b5e4897f0c30672",
+    "count": 29,
+    "symptoms": [
+      "test_rr_popitem_empty_custom_choice"
+    ]
+  },
+  {
+    "id": "970051b664",
+    "repo": "boltons",
+    "revision": "970051b66474ac37383c5d990c169c794e20eb88",
+    "base": "9decba3e5736f61180eec274420ced0e572e30e6",
+    "title": "namedutils: reject empty type and field names (#462)",
+    "file": "boltons/namedutils.py",
+    "targets": [
+      "namedtuple",
+      "namedlist"
+    ],
+    "suites": [
+      "tests/test_namedutils.py"
+    ],
+    "hashes": {
+      "boltons/__init__.py": "57d162d009438f94f8bc71c8b527fc963eb951066f890c97730d4adc27f2c160",
+      "boltons/cacheutils.py": "cb22998f46013d91c96b28e141bfc75de274f793e384b3db9a9db59b0c820ea5",
+      "boltons/debugutils.py": "e701ab82126836aa661f7e9272a9a8b339814ae602977b47213f0aebacfda283",
+      "boltons/deprutils.py": "d8f2c0fdce9d8276466127f093771e1a0a8844bcd1bd92e6880f30d2782e0151",
+      "boltons/dictutils.py": "6319c07cb68f18c2bfc01aa4393d0423463cf5d6357f229173d2d1e485e7b656",
+      "boltons/easterutils.py": "1bfc6e9e05606689ab4087b00585c183ff4fcc4eb4a423f9be153a0be6818d40",
+      "boltons/ecoutils.py": "ce3663d4e772fe871c17dcd0847717f8a610616a6b0141106564bedc5ab8a3b6",
+      "boltons/excutils.py": "6a2eddd26f46dbdceeda125bd20379d52ffc98a941fe867e3434d17b93119957",
+      "boltons/fileutils.py": "0c2025cf1e649eabd511a84303b491c19ea59cdcac2f958f9a90b7e39e0a8b0e",
+      "boltons/formatutils.py": "15c7963d5c97b11ec7a419e9e4aec7c20ca765bcf701306510c9c57c7eaeb1a4",
+      "boltons/funcutils.py": "f290815c9dbe5c4d73ade849935dfb2814411a89aeff89c7afef60c7b3aaba72",
+      "boltons/gcutils.py": "e82a32093560c14bb8298532681a3338d2ec6f48d20ccf2f1a4496dd67a17f97",
+      "boltons/ioutils.py": "36727e503a7483d1f91efc7cd837e502dc4b560e1bff5f7f9e66cda09421b6bc",
+      "boltons/iterutils.py": "9e196584a6ec6cba8cf175b8a2d99567802d75ba23bac1234255d57beebbe35b",
+      "boltons/jsonutils.py": "df39d7d0bde25e1470719b7cdc5fdde043458c560a081ecc5cefce7e6303f9b1",
+      "boltons/listutils.py": "13a9a7b530a9238e7f6f0860a46846be9887903beb1db8eb4197b3282042e4e0",
+      "boltons/mathutils.py": "3d81dc8b44136299857373a8f53d50dbf0be7aabfa34e7bcfee7c6b41b3b3236",
+      "boltons/mboxutils.py": "426b5211f7b3ce6ee9d1c80d794b56d9544435865b48a016d1955cd0a1e0320d",
+      "boltons/namedutils.py": "13f1273386f5695c474099cf22fcc00dcfcccda3719e1ff30df8a138c3dcdf96",
+      "boltons/pathutils.py": "667a4bb46ed79f66af83b07fac419f3f91576c2e7ed404e11f28cd68b4645fbd",
+      "boltons/queueutils.py": "a60f04f5f27803429c7a79f3f51f9b286cba3bd997f122161f252c66ca0499bb",
+      "boltons/setutils.py": "e420972df0a995919e69c0fea60ab31eb5afa07e91088a96218c2a9ddbecbef8",
+      "boltons/socketutils.py": "b2d5da2d58dd3d05c14153a83f36da928fe6285a4a44850c2eab9877c1959adc",
+      "boltons/statsutils.py": "b1e494927c70cbe0737ea8ec86b137fee141e2bd11c74ae70cfe7b5a31aedb2f",
+      "boltons/strutils.py": "942cf2e33492fa6eb48508d74cd96cf2545dec50c26a2ab361bbf81507317943",
+      "boltons/tableutils.py": "0f01e27d91ab37d322db529f3e08873feefcea822fdbf760262093b3e01524ff",
+      "boltons/tbutils.py": "7cd7fb1b7ce1873c37ee3053bb59d8166b671cf667013bd27e2fdbc52ab03e29",
+      "boltons/timeutils.py": "e8578217075b8eaa94222a12eb272865bc96934f0e5907fe8c8d1ad76cba63dc",
+      "boltons/typeutils.py": "4da2b26d71386ee9010dfb52104e461ecba486ba5544a8cf50d9e26cd34e9c09",
+      "boltons/urlutils.py": "a887ad3d6b4edaf12724d52063f25ec176b202ade6bcfe114964a6ff7a5968c4",
+      "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tests/conftest.py": "91934bf3791e19404372fe5a9aeb4470c2f0bc3afb592eb2df2f6ffca1df1a2a",
+      "tests/test_namedutils.py": "bfbe635be39c1cdc0b58a23a80ea990967559eb3dfebceb719c02c4be0f62bec"
+    },
+    "referenceHash": "0f5a4a0e196c7d918762928bfd9157c29d411a9d827ae7f45a53c43328887224",
+    "count": 11,
+    "symptoms": [
+      "test_empty_field_name_raises_value_error",
+      "test_empty_type_name_raises_value_error"
+    ]
+  }
+]
