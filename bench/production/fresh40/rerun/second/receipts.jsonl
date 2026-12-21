@@ -1,0 +1,29 @@
+{"id":"bddb69038b","attempt":1,"role":"writer","model":"opus","usd":0.0539638,"input":2,"read":979,"write":5725,"output":398}
+{"id":"dc2329d07d","attempt":1,"role":"writer","model":"opus","usd":0.038503800000000005,"input":2,"read":979,"write":2810,"output":791}
+{"id":"f66d12c245","attempt":1,"role":"writer","model":"opus","usd":0.0429558,"input":2,"read":979,"write":2834,"output":1004}
+{"id":"2d57ce2b15","attempt":1,"role":"writer","model":"opus","usd":0.0791158,"input":2,"read":979,"write":6529,"output":1334}
+{"id":"dc2329d07d","attempt":1,"role":"reviewer","model":"opus","usd":0.0263518,"input":2,"read":979,"write":1871,"output":559}
+{"id":"bddb69038b","attempt":1,"role":"reviewer","model":"opus","usd":0.0664758,"input":2,"read":979,"write":7204,"output":432}
+{"id":"bddb69038b","assisted":false,"digest":"524a75a74c973954778de63b2e0f953f285fadac1ebf0a310dcdae3be2aaacf4","passed":true,"correct":2365,"expected":2365,"verdict":"APPROVE","reviewFormat":true,"focusedPass":true,"reason":"passed","attempt":1,"ms":21978}
+{"id":"7d0d95ab1a","attempt":1,"role":"writer","model":"opus","usd":0.0712038,"input":2,"read":979,"write":6330,"output":1018}
+{"id":"f66d12c245","attempt":1,"role":"reviewer","model":"opus","usd":0.0291518,"input":2,"read":979,"write":2221,"output":559}
+{"id":"f66d12c245","assisted":false,"digest":"160c50d670bf4a72040c1d39bc264df26b08f0c08e96cda6ee647a6f139aa823","passed":true,"correct":88,"expected":88,"verdict":"APPROVE","reviewFormat":true,"focusedPass":true,"reason":"passed","attempt":1,"ms":24562}
+{"id":"2d57ce2b15","attempt":2,"role":"writer","model":"opus","usd":0.0704118,"input":2,"read":979,"write":5636,"output":1256}
+{"id":"7d0d95ab1a","attempt":1,"role":"reviewer","model":"opus","usd":0.0699438,"input":2,"read":979,"write":8350,"output":147}
+{"id":"dc2329d07d","attempt":2,"role":"writer","model":"opus","usd":0.0409758,"input":2,"read":979,"write":2834,"output":905}
+{"id":"d1f2ab570d","attempt":1,"role":"writer","model":"opus","usd":0.0489678,"input":2,"read":979,"write":3993,"output":841}
+{"id":"dc2329d07d","attempt":2,"role":"reviewer","model":"opus","usd":0.024763800000000002,"input":2,"read":979,"write":1840,"output":492}
+{"id":"dc2329d07d","assisted":false,"digest":"b57fd651a5dc6dee4523bc417ec75b983b11f8a8bd676db54ce0760b670c6670","passed":true,"correct":76,"expected":76,"verdict":"APPROVE","reviewFormat":true,"focusedPass":true,"reason":"passed","attempt":2,"ms":41693}
+{"id":"d1f2ab570d","attempt":2,"role":"writer","model":"opus","usd":0.0516238,"input":2,"read":979,"write":4240,"output":875}
+{"id":"2d57ce2b15","attempt":3,"role":"writer","model":"opus","usd":0.0760078,"input":2,"read":979,"write":5623,"output":1541}
+{"id":"2d57ce2b15","feedback":"AssertionError: _resolve('leaf') call not found","assisted":false,"digest":"77d163dfc54c1d4835d7219903e9bf26839236dce21820d74bc29752b4008fdc","passed":false,"correct":0,"expected":43,"focusedPass":false,"reason":"tests","attempt":3,"ms":47297}
+{"id":"7d0d95ab1a","attempt":2,"role":"writer","model":"opus","usd":0.08528379999999999,"input":2,"read":979,"write":6450,"output":1674}
+{"id":"a6bf885947","attempt":1,"role":"writer","model":"opus","usd":0.0798478,"input":2,"read":979,"write":5138,"output":1927}
+{"id":"d1f2ab570d","attempt":3,"role":"writer","model":"opus","usd":0.0510718,"input":2,"read":979,"write":4206,"output":861}
+{"id":"d1f2ab570d","feedback":"AttributeError: module 'bottle' has no attribute 'new_module'","assisted":false,"digest":"272d13ed6d0d6f540d2dd0f0717cc6b466c96046dc20da73489069ecb74fd77e","passed":false,"correct":0,"expected":5,"focusedPass":false,"reason":"tests","attempt":3,"ms":36040}
+{"id":"7d0d95ab1a","attempt":3,"role":"writer","model":"opus","usd":0.0716758,"input":2,"read":979,"write":6849,"output":834}
+{"id":"7d0d95ab1a","feedback":"AssertionError: 10 not less than 10","assisted":false,"digest":"e47af7988f9a2f09b7ba47c80de72b05d26d9c4547191bdad7bd46d936f87356","passed":false,"correct":0,"expected":5,"focusedPass":false,"reason":"tests","attempt":3,"ms":62141}
+{"id":"a6bf885947","attempt":2,"role":"writer","model":"opus","usd":0.07800780000000002,"input":2,"read":979,"write":5008,"output":1887}
+{"id":"a6bf885947","attempt":2,"role":"reviewer","model":"opus","usd":0.0621038,"input":2,"read":979,"write":5785,"output":781}
+{"id":"a6bf885947","attempt":3,"role":"writer","model":"opus","usd":0.0665318,"input":2,"read":979,"write":4986,"output":1322}
+{"id":"a6bf885947","feedback":"ValueError: Invalid element name: \"/\" not allowed","assisted":false,"digest":"32398501572213f1474cdba3d5a0fc8d9ecc0797ac2d06fff9fdb5404b171199","passed":false,"correct":0,"expected":102,"focusedPass":false,"reason":"tests","attempt":3,"ms":72595}

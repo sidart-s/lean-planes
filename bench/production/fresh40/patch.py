@@ -6,7 +6,7 @@ def blocks(source,names):
     return {n.name:''.join(lines[n.lineno-1:n.end_lineno]) for n in ast.parse(source).body
             if isinstance(n,(ast.FunctionDef,ast.ClassDef)) and n.name in names}
 
-def patch(source,names,answer):
+def patch(source,names,answer,allow_imports=False):
     original=source
     answer=answer.strip()
     if answer.startswith('```json\n') and answer.endswith('\n```'):
@@ -18,6 +18,15 @@ def patch(source,names,answer):
         if not isinstance(edit,dict) or set(edit) not in ({'old','new'},{'target','old','new'}):raise ValueError('format')
         old,new=edit['old'],edit['new']
         if not isinstance(old,str) or not isinstance(new,str) or not old.strip() or old==new:raise ValueError('edit')
+        if allow_imports and edit.get('target')=='@imports':
+            nodes=[n for n in ast.parse(source).body if isinstance(n,(ast.Import,ast.ImportFrom))]
+            matches=[ast.get_source_segment(source,n) for n in nodes]
+            matches=[m for m in matches if old in m]
+            if len(matches)!=1 or source.count(matches[0])!=1 or matches[0].count(old)!=1:raise ValueError('import scope')
+            changed=matches[0].replace(old,new)
+            if not changed.strip() or not all(isinstance(n,(ast.Import,ast.ImportFrom)) for n in ast.parse(changed).body):raise ValueError('only imports')
+            source=source.replace(matches[0],changed)
+            continue
         matches=[key for key,s in parts.items() if edit.get('target',key)==key and s.count(old)]
         if not matches:raise ValueError('missing target or exact substring')
         if len(matches)!=1 or parts[matches[0]].count(old)!=1:raise ValueError('ambiguous')
@@ -29,6 +38,10 @@ def patch(source,names,answer):
     if blocks(source,names)!=parts:raise ValueError('scope')
     if not preserved(original,source):raise ValueError('changed upstream doctest')
     return source
+
+def migration(t):
+    title=t['title'].lower()
+    return 'deprecat' in title and ('import' in title or 'module' in title)
 
 def freeze(root,controls):
     rows=[json.loads(l) for l in Path(controls).read_text().splitlines()]
@@ -54,7 +67,7 @@ if __name__=='__main__':
         if sys.argv[1]=='show':
             print(''.join(blocks(source,t['targets']).values()))
         elif sys.argv[1]=='apply':
-            try: path.write_bytes(patch(source,t['targets'],sys.stdin.buffer.read().decode()).encode())
+            try: path.write_bytes(patch(source,t['targets'],sys.stdin.buffer.read().decode(),migration(t)).encode())
             except (SyntaxError,ValueError,TypeError) as exc:
                 print(str(exc)[:160],file=sys.stderr)
                 sys.exit(2)

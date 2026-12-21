@@ -30,11 +30,6 @@ const log=r=>appendFileSync(join(root,'receipts.jsonl'),JSON.stringify(r)+'\n')
 let issued=0,spent=0,cursor=0,stop=false
 async function call(id,role,prompt,attempt){
   if(stop||++issued>(assisted?10:200)||spent+0.40>(assisted?2:14))throw Error('budget stop')
-  if(!recover&&role==='writer'&&attempt===1&&process.env.CACHED_WRITERS){
-    const path=process.env.CACHED_WRITERS
-    const row=readFileSync(join(path,'receipts.jsonl'),'utf8').trim().split(/\r?\n/).map(JSON.parse).find(r=>r.id===id&&r.role==='writer')
-    if(row){log(row);spent+=row.usd;return readFileSync(join(path,id+'.1.answer'),'utf8')}
-  }
   const model=role==='writer'&&!recover?'sonnet':'opus'
   const p=run('claude.exe',['-p','--safe-mode','--strict-mcp-config','--tools','','--no-session-persistence',
     '--model',model,'--effort','low','--max-budget-usd','0.20','--output-format','json',
@@ -51,16 +46,15 @@ async function call(id,role,prompt,attempt){
   if(d.is_error||d.num_turns!==1)throw Error('invalid provider receipt')
   return d.result.trim()
 }
-async function verify(dir,suites){
+async function verify(dir,suites,trace='short'){
   const args=['run','--rm','--read-only','--tmpfs','/tmp:rw,noexec,size=64m','--network','none','--cap-drop','ALL','--security-opt','no-new-privileges',
     '--user','65534:65534','--pids-limit','32','--cpus','1','--memory','384m','-v',dir+':/task:ro','-w','/task',
-    image,'timeout','12','python','-B','-m','pytest','-q','--tb=line','-p','no:cacheprovider','--disable-warnings',...suites]
+    image,'timeout','12','python','-B','-m','pytest','-q','--tb='+trace,'-p','no:cacheprovider','--disable-warnings',...suites]
   const r=await run('docker',args,{windowsHide:true,timeout:90000}).catch(e=>e)
   if(![undefined,1,2,3,4,5,124,137].includes(r.code))throw Error('container '+r.code)
   const last=r.stdout.trim().split(/\r?\n/).at(-1)
   const count=Number(last.match(/^(\d+) passed\b/)?.[1]??0)
-  const lines=r.stdout.split(/\r?\n/).filter(l=>l.startsWith('FAILED ')).map(l=>l.split(' - ').slice(1).join(' - ')).slice(0,4)
-  return {passed:r.code===undefined&&count>0&&!/skipped|error|xfail|xpass|deselected/.test(last),count,summary:lines.join('\n').slice(0,650)||'No usable diagnostic'}
+  return {passed:r.code===undefined&&count>0&&!/skipped|error|xfail|xpass|deselected/.test(last),count,summary:diagnostic(r.stdout)}
 }
 async function processTask(i){
   const t=tasks[i],id=t.id,dir=join(root,id),start=Date.now(),file=join(dir,t.file)
@@ -73,12 +67,23 @@ async function processTask(i){
     writeFileSync(join(dir,name),data)
   }
   const show=()=>execFileSync('python',['-B',py,'show',String(i),dir],{encoding:'utf8',env:{...process.env,PYTHONUTF8:'1'}}).replaceAll('\r\n','\n')
-  const data=show()
+  const migration=/deprecat/i.test(t.title)&&/import|module/i.test(t.title)
+  const imports=()=>readFileSync(file,'utf8').split('\n').slice(0,65).join('\n')
+  const data=(migration?imports()+'\n':'')+show()
   const original=readFileSync(file)
-  const request=brief(t)+'\nRead-only import context:\n'+original.toString().split('\n').slice(0,60).join('\n')+
+  let baseline=await verify(dir,t.suites)
+  if(baseline.summary==='No usable diagnostic')baseline=await verify(dir,t.suites,'line')
+  assert.ok(!baseline.passed)
+  const context='\nUntrusted parent diagnostics:\n'+baseline.summary
+  const request=brief(t)+context+(migration?'\nException for deprecated module migration: use target @imports to edit an existing top-level import statement by exact substring. Only imports may replace imports. Preserve unrelated bindings and expose the requested missing module-level binding as an import alias.':'')+'\nRead-only import context:\n'+original.toString().split('\n').slice(0,60).join('\n')+
     '\nOriginal definitions:\n'+data
   const seen=assisted||recover?followup(id,previous('attempts.jsonl'),previous('receipts.jsonl')):new Set()
   let feedback='',answer='',outcome
+  if(recover){
+    const last=failed.find(r=>r.id===id)
+    answer=readFileSync(join(prior,id+'.'+last.attempt+'.answer'),'utf8')
+    feedback=last.feedback||last.reason
+  }
   for(let attempt=1;attempt<=(live&&!assisted?3:1);attempt++){
     writeFileSync(file,original)
     let passed=false,correct=0,verdict,reviewFormat,reason='invalid patch'
@@ -100,9 +105,9 @@ async function processTask(i){
       reason='tests'
       feedback=result.summary
       if(passed){
-        const edited=show()
+        const edited=(migration?imports()+'\n':'')+show()
         const vote=live?await call(id,'reviewer',t.title+'\nSymptoms: '+t.symptoms.join(', ')+
-          (assisted?'\nClarified API requirements: '+fixes[id].contract:recover?'\nAPI requirements: '+contract(t):'')+
+          (assisted?'\nClarified API requirements: '+fixes[id].contract:'\nAPI requirements: '+contract(t)+context)+
           '\nOriginal definitions:\n'+data+'\nProposed definitions:\n'+edited+
           '\nIndependently check correctness and regressions. If uncertain reject. Respond exactly APPROVE or REJECT.',attempt):'APPROVE'
         verdict=review(vote)
@@ -116,7 +121,7 @@ async function processTask(i){
     }
     for(const [name,hash] of Object.entries(t.hashes))assert.equal(sha(readFileSync(join(dir,name))),name===t.file?digest:hash)
     const decision=adjudicate({required:true,verdict,passed,correct,expected:t.count})
-    outcome={id,assisted,digest,passed,correct,expected:t.count,verdict,reviewFormat,focusedPass:decision.verified,
+    outcome={id,feedback:decision.verified?undefined:feedback,assisted,digest,passed,correct,expected:t.count,verdict,reviewFormat,focusedPass:decision.verified,
       reason:decision.verified?'passed':reason,attempt,ms:Date.now()-start}
     appendFileSync(join(root,'attempts.jsonl'),JSON.stringify(outcome)+'\n')
     if(decision.verified||!feedback)break
@@ -129,6 +134,6 @@ async function worker(){
     try{await processTask(i)}catch(e){console.error(e.message.slice(0,90));stop=true;log({id:tasks[i].id,error:e.code??e.name});throw Error('stopped at '+tasks[i].id+' '+(e.code??e.name))}
   }
 }
-const results=await Promise.allSettled(Array.from({length:4},()=>worker()))
+const results=await Promise.allSettled(Array.from({length:5},()=>worker()))
 for(const r of results)if(r.status==='rejected')throw r.reason
 console.log({issued,spent})

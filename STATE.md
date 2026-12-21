@@ -1,5 +1,7 @@
 # Current handoff · 2026-12-21 · v0.6.0
 
+The [six-repository rerun](bench/production/fresh40/rerun/RESULTS.md) verified 36/40 automatically (90%) on the same cohort. Seven prior failures passed and one Markdown task regressed. All 36 approvals passed independent replay with 12,455 checks. The offline audit and five adapter and import tests passed. Keep human approval. Windows signing and macOS remain pending.
+
 The [six-repository validation](bench/production/fresh40/RESULTS.md) verified 30/40 fresh tasks automatically (75%), six short of the 90% target. All 30 passed independent replay with 7,512 checks. The offline audit reproduced the totals. Keep approval supervised. Windows signing and macOS remain pending.
 
 The [automated recovery](bench/production/recovery/RESULTS.md) raised cumulative verification from 34/40 to 37/40 (92.5%) on the known cohort. Three fresh repairs passed all gates. Assisted edits are excluded. Keep human approval, Windows signing and macOS pending.

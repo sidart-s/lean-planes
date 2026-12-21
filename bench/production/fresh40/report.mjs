@@ -3,7 +3,8 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {validateAttempts,followup} from './recovery.mjs'
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8')
-const lines=f=>read(f).trim().split(/\r?\n/).map(s=>JSON.parse(s))
+const prefix=process.argv.includes('--rerun')?'rerun/':''
+const lines=f=>read(f==='controls.jsonl'?f:prefix+f).trim().split(/\r?\n/).map(s=>JSON.parse(s))
 const manifest=read('tasks.json')
 assert.equal(createHash('sha256').update(manifest).digest('hex'),'ba33f90a06732c79acc9f507cf5a07ce488b9b45b0181b727ec7d6cd5cddcd3d')
 const tasks=JSON.parse(manifest),controls=lines('controls.jsonl'),replays=lines('replay.jsonl')
@@ -55,4 +56,4 @@ const results=tasks.map(t=>{
 const stats=rs=>({assigned:rs.length,first:rs.filter(r=>r.first).length,main:rs.filter(r=>r.main).length,verified:rs.filter(r=>r.passed).length,checks:rs.reduce((a,r)=>a+(r.passed?r.tests:0),0)})
 const summary={...stats(results),attempts:results.reduce((a,r)=>a+r.attempts,0),usage,repos:Object.fromEntries([...new Set(tasks.map(t=>t.repo))].map(repo=>[repo,stats(results.filter(r=>r.repo===repo))]))}
 console.log(JSON.stringify(summary,null,2))
-writeFileSync(new URL('results.json',import.meta.url),JSON.stringify({summary,results},null,2))
+writeFileSync(new URL(prefix+'results.json',import.meta.url),JSON.stringify({summary,results},null,2))

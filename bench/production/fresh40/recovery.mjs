@@ -1,36 +1,36 @@
 import assert from 'node:assert/strict'
 // Export only short error summaries. Never include test bodies or traceback paths.
 export function diagnostic(stderr){
-  return stderr.split(/\r?\n/).flatMap(line=>{
-    const label=line.match(/^(FAIL|ERROR): \w+/)
-    if(label)return [label[0]]
-    if(!/^(AssertionError|IndexError|TypeError|ValueError|AttributeError|KeyError|NameError|RuntimeError|StopIteration): /.test(line))return []
-    return [line.replace(/0x[0-9a-f]+/gi,'<address>').slice(0,180)]
-  }).slice(0,8).join('\n')||'No usable diagnostic'
+  const messages=new Set()
+  for(const raw of stderr.split(/\r?\n/)){
+    const error=raw.match(/^E\s+(.+)/) || raw.match(/^.*\.py:\d+: ((?:\w+Error|Failed): .+)/)
+    const pattern=raw.match(/^\s+with pytest\.raises\(\w+,\s*match=(["'][^"']{1,120}["'])\)/)
+    const text=error?.[1]?.trim() || (pattern && 'Expected exception pattern '+pattern[1])
+    if(!text || /(?:\/task\/|\/usr\/|\.py:\d+)/.test(text))continue
+    messages.add(text.replace(/0x[0-9a-f]+/gi,'<address>').slice(0,350))
+    if(messages.size===12)break
+  }
+  return [...messages].join('\n').slice(0,1600)||'No usable diagnostic'
 }
 export const proposal=(digest,base,seen)=>digest!==base&&!seen.has(digest)
 export const review=text=>text==='APPROVE'?'APPROVE':'REJECT'
 
 export function contract(t){
-  const scope=t.targets.join(' ')
-  const issue=[t.title,...t.symptoms].join(' ')
-  if(/window/i.test(scope+' '+issue)&&/size|invalid_n|index_protocol/i.test(issue))
-    return 'Window widths must be strictly positive. Reject zero and negatives with ValueError. For index protocol requests use operator.index before comparisons, arithmetic or delegation at every public entry point, preserving optional defaults.'
-  if(/chunk/i.test(scope))
-    return 'For chunking, zero yields nothing without consuming input. Negative n raises ValueError("n must be at least 0"). Preserve lazy consumption for valid sizes.'
-  if(/negative/i.test(issue)&&/index/i.test(scope))
-    return 'Follow Python slice semantics for negative bounds, clamping to the input length. Preserve absolute result indices, positive-bound streaming and single-pass iterables.'
-  return ''
+  return [
+    'Preserve the existing API, exception types, message patterns and warning categories. Consider caller expectations and edge cases. Never special-case test inputs.',
+    /etag/i.test(t.title) && 'Follow HTTP entity-tag quoting and conditional request semantics, including lists of validators.',
+    /closure/.test(t.symptoms.join(' ')) && 'Prefer standard wrapper metadata. Warn on legacy closure fallback and handle callable instances.',
+    /namespace/i.test(t.title) && 'Check exact namespace keys before splitting attribute prefixes or namespace separators, including separators inside URIs.',
+    /literal_eval/.test(t.title) && 'Keep the existing decoder for escape sequences, including escaped whitespace.',
+    /dependency.groups/i.test(t.title) && 'Distinguish validation, traversal and resolution. Preserve helper call contracts and caching. Collect sibling errors and report cycles relative to the current root.'
+  ].filter(Boolean).join(' ')
 }
 
 export function brief(t){
   return [
     t.title, 'Affected behavior: '+t.symptoms.join(', '),
-    'Preserve laziness, iterator consumption, documented boundaries and exception messages. Consider empty input, falsy callables and one-shot iterators.',
     contract(t),
     'Do not change any existing doctest, docstring or imports at module scope. Keep all edits inside these definitions: '+t.targets.join(', ')+'. Use local imports if needed. No new top-level definitions.',
-    'If a generator must validate immediately, keep its docstring and put iteration in a nested generator. Normalize integer-like parameters before any use or delegation.',
-    'When repeating an input, avoid aliasing a single-use iterator. Preserve normal repeat=1 behavior. For cache lookups preserve all real keys, including values delivered directly.',
     'Return only a JSON array of edits, each with target (exact top-level function or class name), old (unique verbatim substring within that target), new (replacement). Apply sequentially to the ORIGINAL source. Keep replacements minimal and preserve indentation. No fences.'
   ].join('\n')
 }

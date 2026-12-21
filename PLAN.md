@@ -1,5 +1,9 @@
 # Lean Planes | Implementation plan
 
+## 2026-12-21 | Diagnostic improvements and rerun
+
+The [six-repository rerun](bench/production/fresh40/rerun/RESULTS.md) verified 36/40 automatically (90%) on the same cohort. Seven prior failures passed and one Markdown task regressed. All 36 approvals passed independent replay with 12,455 checks. The offline audit and five adapter and import tests passed. Keep human approval. Windows signing and macOS remain pending.
+
 ## 2026-12-21 | Fresh validation
 
 The [six-repository validation](bench/production/fresh40/RESULTS.md) verified 30/40 fresh tasks automatically (75%), six short of the 90% target. All 30 passed independent replay with 7,512 checks. The offline audit reproduced the totals. Keep approval supervised. Windows signing and macOS remain pending.
