@@ -35,3 +35,20 @@ test('assisted repairs require a recorded failure and cannot resubmit an earlier
   assert.throws(()=>followup('case',[first],[{...first,focusedPass:true}]))
   assert.throws(()=>followup('case',[first],[{...first,digest:'different'}]))
 })
+import {brief} from '../bench/production/recovery.mjs'
+test('window guidance does not import chunk-specific zero handling',()=>{
+  const prompt=brief({title:'Validate window',symptoms:['test_invalid_n'],targets:['windowed']})
+  assert.doesNotMatch(prompt,/zero yields nothing/)
+  assert.match(prompt,/strictly positive/)
+})
+test('recovery rejects a recycled pass even when it has a new approval',()=>{
+  const digest='1'.repeat(64)
+  const task={id:'case',count:1,file:'src',hashes:{src:'0'.repeat(64)}}
+  const result={id:'case',digest,attempt:1,passed:true,correct:1,expected:1,ms:100,
+    focusedPass:true,verdict:'APPROVE',reviewFormat:true,reason:'passed'}
+  const calls=['writer','reviewer'].map(role=>({role,id:'case',attempt:1}))
+  validateAttempts(task,[result],calls,result)
+  assert.throws(()=>validateAttempts(task,[result],calls,result,[digest]))
+  const repeat={...result,passed:false,correct:0,focusedPass:false,verdict:undefined,reason:'duplicate'}
+  validateAttempts(task,[repeat],calls.slice(0,1),repeat,[digest])
+})

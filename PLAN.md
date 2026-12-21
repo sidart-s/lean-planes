@@ -1,5 +1,9 @@
 # Lean Planes | Implementation plan
 
+## 2026-12-21 | Automated recovery
+
+The [automated recovery](bench/production/recovery/RESULTS.md) raised cumulative verification from 34/40 to 37/40 (92.5%) on the known cohort. Three fresh repairs passed all gates. Assisted edits are excluded. Keep human approval, Windows signing and macOS pending. Focused regression checks passed 23 Node and five Python tests.
+
 ## 2026-12-21 | Recovery rerun
 
 The [rerun](bench/production/rerun/RESULTS.md) verified 34/40 automatically, including seven recoveries. Four distinct assisted corrections passed independent review and complete module checks for 38/40 combined. The two blocked historical controls remain in the denominator. Keep human approval and serial defaults. The automated rate is below 90%. The focused checks passed 34 Node and five Python tests. Signing and macOS remain deferred.

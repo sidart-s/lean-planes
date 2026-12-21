@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import {finalize} from './finalize.mjs'
 import {accounting} from '../../scripts/automatic.mjs'
 import {validateAttempts,followup} from './recovery.mjs'
-const rerun=process.argv.includes('--rerun')
+const recovery=process.argv.includes('--recovery')
+const rerun=recovery||process.argv.includes('--rerun')
 const read=file=>readFileSync(join(import.meta.dirname,file),'utf8')
 const rows=file=>read(file).trim().split(/\r?\n/).map(line=>JSON.parse(line))
 const prefix=rerun?'rerun/':''
@@ -53,6 +54,41 @@ const total=accounting(calls.map(c=>({usage:{...c,input:c.input+c.write+c.read}}
 assert.ok(total&&total.usd<=(rerun?14:16))
 const sum=(a,k)=>a.reduce((n,r)=>n+r[k],0)
 const passed=results.filter(r=>r.approved).length
+if(recovery){
+  assert.ok(!process.argv.includes('--assisted'))
+  const next=rows('recovery/receipts.jsonl'),runs=rows('recovery/attempts.jsonl'),checks=rows('recovery/modules.jsonl')
+  const eligible=events.filter(r=>r.focusedPass===false)
+  const extra=next.filter(r=>r.role),added=[]
+  assert.equal(next.length,eligible.length+extra.length)
+  assert.equal(runs.length,extra.filter(r=>r.role==='writer').length)
+  assert.equal(checks.length,next.filter(r=>r.passed).length)
+  for(const r of extra){
+    assert.equal(r.model,'opus')
+    assert.ok(Number.isFinite(r.usd)&&r.usd>=0&&r.usd<=0.20)
+    for(const k of ['input','read','write','output'])assert.ok(Number.isSafeInteger(r[k])&&r[k]>=0)
+  }
+  for(const {id} of eligible){
+    const one=r=>r.id===id
+    const t=tasks.find(one),group=next.filter(one),final=group.pop()
+    const history=runs.filter(one)
+    assert.ok(history.every(a=>a.assisted===false))
+    validateAttempts(t,history,group,final,followup(id,attempts,events))
+    const broad=checks.filter(one)
+    assert.equal(broad.length,Number(final.passed))
+    if(final.passed){
+      const m=broad[0]
+      if(finalize(final,m,t.count).approved){
+        assert.equal(m.candidate.skipped,0)
+        assert.equal(m.reference.skipped,0)
+        added.push(id)
+      }
+    }
+  }
+  const verified=passed+added.length
+  console.log(JSON.stringify({assigned:tasks.length,prior:passed,added,verified,percent:100*verified/tasks.length,
+    remaining:results.filter(r=>!r.approved&&!added.includes(r.id)).map(r=>r.id),
+    extraCalls:extra.length,extraUsd:sum(extra,'usd'),automaticUsd:total.usd+sum(extra,'usd')},null,2))
+}
 if(rerun&&process.argv.includes('--assisted')){
   const reviews=rows('rerun/assisted.jsonl')
   const checks=rows('rerun/assisted-modules.jsonl')
@@ -82,7 +118,7 @@ if(rerun&&process.argv.includes('--assisted')){
     assistedReviewUsd:sum(extra,'usd'),partialPilotRecordedUsd:sum(pilot,'usd'),
     totalRecordedUsd:total.usd+sum(extra,'usd')+sum(pilot,'usd')},null,2))
 }
-console.log(JSON.stringify({assigned:results.length,passed,calls:calls.length,...total,uncached:sum(calls,'input'),
+if(!recovery)console.log(JSON.stringify({assigned:results.length,passed,calls:calls.length,...total,uncached:sum(calls,'input'),
   firstPass:results.filter(r=>r.approved&&r.attempt===1).length,
   recovered:results.filter(r=>r.approved&&r.attempt>1).map(r=>r.id),
   retries:sum(results,'attempt')-tasks.length,

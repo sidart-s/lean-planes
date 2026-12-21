@@ -11,11 +11,23 @@ export function diagnostic(stderr){
 export const proposal=(digest,base,seen)=>digest!==base&&!seen.has(digest)
 export const review=text=>text==='APPROVE'?'APPROVE':'REJECT'
 
+export function contract(t){
+  const scope=t.targets.join(' ')
+  const issue=[t.title,...t.symptoms].join(' ')
+  if(/window/i.test(scope+' '+issue)&&/size|invalid_n|index_protocol/i.test(issue))
+    return 'Window widths must be strictly positive. Reject zero and negatives with ValueError. For index protocol requests use operator.index before comparisons, arithmetic or delegation at every public entry point, preserving optional defaults.'
+  if(/chunk/i.test(scope))
+    return 'For chunking, zero yields nothing without consuming input. Negative n raises ValueError("n must be at least 0"). Preserve lazy consumption for valid sizes.'
+  if(/negative/i.test(issue)&&/index/i.test(scope))
+    return 'Follow Python slice semantics for negative bounds, clamping to the input length. Preserve absolute result indices, positive-bound streaming and single-pass iterables.'
+  return ''
+}
+
 export function brief(t){
   return [
     t.title, 'Affected behavior: '+t.symptoms.join(', '),
     'Preserve laziness, iterator consumption, documented boundaries and exception messages. Consider empty input, falsy callables and one-shot iterators.',
-    'For chunking operations follow the established API: zero yields nothing without consuming input; negative n raises ValueError("n must be at least 0"). Respect distinct window-size contracts.',
+    contract(t),
     'Do not change any existing doctest, docstring or imports at module scope. Keep all edits inside these definitions: '+t.targets.join(', ')+'. Use local imports if needed. No new top-level definitions.',
     'If a generator must validate immediately, keep its docstring and put iteration in a nested generator. Normalize integer-like parameters before any use or delegation.',
     'When repeating an input, avoid aliasing a single-use iterator. Preserve normal repeat=1 behavior. For cache lookups preserve all real keys, including values delivered directly.',
@@ -31,9 +43,9 @@ export function followup(id,attempts,events){
   assert.equal(finals[0].focusedPass,false)
   return new Set(runs.map(r=>r.digest))
 }
-export function validateAttempts(t,attempts,calls,outcome){
+export function validateAttempts(t,attempts,calls,outcome,prior=[]){
   assert.ok(attempts.length>=1&&attempts.length<=3)
-  const digests=new Set(),expectedCalls=[]
+  const digests=new Set(prior),expectedCalls=[]
   let time=0
   for(const [index,a] of attempts.entries()){
     assert.equal(a.id,t.id)
